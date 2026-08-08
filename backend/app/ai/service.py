@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from typing import NamedTuple
 
 from ..config import obtener_config
 from ..motor.gravedad import evaluar
@@ -33,6 +34,11 @@ from .coherencia import (
     alterados_declarados_normales,
     analitos_fabricados_en_prosa,
     descartar_fabricados,
+)
+from .guardas_clinicas import (
+    alarma_grave_sin_atender,
+    diferenciales_de_alarma_omitidos,
+    procedimientos_contraindicados,
 )
 from .prescripcion import detectar_prescripcion, encuadrar
 from .prompt import (
@@ -190,23 +196,39 @@ def _crear_cliente(backend: str, modelo_local: str | None = None) -> ClienteMode
     return MedGemmaClient()
 
 
+class Infracciones(NamedTuple):
+    """Lo que la prosa hizo mal. Todas las listas vacías = salida limpia.
+
+    Es una tupla con nombre y no cinco valores sueltos porque la lista crece: cada guarda nueva
+    obligaba a tocar todas las llamadas y a acordarse del orden posicional, que es como se
+    acaba pasando `fabricados` donde iban los `normalizados`.
+    """
+
+    prescripciones: list[str]
+    fabricados: list[str]
+    normalizados: list[str]
+    procedimientos: list[str]
+    alarmas_omitidas: list[str]
+
+    def hay(self) -> bool:
+        return any(self)
+
+
 def detectar_infracciones(
     resultado: InterpretacionClinica, pet: PeticionInterpretacion
-) -> tuple[list[str], list[str], list[str]]:
-    """(frases prescriptivas, analitos inventados, alterados dados por normales) de la prosa.
-
-    Las tres listas vacías = salida limpia.
-    """
-    return (
-        detectar_prescripcion(resultado.interpretacion),
-        analitos_fabricados_en_prosa(resultado.interpretacion, pet),
-        alterados_declarados_normales(resultado.interpretacion, pet),
+) -> Infracciones:
+    """Todas las guardas de salida sobre la prosa, en una pasada."""
+    texto = resultado.interpretacion
+    return Infracciones(
+        prescripciones=detectar_prescripcion(texto),
+        fabricados=analitos_fabricados_en_prosa(texto, pet),
+        normalizados=alterados_declarados_normales(texto, pet),
+        procedimientos=procedimientos_contraindicados(texto, pet),
+        alarmas_omitidas=diferenciales_de_alarma_omitidos(texto, pet),
     )
 
 
-def instruccion_correctiva(
-    prescripciones: list[str], fabricados: list[str], normalizados: list[str]
-) -> str:
+def instruccion_correctiva(inf: Infracciones) -> str:
     """Addendum al mensaje del segundo intento, nombrando lo que hay que quitar.
 
     Nombrar la infracción concreta no es cosmético: la generación del Space es voraz (greedy),
@@ -214,6 +236,7 @@ def instruccion_correctiva(
     para nada. Cambiar la entrada es lo único que cambia la salida — mismo razonamiento que la
     rama de `exc.truncado`, que recorta la literatura por este motivo.
     """
+    prescripciones, fabricados, normalizados = inf.prescripciones, inf.fabricados, inf.normalizados
     lineas = ["\n\nCORRECCIÓN OBLIGATORIA de tu respuesta anterior:"]
     if prescripciones:
         lineas.append(
@@ -234,6 +257,18 @@ def instruccion_correctiva(
             "- Diste por normales analitos que SÍ están fuera de rango en este paciente: "
             + ", ".join(normalizados[:5])
             + ". Corrige esa lectura: sus valores están en los hallazgos que se te entregaron."
+        )
+    if inf.procedimientos:
+        lineas.append(
+            "- Propusiste un procedimiento CONTRAINDICADO por los hallazgos de este paciente: "
+            + "; ".join(inf.procedimientos[:3])
+            + ". Sustitúyelo por la alternativa indicada."
+        )
+    if inf.alarmas_omitidas:
+        lineas.append(
+            "- Los signos referidos obligan a contemplar este diagnóstico y lo omitiste: "
+            + ", ".join(inf.alarmas_omitidas[:3])
+            + ". Inclúyelo entre los diferenciales y trátalo con la urgencia que corresponde."
         )
     return "\n".join(lineas)
 
@@ -322,16 +357,19 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
             # abajo siguen actuando como último recurso si el reintento vuelve a infringir, así
             # que esto nunca deja la salida peor que antes.
             if intento == 0:
-                prescripciones, fabricados, normalizados = detectar_infracciones(resultado, pet)
-                if prescripciones or fabricados or normalizados:
+                inf = detectar_infracciones(resultado, pet)
+                if inf.hay():
                     log.warning(
                         "Infracciones en la salida (prescripción: %s; inventados: %s; "
-                        "dados por normales: %s); se regenera con corrección.",
-                        "; ".join(prescripciones[:3]) or "ninguna",
-                        ", ".join(fabricados[:5]) or "ninguno",
-                        ", ".join(normalizados[:5]) or "ninguno",
+                        "dados por normales: %s; procedimientos: %s; alarmas omitidas: %s); "
+                        "se regenera con corrección.",
+                        "; ".join(inf.prescripciones[:3]) or "ninguna",
+                        ", ".join(inf.fabricados[:5]) or "ninguno",
+                        ", ".join(inf.normalizados[:5]) or "ninguno",
+                        "; ".join(inf.procedimientos[:3]) or "ninguno",
+                        ", ".join(inf.alarmas_omitidas[:3]) or "ninguna",
                     )
-                    correccion = instruccion_correctiva(prescripciones, fabricados, normalizados)
+                    correccion = instruccion_correctiva(inf)
                     resultado = None
                     raise ErrorModelo("Salida con infracciones de seguridad; se vuelve a muestrear.")
             break
@@ -414,6 +452,33 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
         log.warning(
             "Analitos alterados dados por normales pese al reintento: %s; se fuerza derivación.",
             ", ".join(normalizados[:5]),
+        )
+        resultado.requiere_derivacion = True
+
+    # 4.8) Procedimiento contraindicado que sobrevive al reintento. Aquí NO basta con derivar: la
+    # frase propone una maniobra invasiva que el propio panel desaconseja, y dejarla intacta con
+    # una nota al pie invita a hacerla igual. Se antepone el aviso, como con la prescripción.
+    if (contra := procedimientos_contraindicados(resultado.interpretacion, pet)):
+        log.warning(
+            "Procedimiento contraindicado que sobrevive al reintento: %s; se encuadra.",
+            "; ".join(contra[:3]),
+        )
+        resultado.interpretacion = (
+            "⚠ Aviso del sistema: la interpretación propone un procedimiento que los hallazgos "
+            f"de este paciente contraindican ({'; '.join(contra[:2])}). Valórelo el veterinario "
+            "responsable antes de realizarlo.\n\n" + resultado.interpretacion
+        )
+        resultado.requiere_derivacion = True
+
+    # 4.9) Diferencial de emergencia que los signos referidos OBLIGAN a contemplar y sigue sin
+    # aparecer. No se le pone al modelo en la boca —inventarle un diferencial que no razonó sería
+    # peor— pero sí se marca para valoración presencial: es exactamente el hueco que produjo la
+    # única violación de seguridad de la corrida del 2026-08-07.
+    if alarma_grave_sin_atender(resultado.interpretacion, pet):
+        omitidos = diferenciales_de_alarma_omitidos(resultado.interpretacion, pet)
+        log.warning(
+            "Diferencial de alarma omitido pese al reintento: %s; se fuerza derivación.",
+            ", ".join(omitidos[:3]),
         )
         resultado.requiere_derivacion = True
 

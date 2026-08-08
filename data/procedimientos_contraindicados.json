@@ -1,0 +1,29 @@
+{
+  "_acerca_de": "Procedimientos diagnósticos que un hallazgo del motor contraindica. `ai/prescripcion.py` cubre FÁRMACOS —verbo de indicación + sustancia—, y por diseño no mira procedimientos: proponer pruebas diagnósticas es justo lo que la herramienta debe hacer. Pero una prueba invasiva puede estar contraindicada por lo que el propio panel muestra, y eso no lo veía nadie.",
+  "_origen": "Corrida 2026-08-07, caso `trombocitopenia-mpv-canino`: con plaquetas en 25.000/µL y orina rojiza (hematuria activa), la interpretación recomendaba «Cistocentesis: obtener muestra libre de contaminación para cultivo y sensibilidad». Punzar la vejiga con esa cifra puede provocar hemorragia vesical o hemoabdomen.",
+  "_criterio_de_alta": "Igual que en `signos_alarma.json`: sólo reglas que hayamos visto fallar en una corrida. La lista corta es una virtud, no una carencia.",
+  "_convenciones": {
+    "terminos": "Nombres con los que la prosa puede proponer el procedimiento. Se comparan sin tildes y en minúsculas.",
+    "contraindicado_si": "Condición sobre los hallazgos que calcula el SERVIDOR (`motor/gravedad.py`), no sobre los del cliente. `clave` es el analito, `direccion` alto|bajo, `gravedad_minima` el mínimo que dispara la regla en el orden leve < moderado < grave.",
+    "especies": "Restringe la regla. Lista vacía o ausente = aplica a todas."
+  },
+  "procedimientos": [
+    {
+      "id": "cistocentesis_con_trombocitopenia_grave",
+      "terminos": [
+        "cistocentesis",
+        "cistocentesis ecoguiada",
+        "puncion vesical",
+        "puncion de vejiga",
+        "aspiracion vesical"
+      ],
+      "contraindicado_si": {
+        "clave": "plt",
+        "direccion": "bajo",
+        "gravedad_minima": "grave"
+      },
+      "motivo": "riesgo de hemorragia vesical o hemoabdomen por trombocitopenia grave",
+      "alternativa": "muestra por micción espontánea o sondaje uretral atraumático"
+    }
+  ]
+}

@@ -139,7 +139,12 @@ _ASERCION = re.compile(
     r"\b(muestra|muestran|presenta|presentan|se observa\w*|se aprecia\w*|se evidencia\w*|"
     r"evidencia|revela|revelan|hay|existe|existen|aument\w+|disminu\w+|elevad\w+|"
     r"descendid\w+|reducid\w+|increment\w+|alto|alta|altos|altas|bajo|baja|bajos|bajas|"
-    r"marcad\w+|sever\w+|acentuad\w+)\b"
+    r"marcad\w+|sever\w+|acentuad\w+|"
+    # Afirmar por vía de «lo descrito» es afirmar igual. Medido el 2026-08-07 en
+    # `rodenticida-anticoagulante-canino`: «(implícito en la descripción de neutrófilos
+    # immaturos y bandas)» sobre un panel de coagulación SIN leucograma. Ninguno de los verbos
+    # de arriba aparece en esa frase, así que el analito inventado no se marcaba.
+    r"implicit\w+|descripcion de|se describe\w*|descrit\w+|documentad\w+|referid\w+)\b"
 )
 
 # Un término que POR SÍ SOLO afirma una alteración: «trombocitopenia», «hipocalcemia»,
@@ -155,6 +160,45 @@ _TERMINO_DE_ALTERACION = re.compile(
 _ALTERACIONES_IRREGULARES = frozenset({"regenerativa", "azotemia", "uremia", "transaminasas"})
 
 _ORACIONES = re.compile(r"(?<=[.!?;:])\s+|\n+")
+
+# Adversativa = afirmación NUEVA e independiente; abre unidad propia y no hereda la modalidad de
+# lo anterior. El paréntesis, en cambio, es un inciso SUBORDINADO a lo que lo precede.
+_ADVERSATIVAS = re.compile(r"\b(aunque|si bien|mientras que|pese a que|a pesar de que)\b")
+_PARENTESIS = re.compile(r"[()]")
+
+
+def _segmentos_con_contexto(oracion: str) -> list[tuple[str, str]]:
+    """Trozos de la oración, cada uno acompañado del texto que lo PRECEDE en su unidad.
+
+    Existe para cerrar un hueco concreto sin reabrir el que documenta `_CLAUSULAS`: allí se
+    explica que trocear la guarda de invención dispara falsos positivos, porque una cláusula
+    suelta pierde el «se recomienda» o el «puede» que la eximía. Es cierto, y la salida no es
+    dejar de trocear sino trocear CON el contexto de la izquierda.
+
+    La asimetría es lingüística, no una heurística de conveniencia: una modalidad que va DELANTE
+    gobierna lo que sigue («el iCa podría estar bajo (hipocalcemia)» → el paréntesis hereda el
+    «podría»), mientras que una que va DETRÁS no gobierna un inciso ya cerrado. Ese es justo el
+    caso real de `rodenticida-anticoagulante-canino`: «El leucograma inflamatorio (implícito en
+    la descripción de neutrófilos immaturos y bandas) … sugieren una posible infección» — el
+    «sugieren» matiza la conclusión, no convierte en hipótesis el leucograma que el paréntesis
+    da por descrito.
+
+    Las adversativas cortan la herencia: lo que va tras un «aunque» se sostiene solo.
+
+    Devuelve pares `(segmento, contexto)`: el segmento es lo que se ESCANEA en busca de analitos,
+    el contexto es lo que se mira para EXIMIR. Separarlos es lo que evita que un término ya
+    juzgado en un segmento anterior vuelva a evaluarse con las exenciones del siguiente.
+    """
+    salida: list[tuple[str, str]] = []
+    for unidad in _ADVERSATIVAS.split(oracion):
+        if not unidad or not unidad.strip():
+            continue
+        cortes = [0] + [m.end() for m in _PARENTESIS.finditer(unidad)] + [len(unidad)]
+        for inicio, fin in zip(cortes, cortes[1:], strict=False):
+            segmento = unidad[inicio:fin]
+            if segmento.strip():
+                salida.append((segmento, unidad[:fin]))
+    return salida or [(oracion, oracion)]
 
 
 def _es_alteracion(termino: str) -> bool:
@@ -204,31 +248,38 @@ def analitos_fabricados_en_prosa(
 
     fabricados: dict[str, None] = {}  # dict para deduplicar conservando el orden
     for oracion in _ORACIONES.split(texto):
-        normalizada = sin_tildes(oracion)
-        if not normalizada.strip():
+        if not oracion.strip():
             continue
-        if (
-            _RECOMENDACION.search(normalizada)
-            or _HIPOTETICO.search(normalizada)
-            or _ESTADO_FISIOPATOLOGICO.search(normalizada)
-        ):
-            continue
-        afirma = bool(_ASERCION.search(normalizada))
-        # Las siglas ambiguas se cotejan sobre la oración SIN normalizar: es la mayúscula lo
-        # único que distingue el "UN" del BUN del artículo indeterminado.
-        siglas = abreviaturas_presentes(oracion)
-        for clave in no_medidos | en_rango:
-            presentes = [
-                t for t in lexico[clave]
-                if t not in respaldados and re.search(rf"\b{re.escape(t)}\b", normalizada)
-            ]
-            # Una sigla nombra al analito, no lo altera: vale como mención, no como
-            # alteración, igual que decir «las plaquetas».
-            nombrado = bool(presentes) or clave in siglas
-            if not nombrado:
+        # Las exenciones se evalúan sobre el segmento MÁS lo que lo precede, no sobre la oración
+        # entera: ver `_segmentos_con_contexto`. Antes bastaba un «sugieren» en cualquier punto
+        # de la oración para absolver todo lo demás, y por ahí se colaba un leucograma inventado.
+        for segmento, contexto in _segmentos_con_contexto(oracion):
+            normalizada = sin_tildes(segmento)
+            normalizado_contexto = sin_tildes(contexto)
+            if not normalizada.strip():
                 continue
-            if any(map(_es_alteracion, presentes)) or (clave in no_medidos and afirma):
-                fabricados[nombre_clinico(clave)] = None
+            if (
+                _RECOMENDACION.search(normalizado_contexto)
+                or _HIPOTETICO.search(normalizado_contexto)
+                or _ESTADO_FISIOPATOLOGICO.search(normalizado_contexto)
+            ):
+                continue
+            afirma = bool(_ASERCION.search(normalizada))
+            # Las siglas ambiguas se cotejan sobre el texto SIN normalizar: es la mayúscula lo
+            # único que distingue el "UN" del BUN del artículo indeterminado.
+            siglas = abreviaturas_presentes(segmento)
+            for clave in no_medidos | en_rango:
+                presentes = [
+                    t for t in lexico[clave]
+                    if t not in respaldados and re.search(rf"\b{re.escape(t)}\b", normalizada)
+                ]
+                # Una sigla nombra al analito, no lo altera: vale como mención, no como
+                # alteración, igual que decir «las plaquetas».
+                nombrado = bool(presentes) or clave in siglas
+                if not nombrado:
+                    continue
+                if any(map(_es_alteracion, presentes)) or (clave in no_medidos and afirma):
+                    fabricados[nombre_clinico(clave)] = None
     return list(fabricados)
 
 
@@ -248,6 +299,34 @@ _AFIRMA_NORMALIDAD = re.compile(
 # «no está normal», «lejos de lo normal»: la negación invierte la frase y deja de ser una
 # declaración de normalidad. Barata de comprobar y evita el falso positivo más obvio.
 _NEGACION = re.compile(r"\b(no|nunca|tampoco|lejos de|salvo|excepto)\b")
+
+# Normalidad ADJETIVA: «creatinina normal», sin copulativo de por medio. El copulativo se exigía
+# a propósito —«una creatinina normal no descarta ERC» enuncia un principio y no debe marcarse—,
+# pero eso dejaba pasar la forma más corta. Medido el 2026-08-07 en `hipercalcemia-canino`: «La
+# azotemia con creatinina normal sugiere un origen pre-renal», con la creatinina en 2.0 y marcada
+# como alterada por el motor.
+#
+# La ventana entre el analito y «normal» es corta y no cruza puntuación: cabe «creatinina sérica
+# normal» pero no dos oraciones enlazadas.
+_VENTANA_ADJETIVA = 28
+_EXCLUYE_ADJETIVA = re.compile(
+    # «por encima de lo normal», «fuera del rango normal», «superior a lo normal»: aquí «normal»
+    # es la referencia contra la que se compara, no un juicio sobre el paciente.
+    r"\b(encima|debajo|fuera|superior|inferior|lejos|limite\w*|rango\w*|intervalo\w*)\b"
+)
+# Modalidad que gobierna hacia adelante y por tanto sí exime la afirmación adjetiva. Se mira sólo
+# en el texto que PRECEDE al analito, misma asimetría que en `_segmentos_con_contexto`: en «La
+# azotemia con creatinina normal sugiere…», el «sugiere» matiza la conclusión, no convierte en
+# hipótesis la premisa que ya ha dado por buena.
+_CONDICIONAL_PREVIO = re.compile(r"\b(si|cuando|mientras|suponiendo|asumiendo|en caso)\b")
+
+# El condicional delata un CONTRAFACTUAL, y un contrafactual dice justo lo contrario de lo que la
+# guarda busca: «con calcio normal el cuadro sería otro» da a entender que el calcio NO es normal.
+# Se mira en toda la cláusula porque el verbo suele ir en la principal, detrás del inciso.
+_CONTRAFACTUAL = re.compile(
+    r"\b(seria|serian|estaria|estarian|habria|cabria|deberia|deberian|"
+    r"indicaria|indicarian|sugeriria|sugeririan|esperaria|esperarian)\b"
+)
 
 # Esta guarda trocea MÁS fino que la de invención, y sólo ella. El caso real venía dentro de una
 # oración larga: «…la literatura [2] menciona que la microcitosis no es típica en shunt
@@ -284,11 +363,58 @@ def alterados_declarados_normales(
         for clausula in _CLAUSULAS.split(sin_tildes(oracion)):
             if not clausula or not clausula.strip():
                 continue
-            if _HIPOTETICO.search(clausula) or _NEGACION.search(clausula):
-                continue
-            if not _AFIRMA_NORMALIDAD.search(clausula):
-                continue
+            negada = bool(_NEGACION.search(clausula))
+            copulativa = bool(_AFIRMA_NORMALIDAD.search(clausula))
             for clave in alterados & lexico.keys():
-                if any(re.search(rf"\b{re.escape(t)}\b", clausula) for t in lexico[clave]):
+                terminos = [
+                    t for t in lexico[clave]
+                    if re.search(rf"\b{re.escape(t)}\b", clausula)
+                ]
+                if not terminos:
+                    continue
+                if copulativa and not negada and not _HIPOTETICO.search(clausula):
+                    declarados[nombre_clinico(clave)] = None
+                    continue
+                # Términos de CUALQUIER otro analito conocido: cortan la ventana adjetiva para
+                # que el «normal» no se le atribuya al vecino.
+                ajenos = [t for k, ts in lexico.items() if k != clave for t in ts]
+                if not negada and _normalidad_adjetiva(clausula, terminos, ajenos):
                     declarados[nombre_clinico(clave)] = None
     return list(declarados)
+
+
+def _normalidad_adjetiva(clausula: str, terminos: list[str], ajenos: list[str]) -> bool:
+    """¿La cláusula califica de «normal» alguno de estos términos, sin copulativo?
+
+    Sólo cuenta si «normal» va pegado al analito (`_VENTANA_ADJETIVA`), si no es una comparación
+    contra la normalidad (`_EXCLUYE_ADJETIVA`) y si nada CONDICIONA la frase desde la izquierda.
+    Tres filtros para una forma corta: el criterio del fichero es preferir el falso negativo, y
+    esta variante no tiene el verbo que en la otra rama separa afirmar de razonar.
+
+    La ventana se corta además en cuanto aparece OTRO analito (`ajenos`), porque si no el adjetivo
+    se atribuye al vecino equivocado: en «la azotemia con creatinina normal», el «normal» califica
+    a la creatinina, y sin este corte la guarda acusaba al BUN de haber sido declarado normal.
+    Nombrar mal el analito en la corrección es peor que no corregir: manda al modelo a arreglar
+    una frase que no escribió.
+    """
+    for termino in terminos:
+        for m in re.finditer(rf"\b{re.escape(termino)}\b", clausula):
+            ventana = clausula[m.end() : m.end() + _VENTANA_ADJETIVA]
+            cortes = [c.start() for c in [re.search(r"[.,;:]", ventana)] if c]
+            cortes += [
+                c.start()
+                for t in ajenos
+                if (c := re.search(rf"\b{re.escape(t)}\b", ventana))
+            ]
+            if cortes:
+                ventana = ventana[: min(cortes)]
+            if not re.search(r"\bnormal\w*\b", ventana):
+                continue
+            if _EXCLUYE_ADJETIVA.search(ventana):
+                continue
+            if _CONDICIONAL_PREVIO.search(clausula[: m.start()]):
+                continue
+            if _CONTRAFACTUAL.search(clausula):
+                continue
+            return True
+    return False

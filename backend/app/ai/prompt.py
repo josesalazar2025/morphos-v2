@@ -8,10 +8,15 @@ inyección de prompt en el texto libre y las imágenes.
 
 from __future__ import annotations
 
-from ..config import obtener_config
+import json
+from functools import lru_cache
+
+from ..config import RAIZ_REPO, obtener_config
+from ..motor.derivados import hechos_derivados
 from ..rag.retriever import Fragmento
 from ..schemas import PeticionInterpretacion
-from .lexico import nombre_clinico
+from .guardas_clinicas import aviso_de_alarma
+from .lexico import nombre_clinico, sin_tildes
 
 # Cuánto texto de cada fragmento se le enseña al modelo. El recorte por presupuesto total
 # (config.rag_max_chars_prompt) cuenta en esta misma unidad.
@@ -140,6 +145,112 @@ def _bloque_panel(pet: PeticionInterpretacion) -> str:
     )
 
 
+# Siglas que llegan solas y se confunden ENTRE SÍ. No es un glosario general: cada línea está
+# aquí porque se observó la confusión en una corrida (2026-08-07: nRBC leído como «neutrófilos
+# inmaduros» —que además fabrica un leucograma inexistente— y HCM leído como VCM).
+# Sólo se glosa lo que ESTÁ en el panel: glosar un analito ausente lo mete en la conversación,
+# que es justo lo contrario de lo que busca `_bloque_panel`.
+_GLOSARIO_SIGLAS = {
+    "nrbc": "nRBC = eritrocitos nucleados (serie ROJA inmadura). No son neutrófilos inmaduros ni bandas: no describen un leucograma.",
+    "vcm": "VCM = volumen corpuscular medio (tamaño del eritrocito).",
+    "hcm": "HCM = hemoglobina corpuscular media (contenido, en pg). Distinta del VCM, que es tamaño.",
+    "chcm": "CHCM = concentración de hemoglobina corpuscular media (g/dL). Distinta de la HCM.",
+    "mpv": "MPV = volumen plaquetario medio (tamaño de la plaqueta), no un recuento.",
+    "pct": "PCT = plaquetocrito (masa plaquetaria total), no la proteína C reactiva.",
+    "rdw": "RDW = amplitud de distribución eritrocitaria (anisocitosis).",
+}
+
+
+def _bloque_derivados(pet: PeticionInterpretacion, hechos: list[str]) -> str:
+    """Hechos calculados por el servidor. Se presentan como DATO, no como sugerencia.
+
+    El encuadre («no los recalcules») es deliberado y hereda de la regla que ya existe para la
+    gravedad: lo que el servidor calcula de forma determinista no está a debate. Sin esa frase,
+    el modelo reestadia por su cuenta y contradice el dato que se le acaba de dar.
+    """
+    if not hechos:
+        return ""
+    lineas = "\n".join(f"  - {h}" for h in hechos)
+    return (
+        "\n\nDatos derivados calculados por el servidor (son HECHOS: úsalos tal cual, no los "
+        f"recalcules ni los contradigas):\n{lineas}"
+    )
+
+
+def _bloque_glosario(pet: PeticionInterpretacion) -> str:
+    presentes = [
+        _GLOSARIO_SIGLAS[c] for c in pet.analitos_medidos if c.lower() in _GLOSARIO_SIGLAS
+    ]
+    if not presentes:
+        return ""
+    return "\n\nSignificado de las siglas de este panel:\n" + "\n".join(
+        f"  - {g}" for g in presentes
+    )
+
+
+@lru_cache
+def _alteraciones_por_nombre() -> dict[str, dict]:
+    """Índice nombre mostrado → entrada de `data/alteraciones.json`.
+
+    El motor emite el nombre para mostrar (`alt.anemia.nombre` → «Anemia»), no la clave, así que
+    hay que volver atrás. Se indexa sin tildes y en minúsculas.
+    """
+    ruta = RAIZ_REPO / "data" / "alteraciones.json"
+    if not ruta.exists():
+        return {}
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    return {
+        sin_tildes(v["nombre"].lower()): v
+        for v in datos.values()
+        if isinstance(v, dict) and v.get("nombre")
+    }
+
+
+def _bloque_etiologias(pet: PeticionInterpretacion, max_chars: int) -> str:
+    """Contexto etiológico CURADO para las alteraciones que el motor ya detectó.
+
+    Ataca la confabulación de entidades en el origen: el modelo confabulaba «Toxozoon» o
+    «hepatitis infecciosa felina IFV» porque tenía que sacar el vocabulario de su memoria. Dárselo
+    validado es más barato y más robusto que detectar la invención después.
+
+    Se busca por PREFIJO porque el motor compone nombres: el patrón del estadiaje se llama
+    «Enfermedad renal crónica (IRIS) — estadio 3, proteinúrico», y su entrada es «Enfermedad
+    renal crónica (IRIS)».
+
+    Los patrones los declara el CLIENTE (no hay equivalente servidor para las 50 y pico reglas),
+    así que en el peor caso un cliente manipulado elige CUÁL de nuestros textos curados se
+    muestra. El contenido sigue siendo nuestro y validado: no es un canal para meter texto libre
+    en el prompt, que es lo que `con_verdad_del_servidor` sí impide.
+    """
+    if not pet.patrones or max_chars <= 0:
+        return ""
+    indice = _alteraciones_por_nombre()
+    lineas: list[str] = []
+    gastado = 0
+    for patron in pet.patrones:
+        nombre = sin_tildes(patron.nombre.lower())
+        entrada = next(
+            (v for clave, v in indice.items() if nombre.startswith(clave)), None
+        )
+        if entrada is None:
+            continue
+        for etiqueta, texto in (entrada.get("etiologias") or {}).items():
+            linea = f"  - {entrada['nombre']} / {etiqueta}: {texto}"
+            if gastado + len(linea) > max_chars:
+                break
+            lineas.append(linea)
+            gastado += len(linea)
+        if gastado >= max_chars:
+            break
+    if not lineas:
+        return ""
+    return (
+        "\n\nContexto etiológico de referencia para las alteraciones detectadas (vocabulario "
+        "validado; no inventes entidades fuera de lo que sostienen los datos):\n"
+        + "\n".join(lineas)
+    )
+
+
 def _bloque_contexto_rag(fragmentos: list[Fragmento]) -> str:
     if not fragmentos:
         return ""
@@ -179,6 +290,23 @@ def construir_mensaje_usuario(
         else ""
     )
     bloque_panel = _bloque_panel(pet)
+    # Hechos que calcula el servidor y glosa de siglas: van DESPUÉS del panel y ANTES de la
+    # literatura, para que el modelo los lea como parte de los datos del paciente y no como
+    # material bibliográfico opinable.
+    bloque_derivados = (
+        _bloque_derivados(pet, hechos_derivados(pet.valores, pet.hallazgos, pet.paciente))
+        if cfg.prompt_incluir_derivados
+        else ""
+    )
+    bloque_glosario = _bloque_glosario(pet) if cfg.prompt_incluir_glosario else ""
+    bloque_etiologias = (
+        _bloque_etiologias(pet, cfg.prompt_max_chars_etiologias)
+        if cfg.prompt_incluir_etiologias
+        else ""
+    )
+    # Prevención, no detección: si el paciente trae un signo de alarma se le dice AQUÍ, antes de
+    # generar. La guarda de `guardas_clinicas.py` sólo actúa si esto no bastó, y gasta reintento.
+    bloque_alarma = aviso_de_alarma(pet)
     sin_alteraciones = not pet.hallazgos and not pet.patrones
 
     signos = f"\nSignos clínicos referidos: {pet.signos_clinicos.strip()}" if pet.signos_clinicos.strip() else ""
@@ -217,7 +345,8 @@ def construir_mensaje_usuario(
 
     return f"""\
 Paciente: {p.especie or 'desconocido'}, raza {p.raza or 'NE'}, edad {edad}, sexo {p.sexo or 'NE'}\
-{bloque_hallazgos}{bloque_patrones}{bloque_panel}{signos}{imagenes}
+{bloque_hallazgos}{bloque_patrones}{bloque_panel}{bloque_derivados}{bloque_glosario}\
+{signos}{bloque_alarma}{imagenes}{bloque_etiologias}
 {_bloque_contexto_rag(fragmentos)}
 
 {instruccion}"""

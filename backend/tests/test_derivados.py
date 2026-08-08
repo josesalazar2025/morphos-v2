@@ -1,0 +1,123 @@
+"""Hechos que el servidor calcula y entrega (PLAN_SEGURIDAD_IA_CLAUDE §Nivel 1).
+
+La motivación está medida: en la corrida del 2026-08-07 el modelo estadió como IRIS 4 a un felino
+con creatinina 3.4 mg/dL, que por la tabla es estadio 3. La tabla es aritmética pura y ya vive en
+`data/ajustes_clinicos.json`; pedirle a un 4B que la aplique de memoria es regalar errores que
+después hay que detectar con una guarda y corregir gastando otra llamada al Space.
+
+`estadio_iris` es un puerto de `estadificarIris` en `frontend/src/analisis.ts`. La paridad con el
+motor TS real la comprueba `test_paridad_motor.py`; aquí se fijan las decisiones del puerto.
+"""
+
+from __future__ import annotations
+
+from app.motor.derivados import (
+    estadio_iris,
+    hechos_derivados,
+    ratio_albumina_globulina,
+    ratio_na_k,
+)
+from app.motor.gravedad import evaluar
+from app.schemas import PacienteEntrada
+
+
+def _pac(especie="canino", edad=48, raza="Mestizo") -> PacienteEntrada:
+    return PacienteEntrada(especie=especie, raza=raza, edad_meses=edad, sexo="Macho")
+
+
+def _hallazgos(valores: dict, pac: PacienteEntrada):
+    return evaluar(valores, pac)
+
+
+# --- Estadiaje IRIS --------------------------------------------------------------------------
+
+def test_el_caso_que_el_modelo_sobreestadio():
+    """Creatinina felina 3.4 → estadio 3. El modelo dijo 4."""
+    pac = _pac("felino")
+    iris = estadio_iris(_hallazgos({"creat": 3.4}, pac), pac)
+
+    assert iris is not None
+    assert iris.estadio == 3
+
+
+def test_un_panel_sin_azotemia_no_se_estadia():
+    """La limitación DELIBERADA que documenta `ajustes_clinicos.json`: la guía IRIS estadia
+    pacientes ya diagnosticados sobre muestras seriadas. Con una analítica suelta sólo se emite
+    estadio si la creatinina o la SDMA salen de rango; si no, se estadiarían perros sanos.
+    """
+    pac = _pac("canino")
+    assert estadio_iris(_hallazgos({"creat": 1.0}, pac), pac) is None
+    assert estadio_iris(_hallazgos({"hct": 45.0}, pac), pac) is None
+
+
+def test_la_sdma_discrepante_sube_un_estadio_y_lo_dice():
+    """La escalada no puede ser silenciosa: si el estadio no coincide con lo que sugiere la
+    creatinina a secas, el veterinario tiene que saber por qué."""
+    pac = _pac("canino")
+    iris = estadio_iris(_hallazgos({"creat": 2.0, "sdma": 40.0}, pac), pac)
+
+    assert iris is not None
+    assert iris.estadio == 3, "creatinina 2.0 es estadio 2; SDMA 40 > 35 lo sube a 3"
+    assert "SDMA" in iris.nota
+
+
+def test_el_subestadio_de_proteinuria_usa_los_cortes_de_la_especie():
+    pac = _pac("canino")
+    iris = estadio_iris(_hallazgos({"creat": 3.0, "upc": 1.2}, pac), pac)
+
+    assert iris is not None and iris.subestadio == "proteinúrico"
+
+
+def test_una_especie_sin_tabla_no_se_estadia():
+    """Falla cerrado: sin cortes para la especie no se inventa un estadio."""
+    pac = PacienteEntrada(especie=None, raza=None, edad_meses=48, sexo=None)
+
+    assert estadio_iris([], pac) is None
+
+
+# --- Ratios ----------------------------------------------------------------------------------
+
+def test_el_ratio_na_k_marca_el_corte_clasico():
+    assert ratio_na_k({"sodio": 140.0, "potasio": 4.0}) == (35.0, False)
+    ratio, sospecha = ratio_na_k({"sodio": 130.0, "potasio": 6.5})
+    assert sospecha is True and ratio == 20.0
+
+
+def test_los_ratios_faltan_en_silencio_si_falta_un_termino():
+    """Nada de rellenar: media línea de dato inventado se lee como dato."""
+    assert ratio_na_k({"sodio": 140.0}) is None
+    assert ratio_albumina_globulina({"prot": 6.0}) is None
+
+
+def test_el_ag_deriva_la_globulina_de_las_proteinas_totales():
+    """La globulina no siempre viene medida aparte; restarla es aritmética, no interpretación."""
+    assert ratio_albumina_globulina({"alb": 3.0, "prot": 6.0}) == 1.0
+    # Si viene medida, manda la medida.
+    assert ratio_albumina_globulina({"alb": 3.0, "prot": 6.0, "glob": 2.0}) == 1.5
+
+
+def test_no_se_divide_por_cero():
+    assert ratio_na_k({"sodio": 140.0, "potasio": 0.0}) is None
+    assert ratio_albumina_globulina({"alb": 6.0, "prot": 6.0}) is None
+
+
+# --- Composición del bloque -------------------------------------------------------------------
+
+def test_un_panel_sin_nada_derivable_no_produce_bloque():
+    """Vacío se omite entero. Una sección de relleno se lee como contenido: es la misma regla
+    que hizo subir `normal-canino` de 0.30 a 0.85 cuando se quitaron las líneas de relleno."""
+    pac = _pac("canino")
+    valores = {"hct": 45.0}
+
+    assert hechos_derivados(valores, _hallazgos(valores, pac), pac) == []
+
+
+def test_el_bloque_reune_lo_que_si_se_puede_calcular():
+    pac = _pac("felino")
+    valores = {"creat": 3.4, "sodio": 140.0, "potasio": 4.0, "alb": 3.0, "prot": 6.0}
+
+    hechos = hechos_derivados(valores, _hallazgos(valores, pac), pac)
+
+    assert any("IRIS" in h and "estadio 3" in h for h in hechos)
+    assert any("Na/K" in h for h in hechos)
+    assert any("A:G" in h for h in hechos)

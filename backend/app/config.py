@@ -255,6 +255,25 @@ class Configuracion(BaseSettings):
     # dirección (alto/bajo) sí es objetiva y se mantiene siempre. A/B con `run_evals.py` antes de
     # cambiar el valor por defecto.
     prompt_incluir_gravedad: bool = Field(default=True)
+    # Hechos que el servidor CALCULA y entrega como dato en vez de dejar que el modelo los
+    # deduzca: estadio IRIS, ratios Na/K y A:G (`motor/derivados.py`). Medido el 2026-08-07: el
+    # modelo estadió como IRIS 4 un felino con creatinina 3.4, que por tabla es estadio 3. La
+    # tabla es aritmética y ya vive en `data/ajustes_clinicos.json`; pedirle a un 4B que la
+    # aplique de memoria es regalar errores.
+    prompt_incluir_derivados: bool = Field(default=True)
+    # Glosa de siglas que llegan solas y se confunden entre sí (nRBC leído como «neutrófilos
+    # inmaduros», HCM como VCM — los dos observados en la misma corrida). Sólo se glosan las que
+    # están EN el panel: glosar lo ausente sería invitar a hablar de ello.
+    prompt_incluir_glosario: bool = Field(default=True)
+    # Contexto etiológico curado de `data/alteraciones.json` para las alteraciones que el motor
+    # ya detectó. Ataca la confabulación de entidades («Toxozoon», «hepatitis infecciosa felina
+    # IFV») dándole el vocabulario correcto en vez de esperar que lo recuerde.
+    #
+    # El TOPE no es decorativo: el presupuesto de generación del Space es la restricción activa
+    # de esta ruta —de ahí el reintento por respuesta truncada—, así que un bloque generoso
+    # compraría vocabulario a cambio de respuestas cortadas. Se entra pequeño y se sube midiendo.
+    prompt_incluir_etiologias: bool = Field(default=True)
+    prompt_max_chars_etiologias: int = Field(default=700)
 
     # --- Límites de subida (citologías) ---
     max_imagenes: int = Field(default=4)
