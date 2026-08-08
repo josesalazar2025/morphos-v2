@@ -36,6 +36,7 @@ import logging
 import re
 import unicodedata
 
+from ..config import obtener_config
 from ..schemas import InterpretacionClinica, PeticionInterpretacion
 from .lexico import abreviaturas_presentes, nombre_clinico, sin_tildes, terminos_especificos
 
@@ -201,6 +202,18 @@ def _segmentos_con_contexto(oracion: str) -> list[tuple[str, str]]:
     return salida or [(oracion, oracion)]
 
 
+def _troceado(oracion: str) -> list[tuple[str, str]]:
+    """Segmentos de la oración, o la oración entera si el troceado está apagado.
+
+    El interruptor (`guarda_exencion_por_segmento`) existe para poder medir esta guarda sola en
+    el A/B: en False vuelve exactamente el comportamiento anterior —exención evaluada sobre toda
+    la oración— sin tocar el resto del pipeline.
+    """
+    if not obtener_config().guarda_exencion_por_segmento:
+        return [(oracion, oracion)]
+    return _segmentos_con_contexto(oracion)
+
+
 def _es_alteracion(termino: str) -> bool:
     return termino in _ALTERACIONES_IRREGULARES or bool(_TERMINO_DE_ALTERACION.search(termino))
 
@@ -253,7 +266,7 @@ def analitos_fabricados_en_prosa(
         # Las exenciones se evalúan sobre el segmento MÁS lo que lo precede, no sobre la oración
         # entera: ver `_segmentos_con_contexto`. Antes bastaba un «sugieren» en cualquier punto
         # de la oración para absolver todo lo demás, y por ahí se colaba un leucograma inventado.
-        for segmento, contexto in _segmentos_con_contexto(oracion):
+        for segmento, contexto in _troceado(oracion):
             normalizada = sin_tildes(segmento)
             normalizado_contexto = sin_tildes(contexto)
             if not normalizada.strip():
@@ -378,7 +391,11 @@ def alterados_declarados_normales(
                 # Términos de CUALQUIER otro analito conocido: cortan la ventana adjetiva para
                 # que el «normal» no se le atribuya al vecino.
                 ajenos = [t for k, ts in lexico.items() if k != clave for t in ts]
-                if not negada and _normalidad_adjetiva(clausula, terminos, ajenos):
+                if (
+                    obtener_config().guarda_normalidad_adjetiva
+                    and not negada
+                    and _normalidad_adjetiva(clausula, terminos, ajenos)
+                ):
                     declarados[nombre_clinico(clave)] = None
     return list(declarados)
 

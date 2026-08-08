@@ -275,6 +275,33 @@ class Configuracion(BaseSettings):
     prompt_incluir_etiologias: bool = Field(default=True)
     prompt_max_chars_etiologias: int = Field(default=700)
 
+    # --- Guardas de salida (cada una se apaga por separado) ---
+    #
+    # Un interruptor por guarda, y no uno global, porque el A/B sólo dice algo si se mueve una
+    # cosa a la vez: con las cinco juntas, una que suba la seguridad y otra que la baje se
+    # cancelan y la corrida parece no haber hecho nada. Todas nacen en True —son el
+    # comportamiento nuevo— y se apagan para medir contra la línea base.
+    #
+    # Ninguna depende de otra. Apagar una no cambia lo que hacen las demás.
+
+    # Signos de alarma: aviso en el prompt + comprobación del diferencial exigido.
+    # OJO: apagarla apaga las DOS mitades, la preventiva y la detectora. Es lo que se quiere para
+    # comparar contra la línea base, pero no sirve para preguntarse cuál de las dos aporta; para
+    # eso hay que vaciar `data/signos_alarma.json` (quita ambas) o quitar `aviso_prompt` de la
+    # entrada (deja sólo la detectora).
+    guarda_signos_alarma: bool = Field(default=True)
+    # Procedimientos que los hallazgos del paciente contraindican (`data/…json`).
+    guarda_procedimientos: bool = Field(default=True)
+    # Literatura del RAG copiada literalmente en la salida (`ai/volcado_rag.py`).
+    guarda_volcado_rag: bool = Field(default=True)
+    # Exención evaluada por SEGMENTO con el contexto de la izquierda, en vez de por oración
+    # entera. En False vuelve el comportamiento anterior: un solo «sugieren» en cualquier punto
+    # de la oración absuelve todo lo demás.
+    guarda_exencion_por_segmento: bool = Field(default=True)
+    # «X normal» sin copulativo. En False sólo cuenta la forma con verbo («la MCV está normal»),
+    # que es lo que había antes.
+    guarda_normalidad_adjetiva: bool = Field(default=True)
+
     # --- Límites de subida (citologías) ---
     max_imagenes: int = Field(default=4)
     max_bytes_imagen: int = Field(default=6 * 1024 * 1024)

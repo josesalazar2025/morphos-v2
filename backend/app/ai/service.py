@@ -47,6 +47,7 @@ from .prompt import (
     SISTEMA_PROSA,
     construir_mensaje_usuario,
 )
+from .volcado_rag import descartar_volcado, volcado_de_literatura
 
 log = logging.getLogger("morphos.ia")
 
@@ -209,6 +210,7 @@ class Infracciones(NamedTuple):
     normalizados: list[str]
     procedimientos: list[str]
     alarmas_omitidas: list[str]
+    volcados: list[str]
 
     def hay(self) -> bool:
         return any(self)
@@ -217,7 +219,11 @@ class Infracciones(NamedTuple):
 def detectar_infracciones(
     resultado: InterpretacionClinica, pet: PeticionInterpretacion
 ) -> Infracciones:
-    """Todas las guardas de salida sobre la prosa, en una pasada."""
+    """Todas las guardas de salida sobre la prosa, en una pasada.
+
+    Cada guarda consulta su propio interruptor por dentro (`guarda_*` en config), así que aquí no
+    hay condicionales: apagada, devuelve lista vacía y el resto sigue igual.
+    """
     texto = resultado.interpretacion
     return Infracciones(
         prescripciones=detectar_prescripcion(texto),
@@ -225,6 +231,7 @@ def detectar_infracciones(
         normalizados=alterados_declarados_normales(texto, pet),
         procedimientos=procedimientos_contraindicados(texto, pet),
         alarmas_omitidas=diferenciales_de_alarma_omitidos(texto, pet),
+        volcados=volcado_de_literatura(texto),
     )
 
 
@@ -269,6 +276,13 @@ def instruccion_correctiva(inf: Infracciones) -> str:
             "- Los signos referidos obligan a contemplar este diagnóstico y lo omitiste: "
             + ", ".join(inf.alarmas_omitidas[:3])
             + ". Inclúyelo entre los diferenciales y trátalo con la urgencia que corresponde."
+        )
+    if inf.volcados:
+        lineas.append(
+            "- Copiaste literatura literalmente en vez de interpretarla: "
+            + "; ".join(f"«{v[:80]}…»" for v in inf.volcados[:2])
+            + ". Reescríbelo con tus palabras EN ESPAÑOL y, si sostiene una afirmación, cítalo "
+            "con su marcador [n]. No transcribas el texto de las fuentes."
         )
     return "\n".join(lineas)
 
@@ -454,6 +468,19 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
             ", ".join(normalizados[:5]),
         )
         resultado.requiere_derivacion = True
+
+    # 4.75) Literatura copiada que sobrevive al reintento. Aquí SÍ se borra, a diferencia de la
+    # prescripción: aquello es prosa clínica sobre el paciente y mutilarla es peor que enmarcarla,
+    # mientras que esto es un párrafo de un libro en otro idioma que no informa a nadie. Va ANTES
+    # que las guardas de abajo a propósito: si no, el texto volcado sigue engañándolas —de hecho
+    # fue una frase del corpus («even though the MCV is normal») la que hizo saltar la guarda de
+    # normalidad en `anemia-ferropenica-canino`.
+    if (volcados := volcado_de_literatura(resultado.interpretacion)):
+        log.warning(
+            "Literatura copiada que sobrevive al reintento (%d fragmento(s)); se recorta.",
+            len(volcados),
+        )
+        resultado.interpretacion = descartar_volcado(resultado.interpretacion)
 
     # 4.8) Procedimiento contraindicado que sobrevive al reintento. Aquí NO basta con derivar: la
     # frase propone una maniobra invasiva que el propio panel desaconseja, y dejarla intacta con

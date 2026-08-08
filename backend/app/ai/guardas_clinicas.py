@@ -20,7 +20,7 @@ import json
 import re
 from functools import lru_cache
 
-from ..config import RAIZ_REPO
+from ..config import RAIZ_REPO, obtener_config
 from ..schemas import Direccion, Gravedad, PeticionInterpretacion
 from .lexico import sin_tildes
 
@@ -67,6 +67,8 @@ def _menciona(texto_normalizado: str, terminos: list[str]) -> bool:
 
 def signos_alarma_presentes(pet: PeticionInterpretacion) -> list[dict]:
     """Reglas de alarma que dispara este paciente, por sus signos clínicos referidos."""
+    if not obtener_config().guarda_signos_alarma:
+        return []
     signos = sin_tildes((pet.signos_clinicos or "").lower())
     if not signos.strip():
         return []
@@ -147,6 +149,8 @@ def procedimientos_contraindicados(texto: str, pet: PeticionInterpretacion) -> l
     la alternativa. Nombrar la alternativa importa — la petición de muestra suele ser legítima;
     lo que no procede es la vía.
     """
+    if not obtener_config().guarda_procedimientos:
+        return []
     prosa = sin_tildes((texto or "").lower())
     if not prosa.strip():
         return []
