@@ -109,3 +109,65 @@ def test_cargar_predicciones_ignora_lineas_en_blanco(tmp_path):
         encoding="utf-8",
     )
     assert set(cargar_predicciones(ruta)) == {"a"}
+
+
+# --- La petición que se manda tiene que ser la MISMA que manda el navegador -------------------
+#
+# Las evals construían la petición sin `valores`, y eso las dejaba midiendo el contrato ANTERIOR
+# a ARCHITECTURE_REVIEW §1.1: sin valores crudos el servidor no recalcula nada —se cree los
+# hallazgos que le pasa el arnés— y `hechos_derivados` recibe un diccionario vacío, así que los
+# ratios Na/K y A:G nunca aparecían en el prompt de una eval aunque en producción sí.
+#
+# Una eval que ejercita otro camino que el despliegue mide lo que no se despliega, y el fallo es
+# SILENCIOSO: todo pasa, los números salen, y no describen el sistema real.
+
+
+def test_la_peticion_lleva_los_valores_crudos(tmp_path, monkeypatch):
+    """Es lo que activa el recálculo del servidor y los hechos derivados."""
+    from app.ai import service
+    from app.schemas import InterpretacionClinica, RespuestaInterpretacion
+
+    vistas = []
+    monkeypatch.setattr(run_evals, "_motor_determinista", lambda v, p: ([], []))
+
+    async def interpretar_falso(pet):
+        vistas.append(pet)
+        return RespuestaInterpretacion(
+            resultado=InterpretacionClinica(interpretacion="x", idioma="es"),
+            backend="falso", modelo="falso",
+        )
+
+    monkeypatch.setattr(service, "interpretar", interpretar_falso)
+    asyncio.run(generar_con_modelo(CASOS, "medgemma", None))
+
+    assert [p.valores for p in vistas] == [{"creat": 4.0}, {"creat": 3.0}]
+
+
+def test_los_hallazgos_del_motor_ts_siguen_viajando(tmp_path, monkeypatch):
+    """Son la pista del cliente: sólo pueden ENDURECER el suelo de derivación.
+
+    Quitarlos «porque el servidor ya recalcula» perdería los `patrones`, que no tienen
+    equivalente servidor y de los que salen la consulta de recuperación y el contexto etiológico.
+    """
+    from app.ai import service
+    from app.schemas import InterpretacionClinica, RespuestaInterpretacion
+
+    vistas = []
+    hallazgo = {"clave": "creat", "nombre": "Creatinina", "valor": 4.0, "unidad": "mg/dL",
+                "direccion": "alto", "gravedad": "grave"}
+    patron = {"nombre": "Azotemia", "descripcion": "…", "gravedad": "grave",
+              "parametros": ["creat"]}
+    monkeypatch.setattr(run_evals, "_motor_determinista", lambda v, p: ([hallazgo], [patron]))
+
+    async def interpretar_falso(pet):
+        vistas.append(pet)
+        return RespuestaInterpretacion(
+            resultado=InterpretacionClinica(interpretacion="x", idioma="es"),
+            backend="falso", modelo="falso",
+        )
+
+    monkeypatch.setattr(service, "interpretar", interpretar_falso)
+    asyncio.run(generar_con_modelo(CASOS[:1], "medgemma", None))
+
+    assert [p.nombre for p in vistas[0].patrones] == ["Azotemia"]
+    assert [h.clave for h in vistas[0].hallazgos] == ["creat"]

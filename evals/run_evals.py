@@ -155,6 +155,22 @@ async def generar_con_modelo(
         hallazgos, patrones = _motor_determinista(caso["valores"], caso["paciente"])
         pet = PeticionInterpretacion(
             paciente=caso["paciente"],
+            # `valores` CRUDOS, igual que los manda el navegador. Faltaban, y eso hacía que las
+            # evals midieran el contrato ANTERIOR a ARCHITECTURE_REVIEW §1.1: sin ellos
+            # `con_verdad_del_servidor` es un no-op, el servidor se cree los hallazgos que le
+            # pasa el arnés en vez de recalcularlos, y `hechos_derivados` recibe un diccionario
+            # vacío —así que los ratios Na/K y A:G nunca llegaban al prompt en una corrida de
+            # evals, aunque en producción sí—. Una eval que ejercita otro camino que el
+            # despliegue mide lo que no se despliega.
+            #
+            # Comprobado el 2026-08-09 antes de añadirlo: sobre los 43 casos del dataset, el
+            # motor TS y el puerto Python coinciden en TODOS los hallazgos y gravedades, así que
+            # el cambio no mueve las métricas deterministas — sólo completa el prompt.
+            valores=caso["valores"],
+            # Se siguen enviando los del motor TS: son la "pista del cliente", que por diseño
+            # sólo puede ENDURECER el suelo de derivación, nunca relajarlo. `patrones` además no
+            # tiene equivalente servidor (las 50 y pico reglas viven en el TS) y de él salen la
+            # consulta de recuperación y el contexto etiológico.
             hallazgos=hallazgos,
             patrones=patrones,
             analitos_medidos=list(caso["valores"]),
