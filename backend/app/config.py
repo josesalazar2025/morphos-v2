@@ -256,10 +256,11 @@ class Configuracion(BaseSettings):
     # cambiar el valor por defecto.
     prompt_incluir_gravedad: bool = Field(default=True)
     # Hechos que el servidor CALCULA y entrega como dato en vez de dejar que el modelo los
-    # deduzca: estadio IRIS, ratios Na/K y A:G (`motor/derivados.py`). Medido el 2026-08-07: el
-    # modelo estadió como IRIS 4 un felino con creatinina 3.4, que por tabla es estadio 3. La
-    # tabla es aritmética y ya vive en `data/ajustes_clinicos.json`; pedirle a un 4B que la
-    # aplique de memoria es regalar errores.
+    # deduzca: estadio IRIS, ratios Na/K y A:G (`motor/derivados.py`). El informe del 2026-08-07
+    # lo achacaba a un «sobreestadiaje» del modelo; verificado el 2026-08-09, el modelo acertaba
+    # y el error era del informe (la SDMA escalaba el estadio). El argumento que queda en pie es
+    # mejor: estadiar de cabeza confundió a un humano, así que pedírselo a un 4B en cada petición
+    # es tentar a la suerte. La tabla ya vive en `data/ajustes_clinicos.json`.
     prompt_incluir_derivados: bool = Field(default=True)
     # Glosa de siglas que llegan solas y se confunden entre sí (nRBC leído como «neutrófilos
     # inmaduros», HCM como VCM — los dos observados en la misma corrida). Sólo se glosan las que

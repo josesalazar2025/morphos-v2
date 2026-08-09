@@ -6,9 +6,17 @@ es de coste y de fiabilidad — un hecho en el prompt no falla en tiempo de ejec
 una guarda que detecta el error después gasta una llamada al Space, mete un reintento y deja la
 última palabra al modelo.
 
-Motivación medida (corrida 2026-08-07): el modelo estadió como IRIS 4 un felino con creatinina
-3.4 mg/dL, que por la tabla es estadio 3. La tabla es aritmética pura y ya vive en
-`data/ajustes_clinicos.json`; pedirle a un 4B que la aplique de memoria es regalar errores.
+Motivación, con una corrección que conviene leer entera. El informe del 2026-08-07 listaba como
+defecto un «sobreestadiaje»: el modelo dijo IRIS 4 en un felino con creatinina 3.4 mg/dL, que por
+creatinina sola es estadio 3. Al verificarlo (2026-08-09) resultó que **el modelo tenía razón** y
+el defecto era del informe: la SDMA de 42 supera el corte felino de 38 y escala el estadio a 4,
+que es justo lo que hace el motor. El caso dorado, que se llamaba `…iris3`, se corrigió a
+`…iris4`.
+
+Así que este módulo NO nace de un error del modelo. Nace de algo más útil: si estadiar de cabeza
+confundió a un humano leyendo el informe, pedírselo a un 4B en cada petición es tentar a la
+suerte. La tabla es aritmética pura y ya vive en `data/ajustes_clinicos.json`; entregar el
+resultado calculado quita una fuente de error a los dos lados.
 
 `estadio_iris` es un PUERTO de `estadificarIris` en `frontend/src/analisis.ts`. Vale lo mismo que
 para `gravedad.py`: son dos implementaciones de la misma regla y pueden divergir en silencio, así

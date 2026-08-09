@@ -31,13 +31,39 @@ def _hallazgos(valores: dict, pac: PacienteEntrada):
 
 # --- Estadiaje IRIS --------------------------------------------------------------------------
 
-def test_el_caso_que_el_modelo_sobreestadio():
-    """Creatinina felina 3.4 → estadio 3. El modelo dijo 4."""
+def test_la_creatinina_sola_no_escala_el_estadio():
+    """Creatinina felina 3.4, sin SDMA → estadio 3.
+
+    Es la mitad que confundió a quien redactó el informe del 2026-08-07: estadiar por creatinina
+    y parar ahí. Ver el caso siguiente.
+    """
     pac = _pac("felino")
     iris = estadio_iris(_hallazgos({"creat": 3.4}, pac), pac)
 
     assert iris is not None
     assert iris.estadio == 3
+
+
+def test_el_caso_dorado_que_estaba_mal_etiquetado():
+    """`erc-felino-sdma-iris4`: creatinina 3.4 **con SDMA 42** → estadio 4, no 3.
+
+    El informe del 2026-08-07 anotó como defecto que el modelo dijera «estadio 4». Verificado el
+    2026-08-09: el modelo acertaba. La SDMA de 42 supera el corte felino del estadio 3 (38) y
+    escala a 4, que es lo que hace el motor validado. El caso dorado se llamaba `…iris3` y se
+    renombró.
+
+    Esta prueba existe para que el error no vuelva por la puerta de atrás: si alguien «arregla»
+    la escalada por SDMA para que cuadre con el nombre viejo, falla aquí.
+    """
+    pac = _pac("felino")
+    valores = {"creat": 3.4, "sdma": 42, "upc": 0.9}
+
+    iris = estadio_iris(_hallazgos(valores, pac), pac)
+
+    assert iris is not None
+    assert iris.estadio == 4
+    assert iris.subestadio == "proteinúrico"
+    assert "SDMA" in iris.nota, "la escalada tiene que ir explicada, no aparecer sin más"
 
 
 def test_un_panel_sin_azotemia_no_se_estadia():
