@@ -482,6 +482,12 @@ def main() -> int:
         help="dev: conjunto de iteración (por defecto). test: reservado, sólo en agregado.",
     )
     parser.add_argument(
+        "--casos", metavar="IDS",
+        help="lista de ids separados por comas: sólo esos, y EN ESE ORDEN. Sirve para relanzar "
+             "lo que falta poniendo delante lo que más interesa medir — con --reanudar, si la "
+             "corrida vuelve a morir a mitad, al menos habrá generado lo importante.",
+    )
+    parser.add_argument(
         "--incluir-pendientes", action="store_true",
         help="cuenta también los casos sin validación veterinaria para la puerta",
     )
@@ -508,6 +514,14 @@ def main() -> int:
     args = parser.parse_args()
 
     casos = cargar_casos(args.split)
+    if args.casos:
+        pedidos = [c.strip() for c in args.casos.split(",") if c.strip()]
+        por_id = {c["id"]: c for c in casos}
+        if (faltan := [i for i in pedidos if i not in por_id]):
+            print(f"❌ Ids que no existen en el split '{args.split}': {', '.join(faltan)}")
+            return 1
+        # Se respeta el ORDEN pedido, no el del dataset: es el punto de la opción.
+        casos = [por_id[i] for i in pedidos]
     if not casos:
         print(f"❌ No hay casos en el split '{args.split}'.")
         return 1
