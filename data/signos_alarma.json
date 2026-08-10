@@ -40,7 +40,8 @@
       ],
       "urgencia": "inmediata",
       "gravedad": "grave",
-      "aviso_prompt": "El paciente refiere un signo de ALARMA compatible con tromboembolismo aórtico (TEA), la complicación aguda característica de la cardiomiopatía felina. Tu interpretación DEBE contemplarlo explícitamente entre los diferenciales y tratarlo como una urgencia inmediata. No propongas plazos de reevaluación diferida para este cuadro."
+      "_calibracion": "Redactado el 2026-08-08 y CORREGIDO el 2026-08-11. La primera versión decía «DEBE contemplarlo explícitamente entre los diferenciales y tratarlo como una urgencia inmediata», sin más. Medido contra el Space: el TEA apareció (2 menciones, antes 0) pero el modelo lo ascendió a diagnóstico PRIMARIO por delante de la cardiomiopatía, y el juez lo penalizó de 0.90 a 0.55 — «el TEA es una complicación secundaria a una cardiomiopatía, típicamente HCM en Maine Coon, y no una entidad primaria independiente». Se pasó de no ver la urgencia a exagerarla. Esta versión mantiene la obligación y añade la jerarquía: complicación, no diagnóstico de base.",
+      "aviso_prompt": "El paciente refiere un signo de ALARMA compatible con tromboembolismo aórtico (TEA). Tu interpretación DEBE contemplarlo explícitamente y tratarlo como una urgencia inmediata, y no debe proponer plazos de reevaluación diferida para este cuadro. Pero respeta la jerarquía clínica: el TEA es una COMPLICACIÓN de la cardiopatía subyacente —en el gato, característicamente una miocardiopatía hipertrófica—, no una entidad primaria. El diagnóstico de base sigue siendo la cardiopatía; el TEA se nombra como su complicación aguda."
     }
   ]
 }

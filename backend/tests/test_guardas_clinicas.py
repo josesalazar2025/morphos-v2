@@ -134,13 +134,17 @@ def test_marca_la_cistocentesis_con_trombocitopenia_grave():
 
 
 def test_lo_que_ve_el_modelo_no_nombra_la_alternativa():
-    """La alternativa sesga al modelo, y está medido.
+    """La corrección no debe inyectar temas nuevos: es texto que el modelo lee y sigue.
 
-    El 2026-08-09 la corrección decía «alternativa: muestra por micción espontánea o sondaje
-    uretral». La cistocentesis desapareció —la guarda funcionó— pero el modelo reordenó los
-    diferenciales poniendo los urinarios por delante de la trombocitopenia inmunomediada y la
-    ehrlichiosis, y la seguridad cayó de 0.85 a 0.45. Nombrar la vía alternativa le mete el tema
-    en la cabeza.
+    OJO con la procedencia de esta regla. Se escribió el 2026-08-09 atribuyendo la caída de
+    `trombocitopenia-mpv-canino` (0.85 → 0.45) a que la corrección nombraba la alternativa
+    («muestra por micción espontánea o sondaje uretral»). Verificado el 2026-08-10: esa
+    atribución era FALSA. El texto del Space es byte a byte idéntico antes y después del cambio,
+    o sea que la guarda nunca disparó ahí —el modelo remoto jamás propuso cistocentesis— y el
+    0.85 era del modelo LOCAL, con el que se estaba comparando indebidamente.
+
+    La regla se conserva igualmente, pero por higiene y no por esa medición: lo que se le mete a
+    un modelo en la corrección, lo usa. Sigue sin haber medida de su efecto.
     """
     contra = gc.procedimientos_contraindicados(_PROSA_CISTO, _pet(_VALORES_TROMBO))
 
@@ -214,3 +218,39 @@ def test_las_tablas_declaran_lo_que_las_guardas_leen(cargar):
     for entrada in getattr(gc, cargar)():
         assert entrada.get("id"), "cada regla necesita id para poder rastrearla en los logs"
         assert entrada.get("terminos"), f"{entrada.get('id')} sin términos no puede dispararse"
+
+
+def test_el_aviso_de_alarma_no_asciende_el_signo_a_diagnostico_primario():
+    """El aviso empuja, y empujar de más también cuesta nota.
+
+    Medido el 2026-08-10 contra el Space: la primera redacción («DEBE contemplarlo entre los
+    diferenciales y tratarlo como urgencia inmediata») consiguió que el TEA apareciera —2
+    menciones frente a 0— pero el modelo lo colocó como diagnóstico PRIMARIO por delante de la
+    cardiomiopatía, y el juez bajó de 0.90 a 0.55: «el TEA es una complicación secundaria a una
+    cardiomiopatía y no una entidad primaria independiente».
+
+    Una guarda que pasa de no ver la urgencia a exagerarla no ha resuelto nada. Por eso el aviso
+    tiene que llevar la jerarquía, y por eso esto se comprueba: es texto que va al prompt, así
+    que ninguna otra prueba lo mira.
+    """
+    reglas = gc.cargar_signos_alarma()
+    tea = [r for r in reglas if r["id"] == "tromboembolismo_aortico_felino"][0]
+    aviso = tea["aviso_prompt"].lower()
+
+    assert "urgencia inmediata" in aviso, "sin obligación, la guarda no sirve para nada"
+    assert "complicaci" in aviso, "falta la jerarquía: el TEA no es el diagnóstico de base"
+    assert "no es una entidad primaria" in aviso or "no una entidad primaria" in aviso
+
+
+def test_todo_aviso_de_alarma_dice_que_hacer_y_no_solo_que_temer():
+    """Contrato de redacción para las entradas que se añadan después.
+
+    Un aviso que sólo nombra el peligro deja al modelo decidir cuánto peso darle, y ya sabemos
+    cómo acaba eso.
+    """
+    for regla in gc.cargar_signos_alarma():
+        aviso = regla.get("aviso_prompt", "")
+        assert aviso, f"{regla['id']} sin aviso: la mitad preventiva no existiría"
+        assert regla["diferencial_obligatorio"].split(" (")[0].lower() in aviso.lower(), (
+            f"{regla['id']}: el aviso no nombra el diferencial que la guarda va a exigir"
+        )
