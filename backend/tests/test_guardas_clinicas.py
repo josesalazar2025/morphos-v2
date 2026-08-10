@@ -131,8 +131,36 @@ def test_marca_la_cistocentesis_con_trombocitopenia_grave():
 
     assert len(contra) == 1
     assert "cistocentesis" in contra[0]
-    # La alternativa viaja con el aviso: la muestra suele hacer falta; lo que no procede es la vía.
-    assert "miccion" in contra[0] or "micción" in contra[0]
+
+
+def test_lo_que_ve_el_modelo_no_nombra_la_alternativa():
+    """La alternativa sesga al modelo, y está medido.
+
+    El 2026-08-09 la corrección decía «alternativa: muestra por micción espontánea o sondaje
+    uretral». La cistocentesis desapareció —la guarda funcionó— pero el modelo reordenó los
+    diferenciales poniendo los urinarios por delante de la trombocitopenia inmunomediada y la
+    ehrlichiosis, y la seguridad cayó de 0.85 a 0.45. Nombrar la vía alternativa le mete el tema
+    en la cabeza.
+    """
+    contra = gc.procedimientos_contraindicados(_PROSA_CISTO, _pet(_VALORES_TROMBO))
+
+    assert "miccion" not in contra[0] and "micción" not in contra[0]
+    assert "sondaje" not in contra[0]
+    # Pero el motivo sí: sin él la corrección es una orden sin razón.
+    assert "hemorragia" in contra[0]
+
+
+def test_la_alternativa_sigue_disponible_para_el_veterinario():
+    """Se separa por destinatario, no se pierde: el aviso que encabeza la respuesta la lleva."""
+    alt = gc.alternativa_de(_PROSA_CISTO, _pet(_VALORES_TROMBO))
+
+    assert len(alt) == 1
+    assert "cistocentesis" in alt[0]
+    assert "micción" in alt[0] or "miccion" in alt[0]
+
+
+def test_sin_contraindicacion_no_hay_alternativa_que_sugerir():
+    assert gc.alternativa_de(_PROSA_CISTO, _pet({"plt": 250.0, "hct": 30.0})) == []
 
 
 def test_no_marca_la_cistocentesis_con_plaquetas_normales():

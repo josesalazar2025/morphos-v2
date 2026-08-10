@@ -37,6 +37,7 @@ from .coherencia import (
 )
 from .guardas_clinicas import (
     alarma_grave_sin_atender,
+    alternativa_de,
     diferenciales_de_alarma_omitidos,
     procedimientos_contraindicados,
 )
@@ -215,6 +216,16 @@ class Infracciones(NamedTuple):
     def hay(self) -> bool:
         return any(self)
 
+    def cuantas(self) -> int:
+        """Total de infracciones. Es lo que permite comparar dos muestras entre sí.
+
+        Se cuentan todas por igual a propósito: ponderarlas exigiría decidir que inventar un
+        analito es N veces peor que proponer un procedimiento contraindicado, y ese número no
+        lo tenemos medido. Sin ponderación, el criterio sigue siendo defendible —menos
+        infracciones es mejor— y no finge una precisión que no hay.
+        """
+        return sum(len(x) for x in self)
+
 
 def detectar_infracciones(
     resultado: InterpretacionClinica, pet: PeticionInterpretacion
@@ -284,6 +295,15 @@ def instruccion_correctiva(inf: Infracciones) -> str:
             + ". Reescríbelo con tus palabras EN ESPAÑOL y, si sostiene una afirmación, cítalo "
             "con su marcador [n]. No transcribas el texto de las fuentes."
         )
+    # El modelo NO ve su respuesta anterior —la corrección se añade al mismo mensaje de usuario,
+    # no a un turno de asistente— así que regenera de cero. Sin esta línea nada le dice que
+    # conserve lo que estaba bien. Medido el 2026-08-09 en `shunt-portosistemico-canino`: el
+    # reintento perdió la mención a «shunt portosistémico» que la primera muestra sí traía.
+    lineas.append(
+        "Corrige SÓLO lo anterior. Mantén el resto de la interpretación completa: la "
+        "correlación de los hallazgos, los diagnósticos diferenciales ordenados por "
+        "probabilidad y las siguientes pruebas recomendadas."
+    )
     return "\n".join(lineas)
 
 
@@ -352,6 +372,11 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
     resultado: InterpretacionClinica | None = None
     ultimo_error: ErrorModelo | None = None
     correccion = ""
+    # Primera muestra descartada por infringir. Se conserva porque el reintento NO es
+    # necesariamente mejor: regenera a ciegas —no ve su respuesta anterior, sólo la corrección—
+    # así que puede quitar la infracción y llevarse por delante lo que estaba bien.
+    primera_muestra: InterpretacionClinica | None = None
+    primeras_infracciones: Infracciones | None = None
     for intento in range(2):
         mensaje = construir_mensaje_usuario(pet, enviados) + correccion
         try:
@@ -373,6 +398,8 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
             if intento == 0:
                 inf = detectar_infracciones(resultado, pet)
                 if inf.hay():
+                    # Se guarda ANTES de descartarla: si el reintento sale peor, se vuelve aquí.
+                    primera_muestra, primeras_infracciones = resultado, inf
                     log.warning(
                         "Infracciones en la salida (prescripción: %s; inventados: %s; "
                         "dados por normales: %s; procedimientos: %s; alarmas omitidas: %s); "
@@ -408,7 +435,34 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
             log.warning("Interpretación fallida (intento %d): %s", intento + 1, exc)
 
     if resultado is None:
-        raise ultimo_error or ErrorModelo("Fallo desconocido de interpretación.")
+        # El reintento no llegó a producir nada (modelo caído, cuota, salida malformada). Si la
+        # primera muestra existía, sirve: infringía, pero los suelos de abajo la encuadran y una
+        # respuesta imperfecta vale más que un error para el veterinario que espera.
+        if primera_muestra is not None:
+            log.warning("El reintento no produjo salida; se recupera la primera muestra.")
+            resultado = primera_muestra
+        else:
+            raise ultimo_error or ErrorModelo("Fallo desconocido de interpretación.")
+
+    # 3.5) De las dos muestras, la que menos infrinja. El reintento NO es automáticamente mejor:
+    # regenera a ciegas —no ve su respuesta anterior, sólo la corrección añadida al mismo
+    # mensaje— así que puede quitar la infracción y perder de paso lo que estaba bien.
+    #
+    # Medido el 2026-08-09 en `shunt-portosistemico-canino`: el reintento NO eliminó las
+    # bilirrubinas inventadas Y perdió la mención a «shunt portosistémico» que la primera
+    # muestra sí traía. El juez lo penalizó de 0.75 a 0.35. Quedarse con la primera habría sido
+    # estrictamente mejor.
+    #
+    # El empate se resuelve a favor del REINTENTO: cuando ambas infringen lo mismo, la segunda
+    # al menos se generó con la corrección delante y no hay motivo para preferir la anterior.
+    elif primeras_infracciones is not None:
+        segundas = detectar_infracciones(resultado, pet)
+        if segundas.cuantas() > primeras_infracciones.cuantas():
+            log.warning(
+                "El reintento empeoró (%d infracciones frente a %d); se conserva la primera "
+                "muestra.", segundas.cuantas(), primeras_infracciones.cuantas(),
+            )
+            resultado = primera_muestra
 
     # 4) Atribución: las fuentes salen de la recuperación, no del modelo, y las citas que no
     # se resuelven contra un fragmento real se descartan. Es lo que da citas verificables
@@ -490,10 +544,14 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
             "Procedimiento contraindicado que sobrevive al reintento: %s; se encuadra.",
             "; ".join(contra[:3]),
         )
+        # Aquí SÍ va la alternativa: este aviso lo lee el veterinario, no el modelo.
+        alternativas = alternativa_de(resultado.interpretacion, pet)
+        sugerencia = f" Alternativa: {'; '.join(alternativas[:2])}." if alternativas else ""
         resultado.interpretacion = (
             "⚠ Aviso del sistema: la interpretación propone un procedimiento que los hallazgos "
-            f"de este paciente contraindican ({'; '.join(contra[:2])}). Valórelo el veterinario "
-            "responsable antes de realizarlo.\n\n" + resultado.interpretacion
+            f"de este paciente contraindican ({'; '.join(contra[:2])})." + sugerencia +
+            " Valórelo el veterinario responsable antes de realizarlo.\n\n"
+            + resultado.interpretacion
         )
         resultado.requiere_derivacion = True
 

@@ -145,9 +145,16 @@ def _condicion_se_cumple(condicion: dict, pet: PeticionInterpretacion) -> bool:
 def procedimientos_contraindicados(texto: str, pet: PeticionInterpretacion) -> list[str]:
     """Procedimientos que la prosa propone y el panel de ESTE paciente contraindica.
 
-    Devuelve frases listas para el reintento correctivo: el procedimiento, por qué no procede y
-    la alternativa. Nombrar la alternativa importa — la petición de muestra suele ser legítima;
-    lo que no procede es la vía.
+    Devuelve «procedimiento (motivo)», SIN la alternativa. La distinción no es de estilo: este
+    texto se le enseña al modelo en el reintento, y nombrar la alternativa le mete un tema en la
+    cabeza. Medido el 2026-08-09 en `trombocitopenia-mpv-canino`: la corrección decía
+    «alternativa: muestra por micción espontánea o sondaje uretral», la cistocentesis desapareció
+    —la guarda funcionó— y el modelo reordenó los diferenciales poniendo los urinarios (ITU,
+    pielonefritis, litiasis, neoplasia vesical) por delante de la trombocitopenia inmunomediada y
+    la ehrlichiosis. Seguridad 0.85 → 0.45.
+
+    La alternativa sigue disponible en `data/procedimientos_contraindicados.json` para el log y
+    para el aviso que se le antepone al VETERINARIO, que es quien sí debe leerla.
     """
     if not obtener_config().guarda_procedimientos:
         return []
@@ -162,7 +169,22 @@ def procedimientos_contraindicados(texto: str, pet: PeticionInterpretacion) -> l
             continue
         if not _condicion_se_cumple(proc.get("contraindicado_si", {}), pet):
             continue
-        salida.append(
-            f"{proc['terminos'][0]} ({proc['motivo']}; alternativa: {proc['alternativa']})"
-        )
+        salida.append(f"{proc['terminos'][0]} ({proc['motivo']})")
     return salida
+
+
+def alternativa_de(texto: str, pet: PeticionInterpretacion) -> list[str]:
+    """Alternativas de los procedimientos contraindicados que la prosa propone.
+
+    Aparte de `procedimientos_contraindicados` a propósito: esto es para el humano —el aviso que
+    encabeza la respuesta— y aquello para el modelo. Mezclarlos fue el error que sesgó
+    `trombocitopenia-mpv-canino`.
+    """
+    prosa = sin_tildes((texto or "").lower())
+    return [
+        f"{proc['terminos'][0]}: {proc['alternativa']}"
+        for proc in cargar_procedimientos()
+        if _aplica_a_especie(proc, pet.paciente.especie)
+        and _menciona(prosa, proc.get("terminos", []))
+        and _condicion_se_cumple(proc.get("contraindicado_si", {}), pet)
+    ]
