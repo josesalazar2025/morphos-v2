@@ -172,8 +172,10 @@ def _bloque_derivados(pet: PeticionInterpretacion, hechos: list[str]) -> str:
         return ""
     lineas = "\n".join(f"  - {h}" for h in hechos)
     return (
-        "\n\nDatos derivados calculados por el servidor (son HECHOS: úsalos tal cual, no los "
-        f"recalcules ni los contradigas):\n{lineas}"
+        "\n\nDatos derivados calculados por el servidor. Los NÚMEROS no se recalculan: están "
+        "sacados de las tablas vigentes y son correctos. Lo que sí debes valorar es si APLICAN a "
+        "este paciente, cuando la propia línea lo advierta.\n"
+        f"{lineas}"
     )
 
 

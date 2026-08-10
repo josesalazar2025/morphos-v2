@@ -11,6 +11,8 @@ motor TS real la comprueba `test_paridad_motor.py`; aquí se fijan las decisione
 
 from __future__ import annotations
 
+import json
+
 from app.motor.derivados import (
     estadio_iris,
     hechos_derivados,
@@ -147,3 +149,42 @@ def test_el_bloque_reune_lo_que_si_se_puede_calcular():
     assert any("IRIS" in h and "estadio 3" in h for h in hechos)
     assert any("Na/K" in h for h in hechos)
     assert any("A:G" in h for h in hechos)
+
+
+def test_el_estadio_iris_no_viaja_sin_su_salvedad():
+    """Un número sin su precondición se lee como diagnóstico.
+
+    Medido el 2026-08-11 en `cardiomiopatia-felino-probnp`: el servidor entregaba «estadio 2» a
+    secas —bajo un encabezado que además decía «no lo contradigas»— sobre un gato con
+    tromboembolismo aórtico agudo. El modelo lo trató como ERC estadiada cuando esa azotemia es
+    probablemente prerrenal por hipoperfusión, y el juez lo puntuó 0.35: «tratándola como
+    enfermedad renal crónica estadiada por IRIS».
+
+    Lo irónico es que `ajustes_clinicos.json` ya documentaba la limitación en `_limitacion`; el
+    código calculaba el número y la tiraba por el camino. Esta prueba impide que vuelva a
+    perderse.
+    """
+    pac = _pac("felino")
+    valores = {"creat": 2.4, "bun": 40}
+
+    hechos = hechos_derivados(valores, _hallazgos(valores, pac), pac)
+    linea_iris = next(h for h in hechos if "IRIS" in h)
+
+    assert "estadio 2" in linea_iris
+    assert "ORIENTATIVO" in linea_iris
+    assert "prerrenal" in linea_iris, "sin la causa a descartar, la salvedad no dice qué hacer"
+
+
+def test_la_salvedad_sale_del_json_y_no_del_codigo(monkeypatch):
+    """Es criterio clínico: un veterinario debe poder reescribirla sin tocar Python."""
+    from app.motor import derivados
+
+    ajustes = json.loads(json.dumps(derivados.cargar_ajustes()))
+    ajustes["iris"]["salvedad_prompt"] = "SALVEDAD DE PRUEBA."
+    monkeypatch.setattr(derivados, "cargar_ajustes", lambda: ajustes)
+
+    pac = _pac("felino")
+    valores = {"creat": 2.4, "bun": 40}
+    linea_iris = next(h for h in hechos_derivados(valores, _hallazgos(valores, pac), pac) if "IRIS" in h)
+
+    assert "SALVEDAD DE PRUEBA." in linea_iris

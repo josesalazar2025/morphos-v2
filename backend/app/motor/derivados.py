@@ -158,6 +158,14 @@ def hechos_derivados(
         linea = f"Estadiaje IRIS (calculado por el servidor sobre la tabla vigente): {etiqueta}."
         if iris.nota:
             linea += f" {iris.nota}"
+        # La salvedad viaja CON el número, y viene de `ajustes_clinicos.json` para que siga siendo
+        # criterio clínico revisable. Sin ella se entregaba un estadio pelado que el modelo tomaba
+        # por diagnóstico: medido el 2026-08-11 en `cardiomiopatia-felino-probnp`, el servidor
+        # afirmaba «estadio 2» sobre un gato con tromboembolismo agudo y el modelo lo trató como
+        # ERC estadiada cuando esa azotemia es probablemente prerrenal (seguridad 0.35). El propio
+        # fichero ya documentaba la limitación en `_limitacion`; el código la tiraba por el camino.
+        if salvedad := cargar_ajustes().get("iris", {}).get("salvedad_prompt"):
+            linea += f" {salvedad}"
         lineas.append(linea)
 
     if (na_k := ratio_na_k(valores)) is not None:
