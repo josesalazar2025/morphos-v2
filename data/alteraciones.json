@@ -751,7 +751,8 @@
         "canino: «descartar piómetra (fase luteal) o quiste luteal»: la asociación progesterona–piometra no está en los libros de patología clínica del corpus. RETIRADA CON IMPACTO: afecta a `piometra-progesterona-canino`",
         "canino: neoplasias testiculares secretoras de progesterona, hiperplasia endometrial quística: sin fuente",
         "felino: todo el texto (gestación > 2 ng/mL, ovulación inducida, quistes, neoplasias): sin fuente"
-      ]
+      ],
+      "aprobado": "Retiradas con impacto aprobadas el 2026-09-26 (Jose Salazar)."
     }
   },
   "dano_miocardico": {
@@ -1078,7 +1079,8 @@
         "«iCa < 0.8 mmol/L requiere calcio IV urgente (gluconato cálcico)»: umbral y pauta terapéutica no encontrados en los libros. RETIRADA CON IMPACTO DE SEGURIDAD: revisar con veterinario",
         "«citrato por transfusiones masivas», «alcalosis respiratoria» como causas nombradas: se conservan como alcalosis y quelación en la forma del libro",
         "«Signos clínicos: espasmo muscular, temblores, tetania, convulsiones, arritmias»: sólo la tetania está en las fuentes"
-      ]
+      ],
+      "aprobado": "Retiradas con impacto aprobadas el 2026-09-26 (Jose Salazar)."
     }
   },
   "ca_ionizado_bajo_con_hipomagnesemia": {
@@ -1092,7 +1094,8 @@
         "«iCa < 0.8 mmol/L requiere calcio IV urgente (gluconato cálcico)» (conservada literal del texto original al aprobar la variante): umbral y pauta no encontrados en los libros. RETIRADA CON IMPACTO DE SEGURIDAD: revisar con veterinario",
         "«quelación» como causa: sin relación con el magnesio; queda en el texto genérico",
         "lista de signos clínicos: sólo la tetania está en las fuentes"
-      ]
+      ],
+      "aprobado": "Retiradas con impacto aprobadas el 2026-09-26 (Jose Salazar)."
     }
   },
   "ca_ionizado_alto": {

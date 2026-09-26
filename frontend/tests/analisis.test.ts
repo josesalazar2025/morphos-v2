@@ -191,6 +191,13 @@ describe('cortes clínicos de gravedad (auditoría 2026-07-31)', () => {
     expect(gravedadDe({ plt: 150 }, paciente(), 'plt')).toBe('leve');
   });
 
+  it('el potasio felino de 2,2 es hipopotasemia marcada (Thrall pp. 847, 872)', () => {
+    const gato = paciente({ especie: 'felino' });
+    expect(gravedadDe({ potasio: 2.2 }, gato, 'potasio')).toBe('grave');
+    expect(gravedadDe({ potasio: 2.5 }, gato, 'potasio')).toBe('moderado');
+    expect(gravedadDe({ potasio: 3.0 }, gato, 'potasio')).toBe('leve');
+  });
+
   it('el lado alto sigue con la regla genérica de anchos de rango', () => {
     // No hay umbrales publicados para eritrocitosis en el corpus: no se inventan.
     expect(gravedadDe({ hct: 60 })).toBe('leve');

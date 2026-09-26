@@ -39,6 +39,13 @@
         "leve_hasta": 100,
         "moderado_hasta": 30
       }
+    },
+    "potasio": {
+      "_fuente": "Aprobado el 2026-09-26 (Jose Salazar). Thrall 3.ª ed. describe como hipopotasemia MARCADA un potasio felino de 2,0 (p. 847) y de 2,2 mEq/L (p. 872), y asocia la miopatía con ventroflexión cervical a la hipopotasemia grave (p. 359). Con la regla genérica de anchos de rango, 2,2 salía «moderado». El corte grave en 2,25 sólo separa 2,2 de 2,3; el límite leve/moderado (2,85) es el mismo que ya daba la regla genérica, porque los libros no fijan otro.",
+      "felino": {
+        "leve_hasta": 2.85,
+        "moderado_hasta": 2.25
+      }
     }
   },
   "cortes_gravedad_alto": {
