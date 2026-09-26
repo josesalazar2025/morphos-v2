@@ -52,6 +52,7 @@ _LEXICO: dict[str, str] = {
     "hiperglucemia": "hyperglycemia", "hipoglucemia": "hypoglycemia",
     "hiperproteinemia": "hyperproteinemia", "hipoproteinemia": "hypoproteinemia",
     "hipoalbuminemia": "hypoalbuminemia", "hiperalbuminemia": "hyperalbuminemia",
+    "hiperglobulinemia": "hyperglobulinemia",
     "hipercalcemia": "hypercalcemia", "hipocalcemia": "hypocalcemia",
     "hipernatremia": "hypernatremia", "hiponatremia": "hyponatremia",
     "hiperpotasemia": "hyperkalemia", "hipopotasemia": "hypokalemia",

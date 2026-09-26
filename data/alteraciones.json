@@ -8,6 +8,16 @@
       "normocitica": "Compatible con anemia no regenerativa (enfermedad crónica, insuficiencia renal, fallo medular), hemorragia aguda reciente o hemólisis. En felinos considerar Mycoplasma haemofelis y FeLV/FIV."
     }
   },
+  "anemia_regenerativa": {
+    "_revision": "Aprobado el 2026-09-26 (Jose Salazar). El motor no tenía ninguna regla para reticulocitos: una anemia con 240.000 reticulocitos/µL salía como «Anemia: Parámetros eritrocitarios disminuidos» y una generación la llamó «no regenerativa». El umbral numérico citado es el canino; en gato no se da cifra. Fuentes: Thrall 3.ª ed., pp. 101, 103.",
+    "nombre": "Anemia regenerativa",
+    "descripcion": "Anemia con reticulocitosis: la médula está respondiendo, así que la anemia es REGENERATIVA (en el perro, reticulocitos > 60.000/µL o policromasia aumentada; Thrall 3.ª ed., p. 101). La reticulocitosis indica respuesta medular mejor que un VCM aumentado (p. 101). La anemia regenerativa se debe a pérdida de sangre o a destrucción de eritrocitos, no a un fallo de producción medular (p. 103)."
+  },
+  "anemia_regenerativa_hemolitica": {
+    "_revision": "Aprobado el 2026-09-26 (Jose Salazar). Variante de `anemia_regenerativa` cuando la bilirrubina también está alta. Fuentes: Thrall 3.ª ed., pp. 101, 103, 115; Fundamentals 3.ª ed., pp. 187, 225.",
+    "nombre": "Anemia regenerativa con hiperbilirrubinemia",
+    "descripcion": "Anemia regenerativa con bilirrubina elevada: orienta a DESTRUCCIÓN de eritrocitos (hemólisis) más que a pérdida de sangre (Thrall 3.ª ed., pp. 101, 103). En el perro, la anemia hemolítica inmunomediada (AHIM) es la anemia hemolítica más frecuente (Fundamentals 3.ª ed., p. 225), con razas predispuestas como cocker spaniel, springer spaniel y caniche (Thrall p. 115); los esferocitos en el frotis apoyan la hemólisis inmunomediada (Fundamentals p. 187). Considerar también hemoparásitos y causas tóxicas."
+  },
   "eritrocitosis": {
     "nombre": "Eritrocitosis",
     "descripcion": "Aumento de la masa eritrocitaria. Distinguir eritrocitosis relativa (deshidratación, contracción esplénica) de absoluta. En la forma absoluta evaluar hipoxia crónica (cardiopatía, broncopatía), eritrocitosis primaria (policitemia vera) o producción ectópica de eritropoyetina (carcinoma renal)."
@@ -43,6 +53,11 @@
   "trombocitopenia": {
     "nombre": "Trombocitopenia",
     "descripcion": "Evaluar trombocitopenia inmunomediada primaria (IMT), enfermedades vectoriales (Ehrlichia, Anaplasma, Babesia, Leishmania), CID o supresión medular. Recuento < 50.000/μL conlleva riesgo de sangrado espontáneo; < 20.000/μL requiere actuación urgente."
+  },
+  "trombocitopenia_leve": {
+    "_revision": "Aprobado el 2026-09-26 (Jose Salazar). Sustituye a `trombocitopenia` cuando la gravedad es `leve`. En `hemolisis-regenerativa-canino` (plaquetas 190, límite 200) dos de tres generaciones construyeron un diferencial de trombocitopenia inmunomediada sobre ese descenso porque el texto genérico lo proponía. Los libros NO cambian el límite de 200 (Thrall usa 200–500 en todos sus casos caninos); lo que cambia es cómo se interpreta un descenso leve. Fuentes: Fundamentals 3.ª ed., pp. 291–292; Thrall 3.ª ed., p. 809.",
+    "nombre": "Trombocitopenia leve",
+    "descripcion": "Descenso leve del recuento plaquetario. Antes de interpretarlo, descartar pseudotrombocitopenia: con agregados plaquetarios en el frotis el recuento automático no es fiable (Fundamentals 3.ª ed., p. 291). Tener en cuenta la raza —algunas, como galgos y otros lebreles, tienen recuentos normales más bajos— y los valores previos del paciente (p. 291). El riesgo de sangrado aparece con descensos marcados, generalmente < 30.000/µL (p. 292): un descenso leve no es clínicamente significativo por sí solo (Thrall 3.ª ed., p. 809)."
   },
   "trombocitosis": {
     "nombre": "Trombocitosis",
@@ -113,6 +128,16 @@
     "nombre": "Hiperproteinemia",
     "descripcion": "Proteína total elevada. La causa más frecuente es deshidratación (relativa). Si el paciente está bien hidratado considerar gammapatía monoclonal (mieloma múltiple, ehrlichiosis crónica, leishmaniosis) o policlonal (inflamación crónica persistente, infección). Evaluar relación albúmina/globulinas y considerar electroforesis de proteínas."
   },
+  "hiperglobulinemia": {
+    "_revision": "Aprobado el 2026-09-26 (Jose Salazar). El motor no tenía regla para `glob`: unas globulinas de 7.5 g/dL (grave) sólo llegaban al modelo a través de «Hiperproteinemia», cuyo texto empieza por la deshidratación. Este patrón sustituye a la hiperproteinemia siempre que las globulinas estén altas. Fuentes: Thrall 3.ª ed., pp. 196, 491, 493, 495, 809, 922. Abre con policlonal frente a monoclonal y reserva la neoplasia para la hiperglobulinemia MARCADA: `piometra-progesterona-canino` (glob 4.6) y `colangitis-felino-bilirrubina` (glob 5.2) también disparan este patrón y son inflamatorios.",
+    "nombre": "Hiperglobulinemia",
+    "descripcion": "Globulinas elevadas. Si la albúmina también está alta, la causa más probable es la deshidratación: es la única causa de hiperalbuminemia y eleva ambas fracciones en proporción (Thrall 3.ª ed., p. 922). Si no, puede ser una gammapatía policlonal —inflamación o estimulación antigénica crónica— o monoclonal; la electroforesis de proteínas séricas las diferencia (p. 491). Una hiperglobulinemia MARCADA suele deberse a neoplasia linfoide como el mieloma múltiple, pero también aparece en la ehrlichiosis canina (p. 809); la leishmaniosis visceral suele dar gammapatía policlonal (p. 495) y la leucemia linfocítica crónica, ocasionalmente monoclonal (p. 196)."
+  },
+  "hiperglobulinemia_con_hipoalbuminemia": {
+    "_revision": "Aprobado el 2026-09-26 (Jose Salazar). Variante de `hiperglobulinemia` cuando la albúmina está baja. En `gammapatia-canino` una generación explicó el cuadro por deshidratación siguiendo el texto de hiperproteinemia, y cuatro de cinco no pidieron electroforesis ni nombraron la gammapatía. Fuentes: Thrall 3.ª ed., pp. 157, 200, 491, 493, 809, 922; Fundamentals 3.ª ed., p. 446. Abre con policlonal frente a monoclonal y reserva la neoplasia para la hiperglobulinemia MARCADA: `piometra-progesterona-canino` (glob 4.6) y `colangitis-felino-bilirrubina` (glob 5.2) también disparan este patrón y son inflamatorios.",
+    "nombre": "Hiperglobulinemia con hipoalbuminemia",
+    "descripcion": "Globulinas elevadas con albúmina baja. La deshidratación no explica este patrón: eleva albúmina y globulinas en proporción (Thrall 3.ª ed., p. 922). Puede ser una gammapatía policlonal —inflamación o estimulación antigénica crónica— o monoclonal; la electroforesis de proteínas séricas las diferencia (p. 491). Una hiperglobulinemia MARCADA suele deberse a neoplasia linfoide como el mieloma múltiple —asociado a osteólisis y gammapatía monoclonal (Fundamentals 3.ª ed., p. 446)—, pero también aparece en la ehrlichiosis canina crónica, así que conviene estudiar enfermedades transmitidas por garrapatas (Thrall pp. 157, 809). La albúmina puede bajar por menor síntesis en respuesta a la hiperglobulinemia o por pérdida urinaria (p. 809). Epistaxis, alteraciones oculares o signos neurológicos sugieren síndrome de hiperviscosidad (pp. 200, 493)."
+  },
   "hipoproteinemia_hipoalbuminemia": {
     "nombre": "Hipoproteinemia / Hipoalbuminemia",
     "descripcion": "Compatible con enteropatía con pérdida de proteínas (EPP — linfangiectasia, EII grave), nefropatía con pérdida de proteínas (EPR — glomerulonefritis, amiloidosis) o malnutrición grave. Evaluar proteinuria (cociente UPC) y ecografía intestinal."
@@ -132,6 +157,11 @@
   "hipocalcemia": {
     "nombre": "Hipocalcemia",
     "descripcion": "Compatible con hipoparatiroidismo (postquirúrgico — tiroidectomía en felinos — o idiopático), eclampsia puerperal (tetania lactante en hembras periparturientas), pancreatitis aguda grave, hipoalbuminemia — es la causa más frecuente con diferencia en todas las especies (Thrall 3.ª ed., p. 589); medir calcio IONIZADO directo, no fórmulas de calcio corregido por proteínas, cuya fiabilidad es baja (p. 580–581) o hipomagnesemia concurrente que perpetúa la hipocalcemia. La tetania se presenta generalmente por debajo de 6,5 mg/dL."
+  },
+  "hipocalcemia_con_hipomagnesemia": {
+    "_revision": "Aprobado el 2026-09-26 (Jose Salazar). Sustituye a `hipocalcemia` cuando el magnesio está bajo: el texto genérico pone primero hipoparatiroidismo y eclampsia puerperal. Conserva la advertencia sobre el calcio ionizado y el umbral de tetania del texto original. Fuentes: Fundamentals 3.ª ed., p. 801; Thrall 3.ª ed., pp. 415, 580–581.",
+    "nombre": "Hipocalcemia con hipomagnesemia",
+    "descripcion": "Calcio total bajo con magnesio también bajo. La explicación más probable es la propia depleción de magnesio, que produce un hipoparatiroidismo funcional (Fundamentals 3.ª ed., p. 801) y una hipocalcemia que puede no corregirse hasta corregir el magnesio (Thrall 3.ª ed., p. 415). Si hay hipoalbuminemia, baja el calcio total sin bajar el ionizado: medir calcio IONIZADO directo, no fórmulas de calcio corregido (p. 580–581). Hipoparatiroidismo primario o pancreatitis aguda grave se plantean si la hipocalcemia persiste con el magnesio normalizado. La tetania se presenta generalmente por debajo de 6,5 mg/dL."
   },
   "hipernatremia": {
     "nombre": "Hipernatremia",
@@ -156,6 +186,11 @@
   "hipomagnesemia": {
     "nombre": "Hipomagnesemia",
     "descripcion": "Magnesio sérico disminuido. Compatible con malabsorción intestinal (enteropatías crónicas), pérdidas renales (diuréticos de asa, tubulonefropatías), vómito/diarrea prolongados, cetoacidosis diabética o síndrome de realimentación. La hipomagnesemia perpetúa la hipocalcemia e hipopotasemia refractarias (el magnesio es cofactor de la PTH y la bomba Na/K-ATPasa). Sospechar en pacientes con hipocalcemia resistente a tratamiento."
+  },
+  "hipomagnesemia_con_hipopotasemia_o_hipocalcemia": {
+    "_revision": "Aprobado el 2026-09-26 (Jose Salazar). Sustituye a `hipomagnesemia` cuando el potasio o el calcio (total o ionizado) también están bajos. En `hipomagnesemia-uci-felino` las tres generaciones evaluadas convirtieron el caso en un hipoparatiroidismo porque los dos patrones de hipocalcemia lo ponían primero; ningún patrón nombraba la fluidoterapia. Fuentes: Thrall 3.ª ed., p. 415; Fundamentals 3.ª ed., pp. 801, 825.",
+    "nombre": "Hipomagnesemia con hipopotasemia o hipocalcemia",
+    "descripcion": "Magnesio bajo con potasio o calcio también bajos. El magnesio es probablemente el trastorno que sostiene a los otros: la hipopotasemia y la hipocalcemia que acompañan a una hipomagnesemia pueden no corregirse hasta que se corrige el magnesio (Thrall 3.ª ed., p. 415), y la depleción de magnesio produce un hipoparatiroidismo FUNCIONAL —resistencia a la PTH y menor secreción— que explica la hipocalcemia sin enfermedad paratiroidea (Fundamentals 3.ª ed., p. 801). Causas por pérdida renal: fluidoterapia intravenosa prolongada o nutrición parenteral sin suplemento de magnesio, diuréticos, diuresis osmótica y cetoacidosis diabética (Thrall p. 415; Fundamentals p. 825); pérdida digestiva por malabsorción o diarrea; síndrome de realimentación en gatos (Fundamentals p. 825). Reevaluar potasio y calcio una vez corregido el magnesio."
   },
   "hipermagnesemia": {
     "nombre": "Hipermagnesemia",
@@ -268,8 +303,12 @@
     "descripcion": "Nivel sérico de ciclosporina por encima del rango terapéutico recomendado (> 400 ng/mL en trough). Niveles elevados aumentan el riesgo de nefrotoxicidad (principal toxicidad en perros y gatos), inmunosupresión excesiva con infecciones oportunistas, hipertrofia gingival, vómito/diarrea, hipertricosis y, raramente, neoplasias. Reducir dosis o aumentar el intervalo de dosificación. La nefrotoxicidad puede ser reversible si se detecta tempranamente; monitorizar BUN, creatinina y SDMA. El ketoconazol oral se usa deliberadamente para aumentar los niveles de ciclosporina y reducir la dosis necesaria (y el costo), pero requiere un control cuidadoso del nivel sérico."
   },
   "deficit_insulina": {
+    "_revision": "Aprobado el 2026-09-26 (Jose Salazar). La descripción pasa a ser por especie. La felina sustituye a una frase que los libros contradicen («En felinos, la DM tipo 2 … puede cursar con insulina normal o alta») y que llevó a dos de tres generaciones a clasificar el caso felino como tipo 1. La canina es el texto anterior sin esa frase. Fuentes: Thrall 3.ª ed., pp. 454, 559–560; Fundamentals 3.ª ed., pp. 936, 957, 965.",
     "nombre": "Posible déficit de insulina — hiperglucemia con insulina baja",
-    "descripcion": "Insulinemia baja en presencia de hiperglucemia sugiere déficit insulínico relativo o absoluto compatible con diabetes mellitus tipo 1 (destrucción de células β) o pancreatitis crónica con afectación exocrina y endocrina. Correlacionar con fructosamina para confirmar cronicidad. En felinos, la diabetes mellitus tipo 2 (resistencia insulínica) es más frecuente y puede cursar con insulina normal o alta."
+    "descripcion": {
+      "canino": "Insulinemia baja en presencia de hiperglucemia sugiere déficit insulínico relativo o absoluto compatible con diabetes mellitus tipo 1 (destrucción de células β) o pancreatitis crónica con afectación exocrina y endocrina. Correlacionar con fructosamina para confirmar cronicidad.",
+      "felino": "Insulinemia baja con hiperglucemia. En el gato NO indica diabetes tipo 1: la mayoría de gatos con diabetes tipo 2 (resistencia a la insulina) también tienen la insulina baja, porque la hiperglucemia prolongada daña la función de la célula β —glucotoxicidad— (Thrall 3.ª ed., p. 454; Fundamentals 3.ª ed., p. 957). Correlacionar con fructosamina para confirmar cronicidad. Considerar también pancreatitis crónica, frecuente en gatos diabéticos (Fundamentals p. 936), y, si hay resistencia a la insulina, acromegalia: la prueba de cribado es la IGF-1 sérica (Thrall pp. 559–560); en gatos diabéticos que ya reciben insulina puede estar elevada sin acromegalia (Fundamentals p. 965)."
+    }
   },
   "coagulopatia_extrinseca": {
     "nombre": "Coagulopatía — vía extrínseca (TP prolongado)",
@@ -330,6 +369,11 @@
   "ca_ionizado_bajo": {
     "nombre": "Hipocalcemia ionizada",
     "descripcion": "Calcio ionizado (iCa) disminuido. El iCa es la fracción biológicamente activa; los valores de calcio total pueden ser normales con iCa bajo (especialmente en alcalosis, que aumenta la unión a albumina, o en hipoalbuminemia). Compatible con hipoparatiroidismo (idiopático o postquirúrgico — tiroidectomía bilateral en felinos), pancreatitis aguda grave (saponificación de calcio por ácidos grasos libres liberados), eclampsia puerperal (hipocalcemia periparturienta), sepsis grave, hipomagnesemia (inhibe la secreción de PTH y la respuesta tisular a la misma — sospechar si hipocalcemia refractaria al tratamiento), quelación masiva (EDTA, citrato por transfusiones masivas), alcalosis respiratoria. Signos clínicos: espasmo muscular, temblores, tetania, convulsiones, arritmias. iCa < 0.8 mmol/L requiere calcio IV urgente (gluconato cálcico)."
+  },
+  "ca_ionizado_bajo_con_hipomagnesemia": {
+    "_revision": "Aprobado el 2026-09-26 (Jose Salazar). Sustituye a `ca_ionizado_bajo` cuando el magnesio está bajo. Conserva literal la línea de urgencia del texto original (iCa < 0.8 mmol/L). Fuentes: Fundamentals 3.ª ed., p. 801; Thrall 3.ª ed., p. 415.",
+    "nombre": "Hipocalcemia ionizada con hipomagnesemia",
+    "descripcion": "Calcio ionizado (iCa) bajo con magnesio también bajo. La depleción de magnesio inhibe la secreción de PTH y la respuesta tisular a ella —hipoparatiroidismo funcional— (Fundamentals 3.ª ed., p. 801), y la hipocalcemia puede no corregirse hasta corregir el magnesio (Thrall 3.ª ed., p. 415). Hipoparatiroidismo primario, pancreatitis aguda grave, sepsis o quelación se plantean si persiste con el magnesio normalizado. Signos clínicos: espasmo muscular, temblores, tetania, convulsiones, arritmias. iCa < 0.8 mmol/L requiere calcio IV urgente (gluconato cálcico)."
   },
   "ca_ionizado_alto": {
     "nombre": "Hipercalcemia ionizada",
