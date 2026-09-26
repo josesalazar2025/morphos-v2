@@ -174,13 +174,17 @@ describe('cortes clínicos de gravedad (auditoría 2026-07-31)', () => {
 
   it('una anemia felina puede ser grave (antes era imposible por construcción)', () => {
     // Con la regla genérica de anchos de rango, 'grave' en un gato exigía un Hct NEGATIVO.
+    // Thrall p. 224: transfundir con PCV ≤ 20 % en perros Y gatos. Hasta el 2026-09-26 el gato no
+    // llegaba a grave hasta < 14 %; un 16 % salía «moderado» contra el libro.
     expect(gravedadDe({ hct: 12 }, paciente({ especie: 'felino' }))).toBe('grave');
-    expect(gravedadDe({ hct: 16 }, paciente({ especie: 'felino' }))).toBe('moderado');
+    expect(gravedadDe({ hct: 16 }, paciente({ especie: 'felino' }))).toBe('grave');
+    expect(gravedadDe({ hct: 20 }, paciente({ especie: 'felino' }))).toBe('grave');
     expect(gravedadDe({ hct: 22 }, paciente({ especie: 'felino' }))).toBe('leve');
   });
 
   it('el Hct canino se gradúa por el umbral de transfusión (PCV ≤ 20%)', () => {
     expect(gravedadDe({ hct: 18 })).toBe('grave');
+    expect(gravedadDe({ hct: 20 })).toBe('grave'); // «≤ 20 %»: el 20 incluido
     expect(gravedadDe({ hct: 25 })).toBe('moderado');
     expect(gravedadDe({ hct: 33 })).toBe('leve');
   });
