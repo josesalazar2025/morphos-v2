@@ -108,14 +108,20 @@ describe('ajustes por edad', () => {
     expect(adulto.patrones.map((p) => p.nombre)).not.toContain(alteraciones.patron_colestasico.nombre);
   });
 
-  it('geriátrico canino eleva el techo de creatinina', () => {
-    const sup = referencias.canino.creat.superior;
-    // Valor justo por encima del techo adulto pero dentro del geriátrico (x1.25)
-    const valor = sup * 1.2;
-    const adulto = analizarResultados({ creat: valor }, paciente({ edadMeses: 60 }), referencias, alteraciones, ajustes);
-    const geriatrico = analizarResultados({ creat: valor }, paciente({ edadMeses: 130 }), referencias, alteraciones, ajustes);
-    expect(adulto.hallazgos.some((h) => h.clave === 'creat')).toBe(true);
-    expect(geriatrico.hallazgos.some((h) => h.clave === 'creat')).toBe(false);
+  it('la edad no cambia el techo de creatinina (IRIS 2026)', () => {
+    // IRIS ajusta la creatinina por tamaño y raza, nunca por edad (pp. 2, 4). El factor geriátrico
+    // que había aquí ocultaba una creatinina alta en perros mayores, justo donde la ERC es
+    // frecuente. Mismo valor, tres edades: las tres deben marcarla.
+    const valor = referencias.canino.creat.superior * 1.2;
+    for (const edadMeses of [60, 100, 130]) {
+      const r = analizarResultados({ creat: valor }, paciente({ edadMeses }), referencias, alteraciones, ajustes);
+      expect(r.hallazgos.some((h) => h.clave === 'creat')).toBe(true);
+    }
+    const gatoSenior = analizarResultados(
+      { creat: referencias.felino.creat.superior * 1.15 }, paciente({ especie: 'felino', edadMeses: 150 }),
+      referencias, alteraciones, ajustes,
+    );
+    expect(gatoSenior.hallazgos.some((h) => h.clave === 'creat')).toBe(true);
   });
 });
 
@@ -152,7 +158,7 @@ describe('ajustes por sexo', () => {
     expect(macho.hallazgos.some((h) => h.clave === 'creat')).toBe(true);
   });
 
-  it('el gato Birman sí tolera mayor creatinina (Fundamentals p. 585)', () => {
+  it('el gato Birman sí tolera mayor creatinina (IRIS p. 4; Fundamentals p. 567)', () => {
     const valor = referencias.felino.creat.superior * 1.1;
     const comun = analizarResultados({ creat: valor }, paciente({ especie: 'felino', raza: 'Común Europeo' }), referencias, alteraciones, ajustes);
     const birman = analizarResultados({ creat: valor }, paciente({ especie: 'felino', raza: 'Birman' }), referencias, alteraciones, ajustes);

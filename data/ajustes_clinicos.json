@@ -76,7 +76,7 @@
     }
   },
   "ajustes_edad": {
-    "_fuente": "El fósforo del animal en crecimiento es el hueco que más falsos positivos generaba: sin él, TODO cachorro sale hiperfosforémico y arrastra patrones renales falsos. Fundamentals 3.a ed., p. 831: cachorros < 12 sem 5,7-10,8 mg/dL frente a 2,5-5,5 del adulto; gatitos 5,0-10,0 frente a 1,8-6,4. La FAL del gatito va a x3,0: gatitos de 4 semanas 97-274 U/L frente a 10-80 del adulto (x3,4 el límite superior, Thrall 3.a ed., p. 447), y Fundamentals p. 831 pone el techo general del joven en '< 3 veces el límite superior del adulto'.",
+    "_fuente": "El fósforo del animal en crecimiento es el hueco que más falsos positivos generaba: sin él, TODO cachorro sale hiperfosforémico y arrastra patrones renales falsos. Fundamentals 3.a ed., p. 831: cachorros < 12 sem 5,7-10,8 mg/dL frente a 2,5-5,5 del adulto; gatitos 5,0-10,0 frente a 1,8-6,4. La FAL del gatito va a x3,0: gatitos de 4 semanas 97-274 U/L frente a 10-80 del adulto (x3,4 el límite superior, Thrall 3.a ed., p. 447), y Fundamentals p. 831 pone el techo general del joven en '< 3 veces el límite superior del adulto'. La CREATININA no se ajusta por edad: la guía IRIS 2026 —fuente de verdad para la creatinina— sólo la ajusta por tamaño y raza (los cortes valen para perros de tamaño medio, p. 2; galgos y Birman, p. 4), y los libros la ligan a la masa muscular, que con la edad tiende a bajar y a ENMASCARAR la azotemia (Thrall 3.a ed., pp. 347, 865). Se retiraron los factores ×1.15 (perro senior), ×1.25 (perro geriátrico) y ×1.2 (gato senior) el 2026-09-26: no tenían fuente y ocultaban una creatinina alta justo en la edad en que la ERC es frecuente (Thrall p. 381).",
     "canino": {
       "cachorro": {
         "fal": {
@@ -93,16 +93,10 @@
       "senior": {
         "bun": {
           "superior": 1.15
-        },
-        "creat": {
-          "superior": 1.15
         }
       },
       "geriatrico": {
         "bun": {
-          "superior": 1.25
-        },
-        "creat": {
           "superior": 1.25
         },
         "fal": {
@@ -126,9 +120,6 @@
       "senior": {
         "bun": {
           "superior": 1.2
-        },
-        "creat": {
-          "superior": 1.2
         }
       }
     }
@@ -137,7 +128,7 @@
     "_convencion": "Se combinan TODOS los grupos que casan, no sólo el primero: un shiba inu pertenece a la vez al grupo de microcitosis fisiológica y al de plaquetas bajas, y quedarse con el primero perdía el segundo en silencio. El nombre de la raza se compara en minúsculas por SUBCADENA.",
     "canino": [
       {
-        "_fuente": "Lebreles. Fundamentals 3.a ed., p. 213-214: los RI de Hct, Hgb y RBC son más altos en greyhounds, afganos, salukis y whippets; plaquetas más bajas en lebreles (p. 307-310). La T4 es la trampa clínica: tT4 y fT4 por debajo del RI canino general en ~90% de los galgos sanos (p. 1065), así que sin este ajuste un galgo sano sale hipotiroideo. Creatinina más alta por masa muscular (Thrall 3.a ed., p. 363).",
+        "_fuente": "Lebreles. Fundamentals 3.a ed., p. 213-214: los RI de Hct, Hgb y RBC son más altos en greyhounds, afganos, salukis y whippets; plaquetas más bajas en lebreles (p. 307-310). La T4 es la trampa clínica: tT4 y fT4 por debajo del RI canino general en ~90% de los galgos sanos (p. 1065), así que sin este ajuste un galgo sano sale hipotiroideo. Creatinina más alta: los galgos sanos tienen creatinina y SDMA más altas que otras razas (IRIS 2026, p. 4), por su masa muscular (Thrall 3.a ed., p. 347; Fundamentals p. 566). La magnitud del factor no está en las fuentes.",
         "razas": [
           "galgo",
           "greyhound",
@@ -226,7 +217,7 @@
         }
       },
       {
-        "_fuente": "Fundamentals p. 585: la creatinina de gatos Birman clínicamente sanos puede superar el límite superior de los RI felinos de rutina.",
+        "_fuente": "Los gatos Birman sanos tienen creatinina y SDMA más altas que otras razas; hasta un 20 % quedan fuera de los intervalos de laboratorio (IRIS 2026, p. 4; Fundamentals 3.a ed., p. 567). La magnitud del factor no está en las fuentes.",
         "razas": [
           "birman",
           "sagrado de birmania"
