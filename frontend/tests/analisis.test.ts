@@ -575,6 +575,14 @@ describe('patrones según el contexto del panel (2026-09-26)', () => {
       expect(nombres).not.toContain(alteraciones.trombocitopenia.nombre);
     });
 
+    it('un descenso leve con TP o TTPa prolongados conserva el texto genérico', () => {
+      // Caso `golpe-de-calor-canino`: 78 × 10³/µL con coagulación prolongada es consumo, no un
+      // descenso leve sin importancia.
+      expect(nombresPatrones({ plt: 78, pt: 19 })).toContain(alteraciones.trombocitopenia.nombre);
+      expect(nombresPatrones({ plt: 78, aptt: 28 })).toContain(alteraciones.trombocitopenia.nombre);
+      expect(nombresPatrones({ plt: 78, pt: 8, aptt: 12 })).toContain(alteraciones.trombocitopenia_leve.nombre);
+    });
+
     it('moderada y grave conservan el texto genérico', () => {
       expect(nombresPatrones({ plt: 40 })).toContain(alteraciones.trombocitopenia.nombre);
       expect(nombresPatrones({ plt: 25 })).toContain(alteraciones.trombocitopenia.nombre);

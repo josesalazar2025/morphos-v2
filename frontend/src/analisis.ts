@@ -350,7 +350,13 @@ const detectarPatrones = (
   // Un descenso leve no es la trombocitopenia del texto genérico, que propone de entrada
   // trombocitopenia inmunomediada y enfermedades vectoriales: con 190.000/µL el modelo construía
   // ese diferencial. El límite de referencia no cambia; cambia cómo se interpreta el descenso.
-  const entradaTrombocitopenia = gravedadDe('plt') === 'leve' ? alt.trombocitopenia_leve : alt.trombocitopenia;
+  // Tampoco si el TP o el TTPa están prolongados: entonces el descenso leve puede ser parte de un
+  // consumo (CID, golpe de calor) y el texto «no significativo por sí solo» lo infravaloraría.
+  // Sin TP ni TTPa medidos se aplica: no hay nada que indique consumo.
+  const coagulacionProlongada = esAlto('pt') || esAlto('aptt');
+  const entradaTrombocitopenia = gravedadDe('plt') === 'leve' && !coagulacionProlongada
+    ? alt.trombocitopenia_leve
+    : alt.trombocitopenia;
 
   if (esBajo('plt')) agregar({
     nombre: entradaTrombocitopenia.nombre,
