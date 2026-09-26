@@ -27,7 +27,7 @@ _LEXICO: dict[str, str] = {
     "disminuida": "decreased", "disminuido": "decreased", "reducida": "reduced", "reducido": "reduced",
     "aislada": "isolated", "aislado": "isolated", "nivel": "level", "niveles": "levels",
     "bajo": "low", "baja": "low", "alto": "high", "alta": "high", "normal": "normal",
-    "posible": "possible", "sospecha": "suspicion", "prolongado": "prolonged", "prolongada": "prolonged",
+    "posible": "possible", "sospecha": "suspicion", "grave": "severe", "prolongado": "prolonged", "prolongada": "prolonged",
     "orina": "urine", "deficit": "deficiency", "hierro": "iron", "serico": "serum", "muy": "very",
     "concentracion": "concentration", "ratio": "ratio", "no": "non",
     "danio": "damage", "dano": "damage", "patron": "pattern", "toxico": "toxic",

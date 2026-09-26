@@ -264,6 +264,35 @@ describe('patrones — coagulación', () => {
   });
 });
 
+describe('patrones — hematuria según las plaquetas (2026-09-26)', () => {
+  // Valores del caso de eval `trombocitopenia-mpv-canino`: el texto genérico de hematuria le
+  // proponía al modelo causas urinarias primero y cistocentesis, y el modelo lo siguió.
+  const hematuriaConPlaquetas = (plt: number) => nombresPatrones({ rbc_uri: 45, plt });
+
+  it('con trombocitopenia grave la hematuria se lee como hemorrágica', () => {
+    const nombres = hematuriaConPlaquetas(28);
+    expect(nombres).toContain(alteraciones.hematuria_trombocitopenia_grave.nombre);
+    expect(nombres).not.toContain(alteraciones.hematuria_uri.nombre);
+  });
+
+  it('con trombocitopenia sólo moderada se conserva la hematuria genérica', () => {
+    const nombres = hematuriaConPlaquetas(60);
+    expect(nombres).toContain(alteraciones.hematuria_uri.nombre);
+    expect(nombres).not.toContain(alteraciones.hematuria_trombocitopenia_grave.nombre);
+  });
+
+  it('sin plaquetas medidas se conserva la hematuria genérica', () => {
+    expect(nombresPatrones({ rbc_uri: 45 })).toContain(alteraciones.hematuria_uri.nombre);
+  });
+
+  it('el texto hemorrágico no nombra los procedimientos que la guarda de salida caza', () => {
+    // Si el patrón los nombrara, el modelo los repetiría —aunque fuera para desaconsejarlos— y
+    // dispararía un reintento que no hace falta.
+    const texto = alteraciones.hematuria_trombocitopenia_grave.descripcion.toLowerCase();
+    expect(texto).not.toMatch(/cistocentesis|biopsia|punci[oó]n/);
+  });
+});
+
 describe('ajustes por raza (auditoría 2026-07-31)', () => {
   it('las razas asiáticas tienen VCM fisiológicamente bajo, no serie roja alta', () => {
     // Fundamentals p. 221: "some healthy Akitas, shibas, Jindos, chow-chows, and shar-peis

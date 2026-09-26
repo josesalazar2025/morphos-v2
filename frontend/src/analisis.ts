@@ -786,11 +786,19 @@ const detectarPatrones = (
 
   // Urianálisis — sedimento / UPC
 
+  // Con trombocitopenia grave la hematuria se explica antes por hemorragia que por enfermedad
+  // urinaria, y el texto genérico empuja a lo contrario: lista primero cistitis, urolitiasis y
+  // neoplasia, y recomienda cistocentesis a un paciente con riesgo de sangrado.
+  const hematuriaPorTrombocitopenia = esBajo('plt') && gravedadDe('plt') === 'grave';
+  const entradaHematuria = hematuriaPorTrombocitopenia
+    ? alt.hematuria_trombocitopenia_grave
+    : alt.hematuria_uri;
+
   if (esAlto('rbc_uri')) agregar({
-    nombre: alt.hematuria_uri.nombre,
-    descripcion: alt.hematuria_uri.descripcion,
+    nombre: entradaHematuria.nombre,
+    descripcion: entradaHematuria.descripcion,
     gravedad: gravedadDe('rbc_uri'),
-    parametros: ['rbc_uri'],
+    parametros: hematuriaPorTrombocitopenia ? ['rbc_uri', 'plt'] : ['rbc_uri'],
   });
 
   if (esAlto('wbc_uri')) agregar({
