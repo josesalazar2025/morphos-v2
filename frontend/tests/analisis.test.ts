@@ -218,6 +218,18 @@ describe('patrones — serie roja', () => {
     expect(anemia?.descripcion).toContain(alteraciones.anemia.prefijo);
   });
 
+  it('anemia normocítica cuando HCT bajo y VCM medido en rango', () => {
+    // Era inalcanzable: el motor sólo veía el VCM si estaba alterado.
+    const patron = analizarResultados({ hct: 25, vcm: 66 }, paciente(), referencias, alteraciones, ajustes)
+      .patrones.find((p) => p.nombre.startsWith(alteraciones.anemia.nombre));
+    expect(patron?.nombre).toBe(`${alteraciones.anemia.nombre} normocítica`);
+    expect(patron?.descripcion).toContain(alteraciones.anemia.etiologias.normocitica);
+  });
+
+  it('sin VCM medido la anemia no se subclasifica', () => {
+    expect(nombresPatrones({ hct: 25 })).toContain(alteraciones.anemia.nombre);
+  });
+
   it('anemia macrocítica cuando HCT bajo y VCM alto', () => {
     expect(nombresPatrones({ hct: 25, vcm: 85 })).toContain('Anemia macrocítica');
   });

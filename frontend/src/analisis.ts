@@ -234,8 +234,11 @@ const detectarPatrones = (
   // Serie roja
 
   if (esBajo('hct') || esBajo('hgb') || esBajo('rbc')) {
-    // Clasifica el tipo de anemia segun el VCM para sugerir la etiologia mas probable
-    const tipoPorVcm = !presente('vcm') ? '' :
+    // Clasifica el tipo de anemia segun el VCM para sugerir la etiologia mas probable. `medido` y no
+    // `presente`: `presente` sólo ve lo ALTERADO, así que con él la rama normocítica era inalcanzable
+    // y una anemia con VCM normal perdía su etiología (inflamación, ERC, hemorragia o hemólisis
+    // todavía sin respuesta regenerativa).
+    const tipoPorVcm = !medido('vcm') ? '' :
       esBajo('vcm') ? 'microcítica' :
       esAlto('vcm') ? 'macrocítica' : 'normocítica';
 
