@@ -2,12 +2,12 @@
   "_acerca_de": "Reglas clínicas del suelo de seguridad: umbrales de gravedad, categorías de edad y factores de ajuste por edad y raza. ÚNICA FUENTE DE VERDAD: la leen el motor del navegador (frontend/src/analisis.ts) y el del servidor (backend/app/motor/gravedad.py). Antes estaban duplicadas como constantes en ambos, que es lo que de verdad se desincroniza: la lógica de comparar no cambia casi nunca, los umbrales sí. Editar aquí cambia los dos motores a la vez, sin recompilar nada. backend/tests/test_paridad_motor.py compara ambos motores y avisa si un cambio los separa.",
   "_convenciones": "Los factores son MULTIPLICADORES sobre los límites del rango de referencia de data/valores_referencia.json (1.0 = sin cambio); si sólo se declara 'superior', el inferior queda intacto. En los cortes de gravedad, 'moderado_hasta': null significa que ese analito NUNCA llega a 'grave' (no hay corte superior).",
   "umbrales_gravedad": {
-    "_fuente": "PENDIENTE sin fuente: la desviación se mide en múltiplos del ancho del rango de referencia (leve ≤ 0,5; moderado ≤ 1,5; grave por encima). Es una convención del motor, no un criterio de los libros; por eso los analitos donde importa (Hct, plaquetas, potasio felino, creatinina, SDMA, UP/C) llevan cortes explícitos con fuente. Ej.: rango WBC 6–17 (ancho 11), WBC 28 → 1,0 → moderado.",
+    "_fuente": "Aprobado el 2026-09-26 (Jose Salazar) sin fuente en el corpus: la desviación se mide en múltiplos del ancho del rango de referencia (leve ≤ 0,5; moderado ≤ 1,5; grave por encima). Es una convención del motor, no un criterio de los libros; por eso los analitos donde importa (Hct, plaquetas, potasio felino, creatinina, SDMA, UP/C) llevan cortes explícitos con fuente. Ej.: rango WBC 6–17 (ancho 11), WBC 28 → 1,0 → moderado.",
     "leve": 0.5,
     "moderado": 1.5
   },
   "limites_edad_meses": {
-    "_fuente": "PENDIENTE sin fuente: cortes que eligen la categoría de edad (un valor por debajo del límite cae en esa categoría). Tras la auditoría del 2026-09-26 sólo «cachorro» lleva ajustes; los libros definen al joven por los intervalos de su estudio (p. ej. < 12 semanas), no con estos cortes.",
+    "_fuente": "Aprobado el 2026-09-26 (Jose Salazar) sin fuente en el corpus: cortes que eligen la categoría de edad (un valor por debajo del límite cae en esa categoría). Tras la auditoría del 2026-09-26 sólo «cachorro» lleva ajustes; los libros definen al joven por los intervalos de su estudio (p. ej. < 12 semanas), no con estos cortes.",
     "canino": {
       "cachorro": 12,
       "adulto": 84,
@@ -19,7 +19,7 @@
     }
   },
   "cortes_gravedad_bajo": {
-    "_fuente": "Cortes clínicos explícitos del lado BAJO, en la unidad del analito (grave si el valor queda por debajo de moderado_hasta; moderado si por debajo de leve_hasta). La regla genérica de anchos de rango no sabe expresarlos: con rango 24–45 un gato necesitaría un hematocrito negativo para llegar a «grave». HCT: se considera transfundir con Hgb < 7 g/dL o PCV ≤ 20 % en perros y gatos, y con Hgb < 4 g/dL o PCV ≤ 12 % casi siempre hace falta (Thrall 3.ª ed., p. 224); de ahí el corte grave en ≤ 20 % para las DOS especies (2026-09-26: el gato tenía < 14 %, contra el libro, y el perro < 20 %, que dejaba fuera el 20). Un gato con PCV 24 se describe como «mildly anemic» (p. 785). PENDIENTE sin fuente: el límite leve/moderado del perro (30 %); en el gato leve_hasta (20) queda por debajo del corte grave, así que no hay banda moderada. PLT: el sangrado espontáneo aparece por debajo de 20.000/µL (Thrall p. 210) y habitualmente por debajo de 30.000/µL (Fundamentals 3.ª ed., p. 292): corte grave < 30. Límite leve/moderado en 50: por debajo de 50.000/µL puede haber hemorragia tras un traumatismo (Thrall p. 210). Aprobado el 2026-09-26 (Jose Salazar) desde 100, que no tenía fuente.",
+    "_fuente": "Cortes clínicos explícitos del lado BAJO, en la unidad del analito (grave si el valor queda por debajo de moderado_hasta; moderado si por debajo de leve_hasta). La regla genérica de anchos de rango no sabe expresarlos: con rango 24–45 un gato necesitaría un hematocrito negativo para llegar a «grave». HCT: se considera transfundir con Hgb < 7 g/dL o PCV ≤ 20 % en perros y gatos, y con Hgb < 4 g/dL o PCV ≤ 12 % casi siempre hace falta (Thrall 3.ª ed., p. 224); de ahí el corte grave en ≤ 20 % para las DOS especies (2026-09-26: el gato tenía < 14 %, contra el libro, y el perro < 20 %, que dejaba fuera el 20). Un gato con PCV 24 se describe como «mildly anemic» (p. 785). Aprobado el 2026-09-26 (Jose Salazar) sin fuente en el corpus: el límite leve/moderado del perro (30 %); en el gato leve_hasta (20) queda por debajo del corte grave, así que no hay banda moderada. PLT: el sangrado espontáneo aparece por debajo de 20.000/µL (Thrall p. 210) y habitualmente por debajo de 30.000/µL (Fundamentals 3.ª ed., p. 292): corte grave < 30. Límite leve/moderado en 50: por debajo de 50.000/µL puede haber hemorragia tras un traumatismo (Thrall p. 210). Aprobado el 2026-09-26 (Jose Salazar) desde 100, que no tenía fuente.",
     "hct": {
       "canino": {
         "leve_hasta": 30,
@@ -83,7 +83,7 @@
     }
   },
   "ajustes_edad": {
-    "_fuente": "FÓSFORO del animal joven: cachorros < 12 semanas 5,7–10,8 mg/dL frente a 2,5–5,5 del adulto (×1,96 el límite superior); gatitos de 4–6 a 20–24 semanas 5,0–10,0 frente a 1,8–6,4 (×1,56) (Fundamentals 3.ª ed., p. 813). Corregido el 2026-09-26 desde ×1,8 y ×1,3. PENDIENTE: el libro da esas edades, y la categoría «cachorro» del motor llega a 12 meses. FAL del joven: habitualmente < 3 veces el límite superior del adulto (Fundamentals p. 813); gatitos de 4 semanas 97–274 U/L frente a 10–80 (Thrall 3.ª ed., p. 431): ×3. WBC del joven (×1,25 perro, ×1,2 gato): PENDIENTE; los libros sólo dicen que los animales jóvenes tienen más linfocitos (Fundamentals p. 102), no la magnitud. FAL geriátrica (×1,4): PENDIENTE; la isoforma inducida por corticosteroides aporta más en perros mayores (Fundamentals p. 865), sin magnitud. CREATININA y BUN no se ajustan por edad: la guía IRIS 2026 ajusta la creatinina sólo por tamaño y raza (pp. 2, 4) y la masa muscular, que baja con la edad, ENMASCARA la azotemia (Thrall pp. 347, 865). Se retiraron los factores de creatinina (×1,15/×1,25 perro, ×1,2 gato) y, el mismo día, los de BUN (×1,15/×1,25 perro, ×1,2 gato): ninguno tenía fuente y ocultaban azotemia en la edad en que la ERC es frecuente (Thrall p. 381).",
+    "_fuente": "FÓSFORO del animal joven: cachorros < 12 semanas 5,7–10,8 mg/dL frente a 2,5–5,5 del adulto (×1,96 el límite superior); gatitos de 4–6 a 20–24 semanas 5,0–10,0 frente a 1,8–6,4 (×1,56) (Fundamentals 3.ª ed., p. 813). Corregido el 2026-09-26 desde ×1,8 y ×1,3. Aprobado el 2026-09-26 (Jose Salazar) sin fuente en el corpus: el libro da esas edades, y la categoría «cachorro» del motor llega a 12 meses. FAL del joven: habitualmente < 3 veces el límite superior del adulto (Fundamentals p. 813); gatitos de 4 semanas 97–274 U/L frente a 10–80 (Thrall 3.ª ed., p. 431): ×3. WBC del joven (×1,25 perro, ×1,2 gato): aprobado el 2026-09-26 (Jose Salazar) sin fuente en el corpus; los libros sólo dicen que los animales jóvenes tienen más linfocitos (Fundamentals p. 102), no la magnitud. FAL geriátrica (×1,4): aprobado el 2026-09-26 (Jose Salazar) sin fuente en el corpus; la isoforma inducida por corticosteroides aporta más en perros mayores (Fundamentals p. 865), sin magnitud. CREATININA y BUN no se ajustan por edad: la guía IRIS 2026 ajusta la creatinina sólo por tamaño y raza (pp. 2, 4) y la masa muscular, que baja con la edad, ENMASCARA la azotemia (Thrall pp. 347, 865). Se retiraron los factores de creatinina (×1,15/×1,25 perro, ×1,2 gato) y, el mismo día, los de BUN (×1,15/×1,25 perro, ×1,2 gato): ninguno tenía fuente y ocultaban azotemia en la edad en que la ERC es frecuente (Thrall p. 381).",
     "canino": {
       "cachorro": {
         "fal": {
@@ -124,7 +124,7 @@
     "_convencion": "Se combinan TODOS los grupos que casan, no sólo el primero: un shiba inu pertenece a la vez al grupo de microcitosis fisiológica y al de plaquetas bajas, y quedarse con el primero perdía el segundo en silencio. El nombre de la raza se compara en minúsculas por SUBCADENA.",
     "canino": [
       {
-        "_fuente": "Lebreles. Los intervalos de Hct, Hgb y RBC son más altos en greyhounds, afganos, salukis y whippets (Fundamentals 3.ª ed., p. 195); las plaquetas, más bajas en lebreles (p. 291). T4: la tT4 y la fT4 quedan por debajo del límite inferior general en ~90 % y ~20 % de los galgos jóvenes sanos (p. 1047), así que sin ajuste un galgo sano sale hipotiroideo. Creatinina y SDMA más altas (IRIS 2026, p. 4), por su masa muscular (Thrall 3.ª ed., p. 347; Fundamentals p. 566). PENDIENTE: la magnitud de cada factor no está en las fuentes.",
+        "_fuente": "Lebreles. Los intervalos de Hct, Hgb y RBC son más altos en greyhounds, afganos, salukis y whippets (Fundamentals 3.ª ed., p. 195); las plaquetas, más bajas en lebreles (p. 291). T4: la tT4 y la fT4 quedan por debajo del límite inferior general en ~90 % y ~20 % de los galgos jóvenes sanos (p. 1047), así que sin ajuste un galgo sano sale hipotiroideo. Creatinina y SDMA más altas (IRIS 2026, p. 4), por su masa muscular (Thrall 3.ª ed., p. 347; Fundamentals p. 566). Aprobado el 2026-09-26 (Jose Salazar) sin fuente en el corpus: la magnitud de cada factor no está en las fuentes.",
         "razas": [
           "galgo",
           "greyhound",
@@ -166,7 +166,7 @@
         }
       },
       {
-        "_fuente": "Razas asiáticas con microcitosis fisiológica: algunos akitas, shibas, jindos, chow-chows y shar-peis sanos tienen el VCM más bajo (Fundamentals 3.ª ed., p. 203), sin anemia. Bajar el VCM evita la falsa «anemia microcítica». PENDIENTE: la magnitud del factor no está en las fuentes.",
+        "_fuente": "Razas asiáticas con microcitosis fisiológica: algunos akitas, shibas, jindos, chow-chows y shar-peis sanos tienen el VCM más bajo (Fundamentals 3.ª ed., p. 203), sin anemia. Bajar el VCM evita la falsa «anemia microcítica». Aprobado el 2026-09-26 (Jose Salazar) sin fuente en el corpus: la magnitud del factor no está en las fuentes.",
         "razas": [
           "shiba",
           "akita",
@@ -184,7 +184,7 @@
         }
       },
       {
-        "_fuente": "El shiba inu tiene plaquetas sustancialmente más bajas que otras razas (Fundamentals 3.ª ed., p. 291). PENDIENTE: la magnitud del factor no está en las fuentes.",
+        "_fuente": "El shiba inu tiene plaquetas sustancialmente más bajas que otras razas (Fundamentals 3.ª ed., p. 291). Aprobado el 2026-09-26 (Jose Salazar) sin fuente en el corpus: la magnitud del factor no está en las fuentes.",
         "razas": [
           "shiba"
         ],
@@ -198,7 +198,7 @@
     ],
     "felino": [
       {
-        "_fuente": "Los límites inferiores de Hgb y Hct del Maine Coon parecen sustancialmente mayores que los de las razas felinas típicas (Fundamentals 3.ª ed., p. 195). PENDIENTE: la magnitud del factor no está en las fuentes.",
+        "_fuente": "Los límites inferiores de Hgb y Hct del Maine Coon parecen sustancialmente mayores que los de las razas felinas típicas (Fundamentals 3.ª ed., p. 195). Aprobado el 2026-09-26 (Jose Salazar) sin fuente en el corpus: la magnitud del factor no está en las fuentes.",
         "razas": [
           "maine coon",
           "maine"
@@ -296,13 +296,14 @@
       "Hct medio para el CRP (Fundamentals pp. 165–168).",
       "Dirección de todos los ajustes por raza y la ausencia de ajuste por sexo."
     ],
-    "pendiente": [
+    "aprobado_sin_fuente": [
       "Regla genérica de gravedad 0,5/1,5 anchos de rango.",
       "Límites de las categorías de edad.",
       "Límite leve/moderado de Hct en perro (30).",
       "Factores de WBC del joven y FAL geriátrica.",
       "Ventana de edad del ajuste de fósforo.",
       "Magnitud de todos los factores de raza."
-    ]
+    ],
+    "aprobado": "Todo lo que figuraba como pendiente se aprueba el 2026-09-26 (Jose Salazar), con los valores actuales."
   }
 }
