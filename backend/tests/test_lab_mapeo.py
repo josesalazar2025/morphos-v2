@@ -155,3 +155,31 @@ def test_pistas_paciente_se_propagan():
     )
     mapeado = mapeo.mapear_resultado(res)
     assert mapeado.paciente.especie_texto == "Canino"
+
+
+# --- Sedimento urinario: por campo de gran aumento, nunca por volumen ---
+
+@pytest.mark.parametrize("unidad", ["", "/hpf", "/HPF", "cel/campo"])
+def test_el_sedimento_por_campo_se_importa_tal_cual(unidad):
+    """Sin unidad se asume la del intervalo (/hpf, Fundamentals p. 548)."""
+    res = mapeo.mapear_resultado(_resultado([_obs("URBC", "12", unidad), _obs("UWBC", "3", unidad)]))
+
+    assert res.analitos["rbc_uri"].valor == 12
+    assert res.analitos["wbc_uri"].valor == 3
+
+
+@pytest.mark.parametrize("unidad", ["/uL", "/μL", "/µL", "cells/uL", "/mL", "/L"])
+def test_el_sedimento_por_volumen_no_se_importa(unidad):
+    """Un analizador automático informa por volumen (Fundamentals p. 623) y no hay factor fijo a
+    /hpf (p. 610). 20 eritrocitos/μL es una orina normal; importado como 20/hpf sería hematuria."""
+    res = mapeo.mapear_resultado(_resultado([_obs("URBC", "20", unidad), _obs("UWBC", "20", unidad)]))
+
+    assert "rbc_uri" not in res.analitos and "wbc_uri" not in res.analitos
+    assert res.no_mapeados == ["URBC", "UWBC"]
+
+
+def test_la_regla_de_volumen_no_toca_otros_recuentos():
+    """Las plaquetas en /μL se siguen convirtiendo: la exclusión es sólo del sedimento."""
+    res = mapeo.mapear_resultado(_resultado([_obs("PLT", "250000", "/uL")]))
+
+    assert res.analitos["plt"].valor == 250

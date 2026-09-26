@@ -402,16 +402,16 @@
     "rbc_uri": {
       "inferior": 0,
       "superior": 5,
-      "unidad": "/μL",
+      "unidad": "/hpf",
       "nombre": "Eritrocitos orina",
-      "_fuente": "Sin fuente en el corpus: no está en los libros ni en IRIS. Muchos de estos intervalos proceden de los de fabricantes de equipos de laboratorio (confirmado por Jose Salazar, 2026-09-26); se conservan. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
+      "_fuente": "Fundamentals 3.ª ed.: en el sedimento de 5 mL de orina fresca centrifugada, < 5 leucocitos/hpf y < 5 eritrocitos/hpf en todas las especies de la tabla (p. 548); «fewer than about 5/hpf» para ambos (pp. 611-612). Thrall 3.ª ed.: hematuria es más de 5 eritrocitos por campo de gran aumento (p. 375). La unidad es /hpf (campo de objetivo 40-45×), no /μL: hasta el 2026-09-26 el intervalo 0-5 se etiquetaba en /μL. No hay factor fijo entre /hpf y /μL: el campo cambia con el ocular y el microscopio (Fundamentals p. 610), y los analizadores automáticos informan en /μL (Fundamentals p. 623; Thrall p. 374). Por eso un valor en /μL no se importa."
     },
     "wbc_uri": {
       "inferior": 0,
       "superior": 5,
-      "unidad": "/μL",
+      "unidad": "/hpf",
       "nombre": "Leucocitos orina",
-      "_fuente": "Sin fuente en el corpus: no está en los libros ni en IRIS. Muchos de estos intervalos proceden de los de fabricantes de equipos de laboratorio (confirmado por Jose Salazar, 2026-09-26); se conservan. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
+      "_fuente": "Fundamentals 3.ª ed.: en el sedimento de 5 mL de orina fresca centrifugada, < 5 leucocitos/hpf y < 5 eritrocitos/hpf en todas las especies de la tabla (p. 548); «fewer than about 5/hpf» para ambos (pp. 611-612). Thrall 3.ª ed.: hematuria es más de 5 eritrocitos por campo de gran aumento (p. 375). La unidad es /hpf (campo de objetivo 40-45×), no /μL: hasta el 2026-09-26 el intervalo 0-5 se etiquetaba en /μL. No hay factor fijo entre /hpf y /μL: el campo cambia con el ocular y el microscopio (Fundamentals p. 610), y los analizadores automáticos informan en /μL (Fundamentals p. 623; Thrall p. 374). Por eso un valor en /μL no se importa."
     },
     "upc": {
       "inferior": 0,
@@ -1034,16 +1034,16 @@
     "rbc_uri": {
       "inferior": 0,
       "superior": 5,
-      "unidad": "/μL",
+      "unidad": "/hpf",
       "nombre": "Eritrocitos orina",
-      "_fuente": "Sin fuente en el corpus: no está en los libros ni en IRIS. Muchos de estos intervalos proceden de los de fabricantes de equipos de laboratorio (confirmado por Jose Salazar, 2026-09-26); se conservan. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
+      "_fuente": "Fundamentals 3.ª ed.: en el sedimento de 5 mL de orina fresca centrifugada, < 5 leucocitos/hpf y < 5 eritrocitos/hpf en todas las especies de la tabla (p. 548); «fewer than about 5/hpf» para ambos (pp. 611-612). Thrall 3.ª ed.: hematuria es más de 5 eritrocitos por campo de gran aumento (p. 375). La unidad es /hpf (campo de objetivo 40-45×), no /μL: hasta el 2026-09-26 el intervalo 0-5 se etiquetaba en /μL. No hay factor fijo entre /hpf y /μL: el campo cambia con el ocular y el microscopio (Fundamentals p. 610), y los analizadores automáticos informan en /μL (Fundamentals p. 623; Thrall p. 374). Por eso un valor en /μL no se importa."
     },
     "wbc_uri": {
       "inferior": 0,
       "superior": 5,
-      "unidad": "/μL",
+      "unidad": "/hpf",
       "nombre": "Leucocitos orina",
-      "_fuente": "Sin fuente en el corpus: no está en los libros ni en IRIS. Muchos de estos intervalos proceden de los de fabricantes de equipos de laboratorio (confirmado por Jose Salazar, 2026-09-26); se conservan. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
+      "_fuente": "Fundamentals 3.ª ed.: en el sedimento de 5 mL de orina fresca centrifugada, < 5 leucocitos/hpf y < 5 eritrocitos/hpf en todas las especies de la tabla (p. 548); «fewer than about 5/hpf» para ambos (pp. 611-612). Thrall 3.ª ed.: hematuria es más de 5 eritrocitos por campo de gran aumento (p. 375). La unidad es /hpf (campo de objetivo 40-45×), no /μL: hasta el 2026-09-26 el intervalo 0-5 se etiquetaba en /μL. No hay factor fijo entre /hpf y /μL: el campo cambia con el ocular y el microscopio (Fundamentals p. 610), y los analizadores automáticos informan en /μL (Fundamentals p. 623; Thrall p. 374). Por eso un valor en /μL no se importa."
     },
     "upc": {
       "inferior": 0,

@@ -88,6 +88,15 @@ CONVERSIONES_UNIDADES: dict[str, list[tuple[re.Pattern, Callable[[float], float]
 }
 
 
+# Sedimento urinario: los intervalos van por campo de gran aumento (/hpf, Fundamentals p. 548) y
+# no hay factor fijo que pase de /μL a /hpf —el campo cambia con el ocular y el microscopio
+# (Fundamentals p. 610)—. Un recuento por volumen, que es como informan los analizadores
+# automáticos (p. 623), no se importa: compararlo contra 0-5/hpf daría hematuria o piuria con
+# cualquier orina normal. Queda en `no_mapeados` y el veterinario lo introduce a mano.
+CLAVES_POR_CAMPO = {"rbc_uri", "wbc_uri"}
+_UNIDAD_POR_VOLUMEN = _c(r"/\s*(?:[μµu]|m|n)?[Ll]\b")
+
+
 def convertir_unidad(clave: str, clave_conv: str | None, valor: float, unidad: str) -> float:
     """Aplica la primera regla de conversión cuya unidad coincida; si no, devuelve el valor tal cual."""
     key = clave_conv or clave
@@ -214,6 +223,8 @@ def mapear_observacion(obs, indice: dict[str, dict]) -> ValorAnalito | None:
     if num is None:
         return None
     unidad = obs.unidad or entrada.get("unidad_defecto", "")
+    if clave in CLAVES_POR_CAMPO and _UNIDAD_POR_VOLUMEN.search(unidad):
+        return None
     convertido = convertir_unidad(clave, entrada.get("clave_conv"), num, unidad)
     return ValorAnalito(
         clave=clave,
