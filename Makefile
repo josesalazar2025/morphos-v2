@@ -1,6 +1,6 @@
 # Morphos — tareas de desarrollo y despliegue
 
-.PHONY: help paginacion frontend-install frontend-test frontend-build backend-sync backend-test \
+.PHONY: help alternativas-puerta paginacion frontend-install frontend-test frontend-build backend-sync backend-test \
         ingest curar-indice dev lint evals evals-test evals-unit ragas revision retrieval-eval viabilidad-puerta \
         docker-build publish-index fetch-index publish-books
 
@@ -117,6 +117,11 @@ revision:
 # ni juez. ARGS='--generacion "G4=fecha/informe.json,…"' para incluir corridas nuevas.
 viabilidad-puerta:
 	cd backend && uv run python ../evals/viabilidad_puerta.py $(ARGS)
+
+# Qué implicaría cada formulación alternativa de la puerta (A-G), con los mismos datos y la misma
+# descomposición del ruido que viabilidad-puerta. Sin GPU ni juez.
+alternativas-puerta:
+	cd backend && uv run python ../evals/alternativas_puerta.py $(ARGS)
 
 dev:
 	cd backend && uv run uvicorn app.main:app --reload --port 8000
