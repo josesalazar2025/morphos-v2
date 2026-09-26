@@ -34,7 +34,6 @@ from __future__ import annotations
 
 import logging
 import re
-import unicodedata
 
 from ..config import obtener_config
 from ..schemas import InterpretacionClinica, PeticionInterpretacion
@@ -44,10 +43,7 @@ log = logging.getLogger("morphos.ia")
 
 
 def _normalizar(texto: str) -> str:
-    sin_tildes = "".join(
-        c for c in unicodedata.normalize("NFD", texto.lower()) if unicodedata.category(c) != "Mn"
-    )
-    return re.sub(r"[^a-z0-9]+", " ", sin_tildes).strip()
+    return re.sub(r"[^a-z0-9]+", " ", sin_tildes(texto)).strip()
 
 
 def _terminos_conocidos(pet: PeticionInterpretacion) -> set[str]:
