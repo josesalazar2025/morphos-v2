@@ -56,10 +56,10 @@ def test_el_fragmento_recuperado_ya_trae_la_pagina_impresa():
 
 def test_los_tramos_se_leen_de_las_etiquetas_del_pdf(tmp_path: Path):
     """Dos páginas en romanos y luego numeración árabe desde 1."""
-    from pypdf import PdfWriter
-    from pypdf.constants import PageLabelStyle
+    pypdf = pytest.importorskip("pypdf", reason="pypdf va en el grupo rag")
+    PageLabelStyle = pypdf.constants.PageLabelStyle
 
-    escritor = PdfWriter()
+    escritor = pypdf.PdfWriter()
     for _ in range(5):
         escritor.add_blank_page(width=100, height=100)
     escritor.set_page_label(0, 1, style=PageLabelStyle.LOWERCASE_ROMAN)
