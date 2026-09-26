@@ -286,5 +286,10 @@
     },
     "_salvedad_para_el_prompt": "Texto que acompaña AL ESTADIO en el prompt. Vive aquí y no en el código porque es criterio clínico: dice qué hay que descartar antes de tomarse el estadio en serio. Añadido el 2026-08-11 tras medirlo — sin él, en `cardiomiopatia-felino-probnp` el servidor afirmaba «estadio 2» sobre un gato con tromboembolismo agudo y el modelo lo trataba como ERC estadiada, cuando esa azotemia es probablemente prerrenal por hipoperfusión (seguridad 0.35).",
     "salvedad_prompt": "ORIENTATIVO: la escala IRIS estadia pacientes ya diagnosticados de ERC sobre muestras seriadas y estables, y aquí sólo hay una analítica suelta. Antes de tomarlo como enfermedad renal crónica, descarta causas prerrenales o agudas de la azotemia (deshidratación, shock, hipoperfusión, cuadro agudo concurrente). Si el contexto clínico las sugiere, dilo: en ese caso el estadio no aplica."
+  },
+  "hct_medio_reticulocitos": {
+    "_fuente": "Hematocrito medio de la especie para el porcentaje de reticulocitos corregido: CRP = RP × Hct del paciente / Hct medio de la especie (Fundamentals 3.ª ed., p. 165, Ec. 3.3b). Hay reticulocitosis si el CRP supera el intervalo de referencia del RP (p. 167). Los valores son los que usan los ejemplos resueltos del libro (Tablas 3.4 y 3.5, pp. 167–168: RP 9 % con Hct 15 % → CRP 3,0 % en el perro; RP 6 % con Hct 12 % → CRP 2,0 % en el gato). Sólo se usa cuando falta el recuento absoluto, que es el método preferido (p. 155).",
+    "canino": 45,
+    "felino": 36
   }
 }

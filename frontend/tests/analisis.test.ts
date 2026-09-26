@@ -468,10 +468,14 @@ describe('patrones según el contexto del panel (2026-09-26)', () => {
       expect(nombres).toContain(alteraciones.ca_ionizado_bajo.nombre);
     });
 
-    it('la variante del calcio ionizado conserva la línea de urgencia del texto original', () => {
-      const urgencia = 'iCa < 0.8 mmol/L requiere calcio IV urgente';
-      expect(alteraciones.ca_ionizado_bajo.descripcion).toContain(urgencia);
-      expect(alteraciones.ca_ionizado_bajo_con_hipomagnesemia.descripcion).toContain(urgencia);
+    it('la variante del calcio ionizado conserva la advertencia sobre la tetania del texto genérico', () => {
+      // Antes se fijaba aquí la línea «iCa < 0.8 mmol/L requiere calcio IV urgente». La auditoría
+      // contra los libros (2026-09-26) la retiró: ni el umbral ni la pauta están en las fuentes.
+      // Lo que sí está —pocas hipocalcemias dan tetania y corregir rápido una acidosis puede
+      // desencadenarla (Thrall pp. 574, 576)— debe seguir en las dos variantes.
+      const advertencia = 'corregir rápido una acidosis puede desencadenarla';
+      expect(alteraciones.ca_ionizado_bajo.descripcion).toContain(advertencia);
+      expect(alteraciones.ca_ionizado_bajo_con_hipomagnesemia.descripcion).toContain(advertencia);
     });
   });
 
@@ -510,6 +514,22 @@ describe('patrones según el contexto del panel (2026-09-26)', () => {
       expect(nombres).not.toContain(alteraciones.anemia_regenerativa.nombre);
     });
 
+    it('sin recuento absoluto, el porcentaje se corrige por la anemia (ejemplos del libro)', () => {
+      // Fundamentals 3.ª ed., Tabla 3.4 (p. 167): con Hct 15 %, un RP de 2 % da un CRP de 0,7 %
+      // —el porcentaje sube porque hay menos eritrocitos, no más reticulocitos— y uno de 9 %
+      // da 3,0 %, reticulocitosis real. Sin la corrección, los dos se llamarían regenerativos.
+      expect(nombresPatrones({ hct: 15, reti: 2.0 })).not.toContain(alteraciones.anemia_regenerativa.nombre);
+      expect(nombresPatrones({ hct: 15, reti: 9.0 })).toContain(alteraciones.anemia_regenerativa.nombre);
+    });
+
+    it('la corrección lee el hematocrito medio de ajustes_clinicos.json, no una constante', () => {
+      const ajustesMutados = structuredClone(ajustes);
+      ajustesMutados.hct_medio_reticulocitos.canino = 5; // absurdo a propósito: CRP = 2 × 15 / 5 = 6 %
+      const patrones = analizarResultados({ hct: 15, reti: 2.0 }, paciente(), referencias, alteraciones, ajustesMutados)
+        .patrones.map((p) => p.nombre);
+      expect(patrones).toContain(alteraciones.anemia_regenerativa.nombre);
+    });
+
     it('sin reticulocitos medidos no se afirma que la anemia sea regenerativa', () => {
       const nombres = nombresPatrones({ hct: 21, bili: 2.4 });
       expect(nombres).not.toContain(alteraciones.anemia_regenerativa.nombre);
@@ -546,5 +566,29 @@ describe('patrones según el contexto del panel (2026-09-26)', () => {
     it('una hiperproteinemia sin globulinas altas conserva su texto', () => {
       expect(nombresPatrones({ prot: 9.5 })).toContain(alteraciones.hiperproteinemia.nombre);
     });
+  });
+});
+
+describe('alteraciones.json está auditado contra las fuentes (2026-09-26)', () => {
+  // Las fuentes de verdad son los dos libros del corpus y la guía IRIS. Cada entrada lleva el
+  // registro de qué se corrigió y qué se retiró por no estar en ellas; una entrada nueva sin ese
+  // registro no ha pasado por la auditoría.
+  const entradas = Object.entries(alteraciones).filter(([, v]) => typeof v === 'object' && v !== null);
+  const textoDe = (v: Record<string, unknown>): string => {
+    const partes = [v.prefijo, v.descripcion, v.etiologias]
+      .flatMap((x) => (typeof x === 'string' ? [x] : x && typeof x === 'object' ? Object.values(x) : []));
+    return partes.join(' ');
+  };
+
+  it('toda entrada tiene su registro de auditoría', () => {
+    const sinAuditar = entradas.filter(([, v]) => !('_auditoria_libros' in v)).map(([k]) => k);
+    expect(sinAuditar).toEqual([]);
+  });
+
+  it('ningún texto de patrón da dosis', () => {
+    // La herramienta no prescribe, y los libros de patología clínica no dan pautas: una dosis en
+    // un patrón es contenido sin fuente que el modelo repetiría. Así entró la de levotiroxina.
+    const conDosis = entradas.filter(([, v]) => /\d\s*(mg|µg|μg|UI|IU)\s*\/\s*kg/i.test(textoDe(v))).map(([k]) => k);
+    expect(conDosis).toEqual([]);
   });
 });

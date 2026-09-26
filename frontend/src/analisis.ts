@@ -211,6 +211,7 @@ const detectarPatrones = (
   alt: Alteraciones,
   ajustes: AjustesClinicos,
   medidos: ReadonlySet<string> = new Set(),
+  limitesSuperiores: Readonly<Record<string, number>> = {},
 ): Patron[] => {
   const mapa = hallazgos.reduce<Record<string, Hallazgo>>((acc, h) => { acc[h.clave] = h; return acc; }, {});
 
@@ -253,7 +254,19 @@ const detectarPatrones = (
     // Los reticulocitos dicen si la médula responde, y sin esta regla no llegaban al modelo
     // como patrón: una anemia con 240.000 reticulocitos/µL salía como «parámetros eritrocitarios
     // disminuidos». El recuento absoluto manda sobre el porcentaje cuando están los dos.
-    const regenerativa = medido('reti_abs') ? esAlto('reti_abs') : esAlto('reti');
+    // Sin recuento absoluto, un porcentaje alto no basta: con menos eritrocitos el porcentaje sube
+    // aunque no haya más reticulocitos. Se corrige por la anemia (CRP = RP × Hct / Hct medio de la
+    // especie) y sólo hay reticulocitosis si el CRP supera el intervalo del RP (Fundamentals
+    // pp. 165–167). Sin hematocrito no se puede corregir, y entonces no se afirma.
+    const reticulocitosisCorregida = (): boolean => {
+      const porcentaje = valor('reti');
+      const hct = valor('hct');
+      const hctMedio = ajustes.hct_medio_reticulocitos?.[especie];
+      const limite = limitesSuperiores.reti;
+      if (!esAlto('reti') || porcentaje === null || hct === null || !hctMedio || limite === undefined) return false;
+      return (porcentaje * hct) / hctMedio > limite;
+    };
+    const regenerativa = medido('reti_abs') ? esAlto('reti_abs') : reticulocitosisCorregida();
     if (regenerativa) {
       const entradaRegenerativa = esAlto('bili') ? alt.anemia_regenerativa_hemolitica : alt.anemia_regenerativa;
       agregar({
@@ -1004,7 +1017,13 @@ export const analizarResultados = (
     }
   }
 
-  return { hallazgos, patrones: detectarPatrones(hallazgos, especie, alteraciones, ajustes, medidos) };
+  const limitesSuperiores = Object.fromEntries(
+    Object.entries(refsAjustadas).map(([clave, ref]) => [clave, ref.superior]),
+  );
+  return {
+    hallazgos,
+    patrones: detectarPatrones(hallazgos, especie, alteraciones, ajustes, medidos, limitesSuperiores),
+  };
 };
 
 // Exportado para pruebas unitarias del cálculo de gravedad de forma aislada.

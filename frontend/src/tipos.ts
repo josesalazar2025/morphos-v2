@@ -71,4 +71,5 @@ export interface AjustesClinicos {
     cortes_sdma: Partial<Record<Especie, number[]>>;
     cortes_upc: Partial<Record<Especie, number[]>>;
   };
+  hct_medio_reticulocitos: Partial<Record<Especie, number>>;
 }
