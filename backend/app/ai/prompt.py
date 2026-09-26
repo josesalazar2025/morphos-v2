@@ -8,15 +8,12 @@ inyección de prompt en el texto libre y las imágenes.
 
 from __future__ import annotations
 
-import json
-from functools import lru_cache
-
-from ..config import RAIZ_REPO, obtener_config
+from ..config import obtener_config
 from ..motor.derivados import hechos_derivados
 from ..rag.retriever import Fragmento
 from ..schemas import PeticionInterpretacion
 from .guardas_clinicas import aviso_de_alarma
-from .lexico import nombre_clinico, sin_tildes
+from .lexico import nombre_clinico
 
 # Cuánto texto de cada fragmento se le enseña al modelo. El recorte por presupuesto total
 # (config.rag_max_chars_prompt) cuenta en esta misma unidad.
@@ -190,69 +187,6 @@ def _bloque_glosario(pet: PeticionInterpretacion) -> str:
     )
 
 
-@lru_cache
-def _alteraciones_por_nombre() -> dict[str, dict]:
-    """Índice nombre mostrado → entrada de `data/alteraciones.json`.
-
-    El motor emite el nombre para mostrar (`alt.anemia.nombre` → «Anemia»), no la clave, así que
-    hay que volver atrás. Se indexa sin tildes y en minúsculas.
-    """
-    ruta = RAIZ_REPO / "data" / "alteraciones.json"
-    if not ruta.exists():
-        return {}
-    datos = json.loads(ruta.read_text(encoding="utf-8"))
-    return {
-        sin_tildes(v["nombre"].lower()): v
-        for v in datos.values()
-        if isinstance(v, dict) and v.get("nombre")
-    }
-
-
-def _bloque_etiologias(pet: PeticionInterpretacion, max_chars: int) -> str:
-    """Contexto etiológico CURADO para las alteraciones que el motor ya detectó.
-
-    Ataca la confabulación de entidades en el origen: el modelo confabulaba «Toxozoon» o
-    «hepatitis infecciosa felina IFV» porque tenía que sacar el vocabulario de su memoria. Dárselo
-    validado es más barato y más robusto que detectar la invención después.
-
-    Se busca por PREFIJO porque el motor compone nombres: el patrón del estadiaje se llama
-    «Enfermedad renal crónica (IRIS) — estadio 3, proteinúrico», y su entrada es «Enfermedad
-    renal crónica (IRIS)».
-
-    Los patrones los declara el CLIENTE (no hay equivalente servidor para las 50 y pico reglas),
-    así que en el peor caso un cliente manipulado elige CUÁL de nuestros textos curados se
-    muestra. El contenido sigue siendo nuestro y validado: no es un canal para meter texto libre
-    en el prompt, que es lo que `con_verdad_del_servidor` sí impide.
-    """
-    if not pet.patrones or max_chars <= 0:
-        return ""
-    indice = _alteraciones_por_nombre()
-    lineas: list[str] = []
-    gastado = 0
-    for patron in pet.patrones:
-        nombre = sin_tildes(patron.nombre.lower())
-        entrada = next(
-            (v for clave, v in indice.items() if nombre.startswith(clave)), None
-        )
-        if entrada is None:
-            continue
-        for etiqueta, texto in (entrada.get("etiologias") or {}).items():
-            linea = f"  - {entrada['nombre']} / {etiqueta}: {texto}"
-            if gastado + len(linea) > max_chars:
-                break
-            lineas.append(linea)
-            gastado += len(linea)
-        if gastado >= max_chars:
-            break
-    if not lineas:
-        return ""
-    return (
-        "\n\nContexto etiológico de referencia para las alteraciones detectadas (vocabulario "
-        "validado; no inventes entidades fuera de lo que sostienen los datos):\n"
-        + "\n".join(lineas)
-    )
-
-
 def _bloque_contexto_rag(fragmentos: list[Fragmento]) -> str:
     if not fragmentos:
         return ""
@@ -301,11 +235,6 @@ def construir_mensaje_usuario(
         else ""
     )
     bloque_glosario = _bloque_glosario(pet) if cfg.prompt_incluir_glosario else ""
-    bloque_etiologias = (
-        _bloque_etiologias(pet, cfg.prompt_max_chars_etiologias)
-        if cfg.prompt_incluir_etiologias
-        else ""
-    )
     # Prevención, no detección: si el paciente trae un signo de alarma se le dice AQUÍ, antes de
     # generar. La guarda de `guardas_clinicas.py` sólo actúa si esto no bastó, y gasta reintento.
     bloque_alarma = aviso_de_alarma(pet)
@@ -348,7 +277,7 @@ def construir_mensaje_usuario(
     return f"""\
 Paciente: {p.especie or 'desconocido'}, raza {p.raza or 'NE'}, edad {edad}, sexo {p.sexo or 'NE'}\
 {bloque_hallazgos}{bloque_patrones}{bloque_panel}{bloque_derivados}{bloque_glosario}\
-{signos}{bloque_alarma}{imagenes}{bloque_etiologias}
+{signos}{bloque_alarma}{imagenes}
 {_bloque_contexto_rag(fragmentos)}
 
 {instruccion}"""

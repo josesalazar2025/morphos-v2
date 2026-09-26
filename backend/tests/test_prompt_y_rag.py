@@ -217,3 +217,46 @@ def test_el_panel_sin_ninguno_en_rango_conserva_el_cierre():
     msg = construir_mensaje_usuario(pet, [])
     assert "DENTRO de rango" not in msg
     assert "panel COMPLETO" in msg
+
+
+def _etiologias_de_anemia() -> dict[str, str]:
+    import json
+    from pathlib import Path
+
+    ruta = Path(__file__).resolve().parents[2] / "data" / "alteraciones.json"
+    return json.loads(ruta.read_text(encoding="utf-8"))["anemia"]["etiologias"]
+
+
+def _peticion_anemia(nombre_patron: str, descripcion: str) -> PeticionInterpretacion:
+    return PeticionInterpretacion(
+        paciente={"especie": "canino", "raza": "Cocker Spaniel", "edad_meses": 60, "sexo": "Hembra"},
+        hallazgos=[
+            {"clave": "hct", "nombre": "Hematocrito", "valor": 18, "unidad": "%", "direccion": "bajo", "gravedad": "grave"},
+        ],
+        patrones=[
+            {"nombre": nombre_patron, "descripcion": descripcion, "gravedad": "grave", "parametros": ["hct"]},
+        ],
+    )
+
+
+def test_la_etiologia_de_anemia_es_la_que_eligio_el_motor_y_ninguna_otra():
+    """Regresión del 2026-09-26: un bloque de «contexto etiológico» volcaba los TRES subtipos de
+    anemia de `alteraciones.json` a cualquier patrón «Anemia…». El motor ya elige uno por el VCM
+    y lo incrusta en la descripción del patrón, así que el bloque sólo podía repetirlo o
+    contradecirlo: le decía «déficit de hierro con microcitosis» a una IMHA macrocítica.
+    """
+    etiologias = _etiologias_de_anemia()
+    descripcion_del_motor = f"Parámetros eritrocitarios disminuidos. {etiologias['macrocitica']}"
+    msg = construir_mensaje_usuario(_peticion_anemia("Anemia macrocítica", descripcion_del_motor), [])
+    assert msg.count(etiologias["macrocitica"]) == 1
+    assert etiologias["ferropenia"] not in msg
+    assert etiologias["normocitica"] not in msg
+
+
+def test_sin_vcm_no_aparece_ningun_subtipo_de_anemia():
+    """Sin VCM medido el motor no clasifica la anemia; el prompt no debe inventar el subtipo."""
+    msg = construir_mensaje_usuario(
+        _peticion_anemia("Anemia", "Parámetros eritrocitarios disminuidos."), []
+    )
+    for texto in _etiologias_de_anemia().values():
+        assert texto not in msg

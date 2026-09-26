@@ -95,7 +95,11 @@ User clicks "Análisis IA"
     el caso de `upc`, que la guía IRIS no subestadia más allá de «proteinúrico»).
   - `backend/tests/test_paridad_motor.py` ejecuta el motor TS REAL contra el puerto Python sobre
     18 casos: es el guardarraíl de que las dos implementaciones sigan de acuerdo.
-- **`data/alteraciones.json`** — 78 clinical entities used to enrich AI prompts with etiologic context.
+- **`data/alteraciones.json`** — Nombre y descripción de cada patrón que emite `analisis.ts`; llegan
+  al prompt como el bloque «Patrones detectados», no como un bloque etiológico aparte. Sólo `anemia`
+  trae `etiologias` (por subtipo de VCM), y el motor ya incrusta la que corresponde en la
+  descripción del patrón: el bloque que las volcaba todas se retiró el 2026-09-26 porque le decía
+  «déficit de hierro» a una IMHA.
 
 ### AI Backend Configuration
 

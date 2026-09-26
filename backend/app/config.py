@@ -266,15 +266,12 @@ class Configuracion(BaseSettings):
     # inmaduros», HCM como VCM — los dos observados en la misma corrida). Sólo se glosan las que
     # están EN el panel: glosar lo ausente sería invitar a hablar de ello.
     prompt_incluir_glosario: bool = Field(default=True)
-    # Contexto etiológico curado de `data/alteraciones.json` para las alteraciones que el motor
-    # ya detectó. Ataca la confabulación de entidades («Toxozoon», «hepatitis infecciosa felina
-    # IFV») dándole el vocabulario correcto en vez de esperar que lo recuerde.
-    #
-    # El TOPE no es decorativo: el presupuesto de generación del Space es la restricción activa
-    # de esta ruta —de ahí el reintento por respuesta truncada—, así que un bloque generoso
-    # compraría vocabulario a cambio de respuestas cortadas. Se entra pequeño y se sube midiendo.
-    prompt_incluir_etiologias: bool = Field(default=True)
-    prompt_max_chars_etiologias: int = Field(default=700)
+    # NO hay bloque de «contexto etiológico» aparte, y no debe volver sin cambiar el dato. Existió
+    # (2026-08-08) sobre la premisa de que `alteraciones.json` traía etiologías para sus 79
+    # entradas: sólo las trae `anemia`, por subtipo de VCM, y el motor TS ya incrusta en la
+    # descripción del patrón LA que corresponde. El bloque volcaba las tres, así que en 7 de los
+    # 30 casos dev decía «déficit de hierro con microcitosis» a una IMHA o una hemólisis, y con
+    # el VCM sin medir inventaba un subtipo que el motor no eligió.
 
     # --- Guardas de salida (cada una se apaga por separado) ---
     #
