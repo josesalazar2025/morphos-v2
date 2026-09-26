@@ -452,7 +452,7 @@ describe('patrones según el contexto del panel (2026-09-26)', () => {
   const gato = paciente({ especie: 'felino' });
 
   describe('magnesio bajo con potasio o calcio bajos', () => {
-    const panelUci = { magnesio: 1.1, potasio: 2.9, calc: 7.8, ca_ion: 1.02 };
+    const panelUci = { magnesio: 1.1, potasio: 2.9, calc: 7.8, ca_ion: 4.09 };
 
     it('el magnesio pasa a explicar a los otros y la hipocalcemia deja de empezar por el paratiroides', () => {
       const nombres = nombresPatrones(panelUci, gato);
@@ -469,7 +469,7 @@ describe('patrones según el contexto del panel (2026-09-26)', () => {
     });
 
     it('sin magnesio bajo la hipocalcemia conserva el texto genérico', () => {
-      const nombres = nombresPatrones({ calc: 7.8, ca_ion: 1.02 }, gato);
+      const nombres = nombresPatrones({ calc: 7.8, ca_ion: 4.09 }, gato);
       expect(nombres).toContain(alteraciones.hipocalcemia.nombre);
       expect(nombres).toContain(alteraciones.ca_ionizado_bajo.nombre);
     });

@@ -152,10 +152,16 @@ const CONVERSIONES_UNIDADES: Record<string, ConversionRegla[]> = {
   trigli: [{ re: /\bmmol\/L\b/i, factor: (v) => v * 88.57 }],
   cortisol_bas: [{ re: /\bnmol\/L\b/i, factor: (v) => v / 27.59 }],
   cortisol_acth: [{ re: /\bnmol\/L\b/i, factor: (v) => v / 27.59 }],
+  // T4 total en μg/dL, fT4 en ng/dL y calcio ionizado en mg/dL: las unidades de Thrall, fuente de
+  // los intervalos de referencia (2026-09-26).
   t4_total: [
-    { re: /\b[μuµ]g\/dL\b/i, factor: (v) => v * 12.87 },
-    { re: /\bng\/dL\b/i, factor: (v) => v * 0.01287 },
-    { re: /\bng\/mL\b/i, factor: (v) => v * 0.1287 },
+    { re: /\bnmol\/L\b/i, factor: (v) => v / 12.87 },
+    { re: /\bng\/mL\b/i, factor: (v) => v / 10 },
+  ],
+  t4_libre: [{ re: /\bpmol\/L\b/i, factor: (v) => v / 12.87 }],
+  ca_ion: [
+    { re: /\bmmol\/L\b/i, factor: (v) => v * 4.008 },
+    { re: /\bm[Ee]q\/L\b/, factor: (v) => v * 2.004 },
   ],
   insulina: [{ re: /\bpmol\/L\b/i, factor: (v) => v / 6.945 }],
 };

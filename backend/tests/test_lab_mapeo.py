@@ -43,7 +43,10 @@ def _obs(codigo, valor, unidad=""):
         ("bili", None, 17.1, "umol/L", 1.0),
         ("calc", None, 2.0, "mmol/L", round(2.0 * 4.008, 4)),
         ("colest", None, 5.0, "mmol/L", round(5.0 * 38.67, 4)),
-        ("t4_total", None, 2.0, "ug/dL", round(2.0 * 12.87, 4)),
+        ("t4_total", None, 2.0, "ug/dL", 2.0),  # unidad nativa (la de Thrall) → sin cambio
+        ("t4_total", None, 25.74, "nmol/L", 2.0),
+        ("t4_libre", None, 25.74, "pmol/L", 2.0),
+        ("ca_ion", None, 1.25, "mmol/L", round(1.25 * 4.008, 4)),
         ("hgb", None, 150.0, "g/L", 15.0),
         ("gluc", None, 90.0, "mg/dL", 90.0),  # unidad nativa → sin cambio
         ("gluc", None, 90.0, "", 90.0),  # sin unidad → sin cambio
@@ -126,11 +129,12 @@ def test_vendor_bionote_codigos_especificos():
     assert m.no_mapeados == []
 
 
-def test_vendor_bionote_t4_convierte_ugdl_a_nmol():
-    # Bionote reporta T4 en ug/dL; unidad_defecto lo convierte a nmol/L (×12.87) sin unidad explícita.
+def test_vendor_bionote_t4_en_ugdl_ya_es_la_unidad_nativa():
+    # Bionote reporta T4 en ug/dL, que desde el 2026-09-26 es la unidad de la app (la de Thrall):
+    # sin unidad explícita, unidad_defecto no debe convertirlo.
     res = _resultado([_obs("T4", "2.0")], fabricante="bionote")
     m = mapeo.mapear_resultado(res)
-    assert m.analitos["t4_total"].valor == round(2.0 * 12.87, 4)
+    assert m.analitos["t4_total"].valor == 2.0
 
 
 def test_vendor_horiba_diferencial_3partes():

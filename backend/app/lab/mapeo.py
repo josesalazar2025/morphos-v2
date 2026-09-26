@@ -73,10 +73,16 @@ CONVERSIONES_UNIDADES: dict[str, list[tuple[re.Pattern, Callable[[float], float]
     "trigli": [(_c(r"\bmmol/L\b"), lambda v: v * 88.57)],
     "cortisol_bas": [(_c(r"\bnmol/L\b"), lambda v: v / 27.59)],
     "cortisol_acth": [(_c(r"\bnmol/L\b"), lambda v: v / 27.59)],
+    # T4 total en μg/dL, fT4 en ng/dL y calcio ionizado en mg/dL: las unidades de Thrall, fuente de
+    # los intervalos de referencia (2026-09-26). Antes la app trabajaba en nmol/L, pmol/L y mmol/L.
     "t4_total": [
-        (_c(r"\b[μµu]g/dL\b"), lambda v: v * 12.87),
-        (_c(r"\bng/dL\b"), lambda v: v * 0.01287),
-        (_c(r"\bng/mL\b"), lambda v: v * 0.1287),
+        (_c(r"\bnmol/L\b"), lambda v: v / 12.87),
+        (_c(r"\bng/mL\b"), lambda v: v / 10),
+    ],
+    "t4_libre": [(_c(r"\bpmol/L\b"), lambda v: v / 12.87)],
+    "ca_ion": [
+        (_c(r"\bmmol/L\b"), lambda v: v * 4.008),
+        (_c(r"\bm[Ee]q/L\b"), lambda v: v * 2.004),
     ],
     "insulina": [(_c(r"\bpmol/L\b"), lambda v: v / 6.945)],
 }

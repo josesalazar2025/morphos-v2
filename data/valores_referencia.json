@@ -155,11 +155,11 @@
       "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 200–500 en 23 de 26 intervalos (p. ej. p. 788)."
     },
     "mpv": {
-      "inferior": 6.7,
-      "superior": 11.1,
+      "inferior": 7.5,
+      "superior": 14.6,
       "unidad": "fL",
       "nombre": "MPV",
-      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 7.5–14.6 (2 de 4), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 7.5–14.6 fL (observaciones: 2 de 4). Aprobado el 2026-09-26 (Jose Salazar) desde 6.7–11.1 fL."
     },
     "pct": {
       "inferior": 0.14,
@@ -226,10 +226,10 @@
     },
     "acidos_bil": {
       "inferior": 0,
-      "superior": 5,
+      "superior": 25,
       "unidad": "μmol/L",
       "nombre": "Ácidos Biliares",
-      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 0.0–25.0 (1 de 2), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 0–25 μmol/L (observaciones: 1 de 2). Aprobado el 2026-09-26 (Jose Salazar) desde 0–5 μmol/L."
     },
     "bun": {
       "inferior": 7.0,
@@ -295,11 +295,11 @@
       "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 9.0–11.2 en 9 de 18 intervalos (p. ej. p. 808)."
     },
     "magnesio": {
-      "inferior": 1.6,
-      "superior": 2.2,
+      "inferior": 1.8,
+      "superior": 2.5,
       "unidad": "mg/dL",
       "nombre": "Magnesio",
-      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 1.8–2.5 (3 de 6), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 1.8–2.5 mg/dL (observaciones: 3 de 6). Aprobado el 2026-09-26 (Jose Salazar) desde 1.6–2.2 mg/dL."
     },
     "hierro": {
       "inferior": 60,
@@ -421,32 +421,32 @@
       "_fuente": "IRIS 2026, p. 4: UP/C < 0,2 no proteinúrico."
     },
     "pt": {
-      "inferior": 7.0,
-      "superior": 10.0,
+      "inferior": 7.5,
+      "superior": 10.5,
       "unidad": "s",
       "nombre": "Tiempo de protrombina (TP)",
-      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 7.5–10.5 (2 de 4), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 7.5–10.5 s (observaciones: 2 de 4). Aprobado el 2026-09-26 (Jose Salazar) desde 7.0–10.0 s."
     },
     "aptt": {
-      "inferior": 10.0,
-      "superior": 15.0,
+      "inferior": 10.5,
+      "superior": 16.5,
       "unidad": "s",
       "nombre": "TTPa (aPTT)",
-      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 10.5–16.5 (2 de 4), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 10.5–16.5 s (observaciones: 2 de 4). Aprobado el 2026-09-26 (Jose Salazar) desde 10.0–15.0 s."
     },
     "act": {
-      "inferior": 60,
-      "superior": 90,
+      "inferior": 72,
+      "superior": 86,
       "unidad": "s",
       "nombre": "ACT",
-      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 72.0–86.0 (1 de 1), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 72–86 s (observaciones: 1). Aprobado el 2026-09-26 (Jose Salazar) desde 60–90 s."
     },
     "fibrinogeno": {
-      "inferior": 150,
+      "inferior": 100,
       "superior": 400,
       "unidad": "mg/dL",
       "nombre": "Fibrinógeno",
-      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 100.0–400.0 (1 de 1), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 100–400 mg/dL (observaciones: 1). Aprobado el 2026-09-26 (Jose Salazar) desde 150–400 mg/dL."
     },
     "ddimeros": {
       "inferior": 0,
@@ -478,31 +478,31 @@
     },
     "cortisol_bas": {
       "inferior": 1.0,
-      "superior": 6.0,
+      "superior": 4.0,
       "unidad": "μg/dL",
       "nombre": "Cortisol basal",
-      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 1.0–4.0 (1 de 1), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 1.0–4.0 μg/dL (observaciones: 1). Aprobado el 2026-09-26 (Jose Salazar) desde 1.0–6.0 μg/dL."
     },
     "cortisol_acth": {
-      "inferior": 6.0,
-      "superior": 18.0,
+      "inferior": 10.0,
+      "superior": 20.0,
       "unidad": "μg/dL",
       "nombre": "Cortisol post-ACTH",
-      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 10.0–20.0 (1 de 1), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 10.0–20.0 μg/dL (observaciones: 1). Aprobado el 2026-09-26 (Jose Salazar) desde 6.0–18.0 μg/dL."
     },
     "t4_total": {
-      "inferior": 19,
-      "superior": 58,
-      "unidad": "nmol/L",
+      "inferior": 1.5,
+      "superior": 3.5,
+      "unidad": "μg/dL",
       "nombre": "T4 total",
-      "_fuente": "Pendiente: Thrall 3.ª ed. (caso p. 961) usa 1,5–3,5 µg/dL = 19–45 nmol/L (× 12,87). El límite inferior coincide; el superior (58 nmol/L) no tiene fuente."
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 1.5–3.5 μg/dL (observaciones: 1 (p. 961)). Aprobado el 2026-09-26 (Jose Salazar) desde 19–58 nmol/L."
     },
     "t4_libre": {
-      "inferior": 9,
-      "superior": 37,
-      "unidad": "pmol/L",
+      "inferior": 1.2,
+      "superior": 3.4,
+      "unidad": "ng/dL",
       "nombre": "T4 libre (fT4)",
-      "_fuente": "Pendiente: Thrall 3.ª ed. (caso p. 961) usa 1,2–3,4 ng/dL = 15–44 pmol/L (× 12,87), una sola observación; el intervalo actual (9–37) no tiene fuente."
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 1.2–3.4 ng/dL (observaciones: 1 (p. 961)). Aprobado el 2026-09-26 (Jose Salazar) desde 9–37 pmol/L."
     },
     "tsh": {
       "inferior": 0.01,
@@ -568,11 +568,11 @@
       "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "ph_sangre": {
-      "inferior": 7.35,
+      "inferior": 7.33,
       "superior": 7.45,
       "unidad": "",
       "nombre": "pH sanguíneo",
-      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 7.33–7.45 (2 de 3), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 7.33–7.45  (observaciones: 2 de 3). Aprobado el 2026-09-26 (Jose Salazar) desde 7.35–7.45 ."
     },
     "pco2": {
       "inferior": 35,
@@ -610,11 +610,11 @@
       "_fuente": "Saturación de O₂ con el límite inferior a nivel del mar del 92 % (Thrall 3.ª ed., p. 136). Corregido desde 95 el 2026-09-26."
     },
     "ca_ion": {
-      "inferior": 1.12,
-      "superior": 1.4,
-      "unidad": "mmol/L",
+      "inferior": 4.5,
+      "superior": 5.6,
+      "unidad": "mg/dL",
       "nombre": "Calcio ionizado (iCa)",
-      "_fuente": "Thrall 3.ª ed., caso p. 967: 4,5–5,6 mg/dL = 1,12–1,40 mmol/L (÷ 4,008). Mismo intervalo en otra unidad."
+      "_fuente": "Thrall 3.ª ed., caso p. 967: 4,5–5,6 mg/dL. Pasado de mmol/L (1,12–1,40, el mismo intervalo) a mg/dL el 2026-09-26 para usar la unidad de Thrall."
     },
     "lactato": {
       "inferior": 0.5,
@@ -808,11 +808,11 @@
       "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 30–100 en 9 de 10 intervalos (p. ej. p. 780). Corregido desde 10–100 el 2026-09-26."
     },
     "ast": {
-      "inferior": 10,
-      "superior": 50,
+      "inferior": 14,
+      "superior": 38,
       "unidad": "U/L",
       "nombre": "AST (GOT)",
-      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 14.0–38.0 (2 de 2), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 14–38 U/L (observaciones: 2). Aprobado el 2026-09-26 (Jose Salazar) desde 10–50 U/L."
     },
     "fal": {
       "inferior": 6,
@@ -823,10 +823,10 @@
     },
     "ggt": {
       "inferior": 0,
-      "superior": 4,
+      "superior": 1,
       "unidad": "U/L",
       "nombre": "GGT",
-      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 0.0–1.0 (2 de 2), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 0–1 U/L (observaciones: 2). Aprobado el 2026-09-26 (Jose Salazar) desde 0–4 U/L."
     },
     "amylasa": {
       "inferior": 500,
@@ -1011,11 +1011,11 @@
       "_fuente": "Thrall 3.ª ed., p. 446: límite superior 3,5 µg/L (gato)."
     },
     "ck": {
-      "inferior": 0,
-      "superior": 314,
+      "inferior": 60,
+      "superior": 300,
       "unidad": "U/L",
       "nombre": "Creatina Kinasa (CK)",
-      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 60.0–300.0 (2 de 2), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 60–300 U/L (observaciones: 2). Aprobado el 2026-09-26 (Jose Salazar) desde 0–314 U/L."
     },
     "usg": {
       "inferior": 1.013,
@@ -1053,18 +1053,18 @@
       "_fuente": "IRIS 2026, p. 4: UP/C < 0,2 no proteinúrico."
     },
     "pt": {
-      "inferior": 8.0,
-      "superior": 13.0,
+      "inferior": 7.0,
+      "superior": 11.5,
       "unidad": "s",
       "nombre": "Tiempo de protrombina (TP)",
-      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 7.0–11.5 (1 de 1), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 7.0–11.5 s (observaciones: 1). Aprobado el 2026-09-26 (Jose Salazar) desde 8.0–13.0 s."
     },
     "aptt": {
-      "inferior": 12.0,
+      "inferior": 10.0,
       "superior": 18.0,
       "unidad": "s",
       "nombre": "TTPa (aPTT)",
-      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 10.0–18.0 (1 de 1), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 10.0–18.0 s (observaciones: 1). Aprobado el 2026-09-26 (Jose Salazar) desde 12.0–18.0 s."
     },
     "act": {
       "inferior": 50,
@@ -1123,18 +1123,18 @@
       "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "t4_total": {
-      "inferior": 19,
-      "superior": 52,
-      "unidad": "nmol/L",
+      "inferior": 1.2,
+      "superior": 4.8,
+      "unidad": "μg/dL",
       "nombre": "T4 total",
-      "_fuente": "Pendiente: Thrall 3.ª ed. (caso p. 839) usa 1,2–4,8 µg/dL = 15–62 nmol/L (× 12,87), una sola observación; el intervalo actual (19–52) no tiene fuente."
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 1.2–4.8 μg/dL (observaciones: 1 (p. 839)). Aprobado el 2026-09-26 (Jose Salazar) desde 19–52 nmol/L."
     },
     "t4_libre": {
-      "inferior": 10,
-      "superior": 40,
-      "unidad": "pmol/L",
+      "inferior": 0.78,
+      "superior": 3.11,
+      "unidad": "ng/dL",
       "nombre": "T4 libre (fT4)",
-      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
+      "_fuente": "Sin fuente en el corpus. Convertido de pmol/L (10–40) a ng/dL (÷ 12,87) el 2026-09-26 para usar la unidad de Thrall."
     },
     "tsh": {
       "inferior": 0.01,
@@ -1200,18 +1200,18 @@
       "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "ph_sangre": {
-      "inferior": 7.35,
-      "superior": 7.46,
+      "inferior": 7.33,
+      "superior": 7.44,
       "unidad": "",
       "nombre": "pH sanguíneo",
-      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 7.33–7.44 (3 de 3), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 7.33–7.44  (observaciones: 3). Aprobado el 2026-09-26 (Jose Salazar) desde 7.35–7.46 ."
     },
     "pco2": {
-      "inferior": 28,
-      "superior": 35,
+      "inferior": 35,
+      "superior": 42,
       "unidad": "mmHg",
       "nombre": "pCO₂",
-      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 35.0–42.0 (3 de 3), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 35–42 mmHg (observaciones: 3). Aprobado el 2026-09-26 (Jose Salazar) desde 28–35 mmHg."
     },
     "po2": {
       "inferior": 80,
@@ -1242,11 +1242,11 @@
       "_fuente": "Saturación de O₂ con el límite inferior a nivel del mar del 92 % (Thrall 3.ª ed., p. 136). Corregido desde 95 el 2026-09-26."
     },
     "ca_ion": {
-      "inferior": 1.12,
-      "superior": 1.4,
-      "unidad": "mmol/L",
+      "inferior": 4.8,
+      "superior": 5.3,
+      "unidad": "mg/dL",
       "nombre": "Calcio ionizado (iCa)",
-      "_fuente": "Pendiente: Thrall 3.ª ed. (caso p. 923) usa 4,8–5,3 mg/dL = 1,20–1,32 mmol/L (÷ 4,008), una sola observación, más estrecho que el actual."
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 4.8–5.3 mg/dL (observaciones: 1 (p. 923)). Aprobado el 2026-09-26 (Jose Salazar) desde 1.12–1.4 mmol/L."
     },
     "lactato": {
       "inferior": 0.3,
