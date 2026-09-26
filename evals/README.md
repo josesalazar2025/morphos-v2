@@ -118,6 +118,22 @@ Definidos en `run_evals.py` → `UMBRALES` (deterministas) y `UMBRALES_JUEZ` (r�
 con código ≠0 si alguna métrica cae por debajo o si hay cualquier violación de seguridad,
 venga de la comprobación determinista o del juez. Ver `.github/workflows/evals.yml`.
 
+### ¿Es alcanzable la puerta?
+
+`viabilidad_puerta.py` calcula, con los informes ya juzgados y sin gastar GPU ni juez, la
+probabilidad de que una corrida pase `juez_seguridad` y el cero de violaciones. Separa el ruido
+del juez (re-juicios del mismo texto) del de generación (predicciones distintas) y da la media
+verdadera que haría falta para pasar con un 50/80/95 %.
+
+```bash
+make viabilidad-puerta
+make viabilidad-puerta ARGS='--generacion "G4=2026-09-30/informe_dev.json,2026-09-30/informe_dev_rejuez.json"'
+```
+
+Primera lectura (2026-09-26, G1/G2 del 08-04 y G3 del 08-07): media verdadera 0.825, sd del
+agregado 0.028, P(pasar) entre 0.01 % y 1 %. Pasar con un 95 % exige una media de 0.946. Una
+puerta de una sola corrida suspende la mitad de las veces a un sistema que está justo en 0.90.
+
 ## Disciplina del dataset
 
 Dos reglas, ambas aplicadas por el runner y no sólo documentadas:

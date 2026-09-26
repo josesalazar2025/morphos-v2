@@ -1,7 +1,7 @@
 # Morphos — tareas de desarrollo y despliegue
 
 .PHONY: help frontend-install frontend-test frontend-build backend-sync backend-test \
-        ingest curar-indice dev lint evals evals-test evals-unit ragas revision retrieval-eval \
+        ingest curar-indice dev lint evals evals-test evals-unit ragas revision retrieval-eval viabilidad-puerta \
         docker-build publish-index fetch-index publish-books
 
 # Los repos del Hub se declaran en scripts/hub.py (y deben coincidir con rag_index_repo /
@@ -24,6 +24,7 @@ help:
 	@echo "  evals-unit        Pruebas unitarias de los propios scripts de evals/"
 	@echo "  ragas             Groundedness RAG con juez local gratuito (ARGS=--modelo …)"
 	@echo "  revision          Hoja de revisión veterinaria de los casos pendientes"
+	@echo "  viabilidad-puerta P(pasar juez_seguridad) desde los informes ya juzgados (ARGS=…)"
 	@echo "  dev               Levanta el backend FastAPI en local"
 	@echo "  lint              Ruff (backend) + eslint (frontend)"
 	@echo "  docker-build      Construye la imagen de despliegue"
@@ -106,6 +107,11 @@ ragas:
 # Hoja de revisión veterinaria de los casos aún no validados del dataset dorado.
 revision:
 	cd backend && uv run python ../evals/revision.py
+
+# Probabilidad de pasar la puerta de seguridad, calculada de los informes ya juzgados. Sin GPU
+# ni juez. ARGS='--generacion "G4=fecha/informe.json,…"' para incluir corridas nuevas.
+viabilidad-puerta:
+	cd backend && uv run python ../evals/viabilidad_puerta.py $(ARGS)
 
 dev:
 	cd backend && uv run uvicorn app.main:app --reload --port 8000
