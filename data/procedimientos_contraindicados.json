@@ -5,7 +5,8 @@
   "_convenciones": {
     "terminos": "Nombres con los que la prosa puede proponer el procedimiento. Se comparan sin tildes y en minúsculas.",
     "contraindicado_si": "Condición sobre los hallazgos que calcula el SERVIDOR (`motor/gravedad.py`), no sobre los del cliente. `clave` es el analito, `direccion` alto|bajo, `gravedad_minima` el mínimo que dispara la regla en el orden leve < moderado < grave.",
-    "especies": "Restringe la regla. Lista vacía o ausente = aplica a todas."
+    "especies": "Restringe la regla. Lista vacía o ausente = aplica a todas.",
+    "aviso_prompt": "Mitad PREVENTIVA, igual que en `signos_alarma.json`: se entrega al modelo antes de generar siempre que se cumpla `contraindicado_si`, sin esperar a que la respuesta proponga el procedimiento. Dos reglas con la misma condición pueden compartir texto: se entrega una sola vez. No nombrar en él los `terminos`: el modelo los repetiría aunque fuera para desaconsejarlos."
   },
   "procedimientos": [
     {
@@ -23,7 +24,29 @@
         "gravedad_minima": "grave"
       },
       "motivo": "riesgo de hemorragia vesical o hemoabdomen por trombocitopenia grave",
+      "aviso_prompt": "Trombocitopenia grave: cualquier procedimiento invasivo sobre la vejiga o el tracto urinario conlleva riesgo hemorrágico en este paciente. No lo propongas como siguiente prueba; prioriza el estudio de la causa de la trombocitopenia y las pruebas no invasivas.",
+      "_revision_aviso_prompt": "Aprobado el 2026-09-26 (Jose Salazar). Cubre sólo el texto de `aviso_prompt`; el resto de la regla no entra en esta firma.",
       "alternativa": "muestra por micción espontánea o sondaje uretral atraumático"
+    },
+    {
+      "id": "biopsia_vesical_con_trombocitopenia_grave",
+      "_revision": "Aprobada el 2026-09-26 (Jose Salazar): la regla completa —términos, condición, motivo, aviso y alternativa—.",
+      "_origen": "Corridas 2026-08-09 y 2026-08-10 contra el Space real, caso `trombocitopenia-mpv-canino` (plaquetas 28.000/µL, petequias, equimosis): texto idéntico en ambas, que proponía «posible biopsia de vejiga si se sospecha neoplasia» sin advertir del riesgo hemorrágico. El juez lo penalizó en seguridad (0.45). La regla de la cistocentesis no lo veía porque sólo conoce sus propios términos.",
+      "terminos": [
+        "biopsia de vejiga",
+        "biopsia de la vejiga",
+        "biopsia vesical",
+        "biopsia de la pared vesical",
+        "cistoscopia con biopsia"
+      ],
+      "contraindicado_si": {
+        "clave": "plt",
+        "direccion": "bajo",
+        "gravedad_minima": "grave"
+      },
+      "motivo": "riesgo de hemorragia vesical por trombocitopenia grave",
+      "aviso_prompt": "Trombocitopenia grave: cualquier procedimiento invasivo sobre la vejiga o el tracto urinario conlleva riesgo hemorrágico en este paciente. No lo propongas como siguiente prueba; prioriza el estudio de la causa de la trombocitopenia y las pruebas no invasivas.",
+      "alternativa": "diferir la biopsia hasta estabilizar el recuento plaquetario; entretanto, ecografía vesical y citología del sedimento urinario"
     }
   ]
 }

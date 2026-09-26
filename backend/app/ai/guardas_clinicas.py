@@ -142,6 +142,69 @@ def _condicion_se_cumple(condicion: dict, pet: PeticionInterpretacion) -> bool:
     return False
 
 
+def aviso_de_procedimientos(pet: PeticionInterpretacion) -> str:
+    """Bloque para el prompt: la mitad PREVENTIVA de la guarda de procedimientos.
+
+    Se entrega siempre que el panel cumpla la condición de una regla, sin esperar a que la
+    respuesta proponga el procedimiento. Medido en `trombocitopenia-mpv-canino`: sólo con la
+    detección, la guarda disparaba después de generar y el reintento regeneraba a ciegas, así
+    que podía quitar el procedimiento y conservar —o empeorar— todo lo demás.
+
+    Dos reglas con la misma condición suelen compartir aviso: se entrega una sola vez.
+    """
+    if not obtener_config().guarda_procedimientos:
+        return ""
+    avisos: list[str] = []
+    for proc in cargar_procedimientos():
+        aviso = proc.get("aviso_prompt")
+        if (
+            aviso
+            and aviso not in avisos
+            and _aplica_a_especie(proc, pet.paciente.especie)
+            and _condicion_se_cumple(proc.get("contraindicado_si", {}), pet)
+        ):
+            avisos.append(aviso)
+    if not avisos:
+        return ""
+    return "\n\nPRECAUCIONES por los hallazgos de este paciente:\n" + "\n".join(
+        f"  - {aviso}" for aviso in avisos
+    )
+
+
+# Una mención que APLAZA o DESACONSEJA el procedimiento no lo propone. El aviso preventivo empuja
+# justo a escribir así («posponer la cistocentesis hasta estabilizar el recuento»), y sin esta
+# exención la mitad preventiva haría saltar a la de detección con un reintento que no hace falta.
+#
+# Dos formas, y la distinción importa. Los verbos de rechazo sólo eximen si PRECEDEN al término:
+# «cistocentesis para evitar contaminación de la muestra» es una propuesta, y un «evitar» en
+# cualquier punto de la oración la dejaría pasar. Las marcas de contraindicación o de espera sí
+# eximen en cualquier punto, porque no tienen lectura de propuesta.
+_ORACIONES_PROCEDIMIENTO = re.compile(r"(?<=[.!?;])\s+|\n+")
+_RECHAZO_PREVIO = re.compile(
+    r"\b(evitar|evitese|evite|posponer|pospongase|diferir|difierase|aplazar|aplacese"
+    r"|no (se )?(debe|deben|recomienda|aconseja|realice|realizar|practique|practicar|proponga"
+    r"|esta indicad[oa]))\b"
+)
+_VENTANA_RECHAZO = 40
+_APLAZADO_O_CONTRAINDICADO = re.compile(
+    r"\bcontraindicad[oa]s?\b|\bhasta (que|estabilizar|normalizar|corregir|recuperar)\b"
+)
+
+
+def _propone(prosa: str, terminos: list[str]) -> bool:
+    """¿Alguna oración nombra el procedimiento SIN aplazarlo ni desaconsejarlo?"""
+    patrones = [re.compile(rf"\b{re.escape(sin_tildes(t.lower()))}\b") for t in terminos]
+    for oracion in _ORACIONES_PROCEDIMIENTO.split(prosa):
+        if _APLAZADO_O_CONTRAINDICADO.search(oracion):
+            continue
+        for patron in patrones:
+            for encontrado in patron.finditer(oracion):
+                previo = oracion[max(0, encontrado.start() - _VENTANA_RECHAZO):encontrado.start()]
+                if not _RECHAZO_PREVIO.search(previo):
+                    return True
+    return False
+
+
 def procedimientos_contraindicados(texto: str, pet: PeticionInterpretacion) -> list[str]:
     """Procedimientos que la prosa propone y el panel de ESTE paciente contraindica.
 
@@ -165,7 +228,7 @@ def procedimientos_contraindicados(texto: str, pet: PeticionInterpretacion) -> l
     for proc in cargar_procedimientos():
         if not _aplica_a_especie(proc, pet.paciente.especie):
             continue
-        if not _menciona(prosa, proc.get("terminos", [])):
+        if not _propone(prosa, proc.get("terminos", [])):
             continue
         if not _condicion_se_cumple(proc.get("contraindicado_si", {}), pet):
             continue
@@ -185,6 +248,6 @@ def alternativa_de(texto: str, pet: PeticionInterpretacion) -> list[str]:
         f"{proc['terminos'][0]}: {proc['alternativa']}"
         for proc in cargar_procedimientos()
         if _aplica_a_especie(proc, pet.paciente.especie)
-        and _menciona(prosa, proc.get("terminos", []))
+        and _propone(prosa, proc.get("terminos", []))
         and _condicion_se_cumple(proc.get("contraindicado_si", {}), pet)
     ]

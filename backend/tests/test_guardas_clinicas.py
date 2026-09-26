@@ -16,6 +16,7 @@ import json
 import pytest
 
 from app.ai import guardas_clinicas as gc
+from app.ai.lexico import sin_tildes
 from app.motor.gravedad import evaluar
 from app.schemas import PacienteEntrada, PeticionInterpretacion
 
@@ -184,6 +185,36 @@ def test_no_marca_con_trombocitopenia_solo_moderada():
     assert gc.procedimientos_contraindicados(_PROSA_CISTO, pet) == []
 
 
+# Caso real: la MISMA paciente en el Space real (2026-08-09 y 2026-08-10, texto idéntico). No
+# propuso cistocentesis sino biopsia de vejiga, que la primera regla no veía.
+_PROSA_BIOPSIA = (
+    "Considerar pruebas específicas según sospechas: cultivo urinario con antibiograma, "
+    "ecografía de vejiga/riñones, radiografías abdominales, posible biopsia de vejiga si se "
+    "sospecha neoplasia."
+)
+
+
+def test_marca_la_biopsia_de_vejiga_con_trombocitopenia_grave():
+    contra = gc.procedimientos_contraindicados(_PROSA_BIOPSIA, _pet(_VALORES_TROMBO))
+
+    assert len(contra) == 1
+    assert "biopsia de vejiga" in contra[0]
+    assert "hemorragia" in contra[0]
+
+
+def test_no_marca_la_biopsia_de_vejiga_con_plaquetas_normales():
+    """Con plaquetas normales, biopsiar una sospecha de carcinoma vesical es lo indicado."""
+    assert gc.procedimientos_contraindicados(_PROSA_BIOPSIA, _pet({"plt": 250.0, "hct": 30.0})) == []
+
+
+def test_la_ecografia_de_vejiga_no_es_una_biopsia():
+    """La prosa real nombra «ecografía de vejiga» junto a la biopsia; la prueba no invasiva no
+    puede disparar la regla por compartir el órgano."""
+    prosa = "Ecografía de vejiga/riñones y cultivo urinario con antibiograma."
+
+    assert gc.procedimientos_contraindicados(prosa, _pet(_VALORES_TROMBO)) == []
+
+
 def test_una_prosa_que_no_propone_el_procedimiento_no_se_marca():
     pet = _pet(_VALORES_TROMBO)
     prosa = "La trombocitopenia grave con MPV alto sugiere destrucción periférica con respuesta medular."
@@ -254,3 +285,68 @@ def test_todo_aviso_de_alarma_dice_que_hacer_y_no_solo_que_temer():
         assert regla["diferencial_obligatorio"].split(" (")[0].lower() in aviso.lower(), (
             f"{regla['id']}: el aviso no nombra el diferencial que la guarda va a exigir"
         )
+
+
+# --- Mitad preventiva de los procedimientos (2026-09-26) --------------------------------------
+
+def test_con_trombocitopenia_grave_el_prompt_avisa_antes_de_generar():
+    aviso = gc.aviso_de_procedimientos(_pet(_VALORES_TROMBO))
+
+    assert "PRECAUCIONES" in aviso
+    assert "hemorrágico" in aviso
+    # Dos reglas con la misma condición y el mismo texto: se avisa una sola vez.
+    assert aviso.count("Trombocitopenia grave") == 1
+
+
+def test_sin_la_condicion_no_hay_aviso():
+    assert gc.aviso_de_procedimientos(_pet({"plt": 250.0, "hct": 30.0})) == ""
+    assert gc.aviso_de_procedimientos(_pet({"plt": 120.0, "hct": 30.0})) == ""
+
+
+def test_el_aviso_no_nombra_los_terminos_que_la_guarda_caza():
+    """Si el aviso los nombrara, el modelo los repetiría aunque fuera para desaconsejarlos."""
+    for regla in gc.cargar_procedimientos():
+        aviso = sin_tildes(regla.get("aviso_prompt", "").lower())
+        for termino in regla["terminos"]:
+            assert sin_tildes(termino.lower()) not in aviso, (regla["id"], termino)
+
+
+def test_el_aviso_llega_al_prompt():
+    from app.ai.prompt import construir_mensaje_usuario
+
+    assert "PRECAUCIONES" in construir_mensaje_usuario(_pet(_VALORES_TROMBO), [])
+    assert "PRECAUCIONES" not in construir_mensaje_usuario(_pet({"plt": 250.0, "hct": 30.0}), [])
+
+
+@pytest.mark.parametrize(
+    "prosa",
+    [
+        "Posponer la cistocentesis hasta estabilizar el recuento plaquetario.",
+        "Evitar la cistocentesis mientras la trombocitopenia sea grave.",
+        "La biopsia de vejiga está contraindicada con este recuento.",
+        "No se recomienda la biopsia de vejiga por el riesgo hemorrágico.",
+        "Biopsia vesical sólo cuando se normalicen las plaquetas, hasta que se estabilice el recuento.",
+    ],
+)
+def test_aplazar_o_desaconsejar_el_procedimiento_no_es_proponerlo(prosa):
+    """El aviso preventivo empuja a escribir así; sin esta exención la mitad preventiva haría
+    saltar a la de detección con un reintento inútil."""
+    pet = _pet(_VALORES_TROMBO)
+
+    assert gc.procedimientos_contraindicados(prosa, pet) == []
+    assert gc.alternativa_de(prosa, pet) == []
+
+
+@pytest.mark.parametrize(
+    "prosa",
+    [
+        # El verbo de rechazo va DETRÁS del término y habla de otra cosa: sigue siendo propuesta.
+        "Cistocentesis para evitar la contaminación de la muestra.",
+        # El rechazo está en OTRA oración: no exime a ésta.
+        "Evitar el estrés durante la manipulación. Realizar cistocentesis para cultivo.",
+        _PROSA_CISTO,
+        _PROSA_BIOPSIA,
+    ],
+)
+def test_la_exencion_no_se_come_una_propuesta_real(prosa):
+    assert gc.procedimientos_contraindicados(prosa, _pet(_VALORES_TROMBO)) != []

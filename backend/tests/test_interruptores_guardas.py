@@ -106,6 +106,16 @@ def test_el_volcado_no_llega_a_infracciones_cuando_esta_apagado(monkeypatch):
     assert detectar_infracciones(resultado, pet).volcados == []
 
 
+def test_apagar_los_procedimientos_apaga_tambien_su_aviso_preventivo(monkeypatch):
+    """Un solo flag para las dos mitades, como en los signos de alarma: medir la guarda contra la
+    base con el aviso todavía en el prompt mediría una mezcla."""
+    pet = _pet({"plt": 25.0, "hct": 30.0})
+    assert gc.aviso_de_procedimientos(pet) != ""
+
+    monkeypatch.setattr(obtener_config(), "guarda_procedimientos", False)
+    assert gc.aviso_de_procedimientos(pet) == ""
+
+
 def test_todas_encendidas_por_defecto():
     """El comportamiento nuevo es el que se despliega; los flags son para medir contra la base."""
     cfg = obtener_config()

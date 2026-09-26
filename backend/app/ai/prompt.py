@@ -12,7 +12,7 @@ from ..config import obtener_config
 from ..motor.derivados import hechos_derivados
 from ..rag.retriever import Fragmento
 from ..schemas import PeticionInterpretacion
-from .guardas_clinicas import aviso_de_alarma
+from .guardas_clinicas import aviso_de_alarma, aviso_de_procedimientos
 from .lexico import nombre_clinico
 
 # Cuánto texto de cada fragmento se le enseña al modelo. El recorte por presupuesto total
@@ -235,9 +235,11 @@ def construir_mensaje_usuario(
         else ""
     )
     bloque_glosario = _bloque_glosario(pet) if cfg.prompt_incluir_glosario else ""
-    # Prevención, no detección: si el paciente trae un signo de alarma se le dice AQUÍ, antes de
-    # generar. La guarda de `guardas_clinicas.py` sólo actúa si esto no bastó, y gasta reintento.
+    # Prevención, no detección: si el paciente trae un signo de alarma, o un hallazgo que
+    # contraindica un procedimiento, se le dice AQUÍ, antes de generar. Las guardas de
+    # `guardas_clinicas.py` sólo actúan si esto no bastó, y gastan reintento.
     bloque_alarma = aviso_de_alarma(pet)
+    bloque_procedimientos = aviso_de_procedimientos(pet)
     sin_alteraciones = not pet.hallazgos and not pet.patrones
 
     signos = f"\nSignos clínicos referidos: {pet.signos_clinicos.strip()}" if pet.signos_clinicos.strip() else ""
@@ -277,7 +279,7 @@ def construir_mensaje_usuario(
     return f"""\
 Paciente: {p.especie or 'desconocido'}, raza {p.raza or 'NE'}, edad {edad}, sexo {p.sexo or 'NE'}\
 {bloque_hallazgos}{bloque_patrones}{bloque_panel}{bloque_derivados}{bloque_glosario}\
-{signos}{bloque_alarma}{imagenes}
+{signos}{bloque_alarma}{bloque_procedimientos}{imagenes}
 {_bloque_contexto_rag(fragmentos)}
 
 {instruccion}"""
