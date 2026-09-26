@@ -1,6 +1,6 @@
 # Morphos — tareas de desarrollo y despliegue
 
-.PHONY: help frontend-install frontend-test frontend-build backend-sync backend-test \
+.PHONY: help paginacion frontend-install frontend-test frontend-build backend-sync backend-test \
         ingest curar-indice dev lint evals evals-test evals-unit ragas revision retrieval-eval viabilidad-puerta \
         docker-build publish-index fetch-index publish-books
 
@@ -59,6 +59,11 @@ ingest:
 # ARGS=--aplicar escribe. Después hace falta publish-index.
 curar-indice:
 	cd backend && uv run --group rag python ../scripts/curar_indice.py $(ARGS)
+
+# Regenera data/paginacion_libros.json desde los /PageLabels de los PDFs de books/: traduce la
+# página del PDF que guarda el índice a la página impresa que se cita. Tras añadir un libro.
+paginacion:
+	cd backend && uv run python -m app.rag.paginacion ../books
 
 # --- Distribución del índice y del corpus (Hub privado) -----------------------------------
 #

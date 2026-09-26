@@ -1,0 +1,42 @@
+{
+  "_comentario": [
+    "GENERADO por `python -m app.rag.paginacion` desde los /PageLabels de cada PDF: no",
+    "editar a mano. Traduce la página del PDF que guarda el índice a la página impresa",
+    "que ve el lector. Lo usa `app/rag/paginacion.py` al construir cada cita."
+  ],
+  "libros": [
+    {
+      "libro_empieza_por": "Fundamentals of Veterinary Clinical Pathology, 3rd Edition (VetBooks.ir) 2",
+      "archivo": "Fundamentals of Veterinary Clinical Pathology, 3rd Edition (VetBooks.ir) 2.pdf",
+      "tramos": [
+        {
+          "pdf_desde": 19,
+          "pdf_hasta": 1296,
+          "primera_impresa": 1
+        }
+      ]
+    },
+    {
+      "libro_empieza_por": "IRIS Staging of CKD",
+      "archivo": "IRIS_staging_guidelines+2026.pdf",
+      "tramos": [
+        {
+          "pdf_desde": 1,
+          "pdf_hasta": 7,
+          "primera_impresa": 1
+        }
+      ]
+    },
+    {
+      "libro_empieza_por": "Veterinary Hematology, Clinical Chemistry, and Cytology, 3rd Edition",
+      "archivo": "Veterinary Hematology, Clinical Chemistry, and Cytology, 3rd Edition.pdf",
+      "tramos": [
+        {
+          "pdf_desde": 17,
+          "pdf_hasta": 1058,
+          "primera_impresa": 1
+        }
+      ]
+    }
+  ]
+}

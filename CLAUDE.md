@@ -189,6 +189,12 @@ make fetch-index     # lo descarga (clon limpio, otra máquina, CI)
 make publish-books   # respalda los PDFs (no hace falta para desplegar)
 ```
 
+**Las citas llevan la página IMPRESA, no la del PDF.** El índice guarda la página del PDF (y
+`rag_alcance.json` usa esa numeración), pero la p. 1 de Thrall es la 17 del PDF y la de
+Fundamentals la 19. `app/rag/paginacion.py` traduce al construir cada `Fragmento`, con
+`data/paginacion_libros.json` generado desde los `/PageLabels` de cada PDF (`make paginacion`,
+tras añadir un libro). Fuera de un tramo numerado la cita sale sin página: nunca con una inventada.
+
 Se usa la API de Python de `huggingface_hub`, **no el CLI `hf`**: en la versión instalada
 (1.16.1) el CLI devuelve código 1 aunque la operación vaya bien, por una incompatibilidad
 typer/click, y eso aborta cualquier Makefile o build.

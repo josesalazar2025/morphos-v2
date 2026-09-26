@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 from ..config import obtener_config
+from .paginacion import pagina_impresa
 
 log = logging.getLogger("morphos.rag")
 
@@ -234,7 +235,7 @@ def _a_fragmentos(filas: list[dict]) -> list[Fragmento]:
             libro=f.get("libro", ""),
             edicion=f.get("edicion", ""),
             capitulo=f.get("capitulo", ""),
-            pagina=str(f.get("pagina", "")),
+            pagina=pagina_impresa(f.get("libro", ""), str(f.get("pagina", ""))),
             score=_relevancia(f),
         )
         for f in filas
