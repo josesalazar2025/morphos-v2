@@ -191,7 +191,9 @@ describe('cortes clínicos de gravedad (auditoría 2026-07-31)', () => {
 
   it('la trombocitopenia es grave por debajo del umbral hemorrágico (30x10³/µL)', () => {
     expect(gravedadDe({ plt: 25 }, paciente(), 'plt')).toBe('grave');
-    expect(gravedadDe({ plt: 60 }, paciente(), 'plt')).toBe('moderado');
+    expect(gravedadDe({ plt: 40 }, paciente(), 'plt')).toBe('moderado');
+    // Por debajo de 50.000/µL puede sangrar tras un traumatismo (Thrall p. 210); por encima, leve.
+    expect(gravedadDe({ plt: 60 }, paciente(), 'plt')).toBe('leve');
     expect(gravedadDe({ plt: 150 }, paciente(), 'plt')).toBe('leve');
   });
 
@@ -574,7 +576,7 @@ describe('patrones según el contexto del panel (2026-09-26)', () => {
     });
 
     it('moderada y grave conservan el texto genérico', () => {
-      expect(nombresPatrones({ plt: 60 })).toContain(alteraciones.trombocitopenia.nombre);
+      expect(nombresPatrones({ plt: 40 })).toContain(alteraciones.trombocitopenia.nombre);
       expect(nombresPatrones({ plt: 25 })).toContain(alteraciones.trombocitopenia.nombre);
     });
   });

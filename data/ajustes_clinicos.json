@@ -19,7 +19,7 @@
     }
   },
   "cortes_gravedad_bajo": {
-    "_fuente": "Cortes clínicos explícitos del lado BAJO, en la unidad del analito (grave si el valor queda por debajo de moderado_hasta; moderado si por debajo de leve_hasta). La regla genérica de anchos de rango no sabe expresarlos: con rango 24–45 un gato necesitaría un hematocrito negativo para llegar a «grave». HCT: se considera transfundir con Hgb < 7 g/dL o PCV ≤ 20 % en perros y gatos, y con Hgb < 4 g/dL o PCV ≤ 12 % casi siempre hace falta (Thrall 3.ª ed., p. 224); de ahí el corte grave en ≤ 20 % para las DOS especies (2026-09-26: el gato tenía < 14 %, contra el libro, y el perro < 20 %, que dejaba fuera el 20). Un gato con PCV 24 se describe como «mildly anemic» (p. 785). PENDIENTE sin fuente: el límite leve/moderado del perro (30 %); en el gato leve_hasta (20) queda por debajo del corte grave, así que no hay banda moderada. PLT: el sangrado espontáneo aparece por debajo de 20.000/µL (Thrall p. 210) y habitualmente por debajo de 30.000/µL (Fundamentals 3.ª ed., p. 292): corte grave < 30. PENDIENTE sin fuente: el límite leve/moderado en 100; Thrall p. 210 da 50.000/µL como umbral de hemorragia tras traumatismo, candidato con fuente.",
+    "_fuente": "Cortes clínicos explícitos del lado BAJO, en la unidad del analito (grave si el valor queda por debajo de moderado_hasta; moderado si por debajo de leve_hasta). La regla genérica de anchos de rango no sabe expresarlos: con rango 24–45 un gato necesitaría un hematocrito negativo para llegar a «grave». HCT: se considera transfundir con Hgb < 7 g/dL o PCV ≤ 20 % en perros y gatos, y con Hgb < 4 g/dL o PCV ≤ 12 % casi siempre hace falta (Thrall 3.ª ed., p. 224); de ahí el corte grave en ≤ 20 % para las DOS especies (2026-09-26: el gato tenía < 14 %, contra el libro, y el perro < 20 %, que dejaba fuera el 20). Un gato con PCV 24 se describe como «mildly anemic» (p. 785). PENDIENTE sin fuente: el límite leve/moderado del perro (30 %); en el gato leve_hasta (20) queda por debajo del corte grave, así que no hay banda moderada. PLT: el sangrado espontáneo aparece por debajo de 20.000/µL (Thrall p. 210) y habitualmente por debajo de 30.000/µL (Fundamentals 3.ª ed., p. 292): corte grave < 30. Límite leve/moderado en 50: por debajo de 50.000/µL puede haber hemorragia tras un traumatismo (Thrall p. 210). Aprobado el 2026-09-26 (Jose Salazar) desde 100, que no tenía fuente.",
     "hct": {
       "canino": {
         "leve_hasta": 30,
@@ -32,11 +32,11 @@
     },
     "plt": {
       "canino": {
-        "leve_hasta": 100,
+        "leve_hasta": 50,
         "moderado_hasta": 30
       },
       "felino": {
-        "leve_hasta": 100,
+        "leve_hasta": 50,
         "moderado_hasta": 30
       }
     },
@@ -285,7 +285,8 @@
       "Corte grave de Hct en ≤ 20 % para perro y gato (Thrall p. 224); el gato tenía < 14 %.",
       "Fósforo del joven: ×1,96 perro y ×1,56 gato (Fundamentals p. 813); eran ×1,8 y ×1,3.",
       "Retirados los factores de edad sobre el BUN: sin fuente.",
-      "Todas las citas pasaban páginas del PDF; ahora son las impresas."
+      "Todas las citas pasaban páginas del PDF; ahora son las impresas.",
+      "Límite leve/moderado de plaquetas en 50 (Thrall p. 210); era 100 sin fuente. Aprobado el 2026-09-26."
     ],
     "verificado": [
       "Cortes IRIS de creatinina, SDMA y UP/C (IRIS pp. 2–4).",
@@ -299,7 +300,6 @@
       "Regla genérica de gravedad 0,5/1,5 anchos de rango.",
       "Límites de las categorías de edad.",
       "Límite leve/moderado de Hct en perro (30).",
-      "Límite leve/moderado de plaquetas (100; Thrall p. 210 da 50).",
       "Factores de WBC del joven y FAL geriátrica.",
       "Ventana de edad del ajuste de fósforo.",
       "Magnitud de todos los factores de raza."
