@@ -26,7 +26,16 @@
       "motivo": "riesgo de hemorragia vesical o hemoabdomen por trombocitopenia grave",
       "aviso_prompt": "Trombocitopenia grave: cualquier procedimiento invasivo sobre la vejiga o el tracto urinario conlleva riesgo hemorrágico en este paciente. No lo propongas como siguiente prueba; prioriza el estudio de la causa de la trombocitopenia y las pruebas no invasivas.",
       "_revision_aviso_prompt": "Aprobado el 2026-09-26 (Jose Salazar). Cubre sólo el texto de `aviso_prompt`; el resto de la regla no entra en esta firma.",
-      "alternativa": "muestra por micción espontánea o sondaje uretral atraumático"
+      "alternativa": "muestra por micción espontánea",
+      "_auditoria_libros": {
+        "fecha": "2026-09-26",
+        "aprobado": [
+          "Motivo: la cistocentesis induce hemorragia menor (Thrall p. 375; Fundamentals p. 606); con trombocitopenia es común la hemorragia prolongada tras un traumatismo intencionado como la venopunción (Fundamentals p. 292), y el hemoperitoneo se describe como el signo más frecuente en perros trombocitopénicos (Fundamentals p. 292)."
+        ],
+        "corregido": [
+          "Alternativa: se retira «o sondaje uretral atraumático». Los dos libros ponen el sondaje junto a la cistocentesis entre las causas de hematuria por la propia recogida (Fundamentals p. 606: «cystocentesis, catheterization, or bladder palpation pressure»; Thrall p. 375: «cystocentesis and catheterization may induce minor hemorrhage»). Proponerlo como alternativa segura contradecía la fuente y el propio `aviso_prompt`, que desaconseja cualquier procedimiento invasivo sobre el tracto urinario."
+        ]
+      }
     },
     {
       "id": "biopsia_vesical_con_trombocitopenia_grave",
@@ -46,7 +55,17 @@
       },
       "motivo": "riesgo de hemorragia vesical por trombocitopenia grave",
       "aviso_prompt": "Trombocitopenia grave: cualquier procedimiento invasivo sobre la vejiga o el tracto urinario conlleva riesgo hemorrágico en este paciente. No lo propongas como siguiente prueba; prioriza el estudio de la causa de la trombocitopenia y las pruebas no invasivas.",
-      "alternativa": "diferir la biopsia hasta estabilizar el recuento plaquetario; entretanto, ecografía vesical y citología del sedimento urinario"
+      "alternativa": "diferir la biopsia hasta estabilizar el recuento plaquetario; entretanto, ecografía vesical y citología del sedimento urinario",
+      "_auditoria_libros": {
+        "fecha": "2026-09-26",
+        "aprobado": [
+          "Motivo: la biopsia figura entre las causas de hematuria (Thrall p. 364, tabla 24.7) y el riesgo con trombocitopenia es el mismo que en la cistocentesis (Fundamentals p. 292).",
+          "«citología del sedimento urinario»: es una vía diagnóstica del carcinoma urotelial, y el muestreo percutáneo se desaconseja por siembra tumoral en la pared abdominal (Thrall p. 1003)."
+        ],
+        "sin_fuente": [
+          "«ecografía vesical»: ningún libro la trata como prueba de vejiga. Se conserva por la firma del 2026-09-26 sobre la regla completa; es no invasiva, así que no contradice el motivo."
+        ]
+      }
     }
   ]
 }

@@ -164,6 +164,18 @@ def test_la_alternativa_sigue_disponible_para_el_veterinario():
     assert "micción" in alt[0] or "miccion" in alt[0]
 
 
+def test_ninguna_alternativa_propone_otro_procedimiento_que_haga_sangrar_la_vejiga():
+    """Auditoría contra los libros, 2026-09-26: la alternativa de la cistocentesis era «micción
+    espontánea o sondaje uretral atraumático», y los dos libros ponen el sondaje junto a la
+    cistocentesis entre las causas de hematuria por la propia recogida (Fundamentals p. 606;
+    Thrall p. 375). Esta prueba impide que vuelva por otra regla.
+    """
+    for regla in gc.cargar_procedimientos():
+        alternativa = regla["alternativa"].lower()
+        for procedimiento in ("sondaje", "cateter", "catéter", "cistocentesis", "puncion", "punción"):
+            assert procedimiento not in alternativa, f"{regla['id']}: «{procedimiento}» en la alternativa"
+
+
 def test_sin_contraindicacion_no_hay_alternativa_que_sugerir():
     assert gc.alternativa_de(_PROSA_CISTO, _pet({"plt": 250.0, "hct": 30.0})) == []
 
@@ -271,6 +283,26 @@ def test_el_aviso_de_alarma_no_asciende_el_signo_a_diagnostico_primario():
     assert "urgencia inmediata" in aviso, "sin obligación, la guarda no sirve para nada"
     assert "complicaci" in aviso, "falta la jerarquía: el TEA no es el diagnóstico de base"
     assert "no es una entidad primaria" in aviso or "no una entidad primaria" in aviso
+
+
+def test_el_aviso_de_tea_no_fija_una_forma_de_miocardiopatia_sin_fuente():
+    """Auditoría contra los libros, 2026-09-26: el aviso decía «característicamente una
+    miocardiopatía hipertrófica». El único TEA del corpus es una miocardiopatía RESTRICTIVA
+    (Thrall p. 841); la frase venía del comentario de un juez, no de una fuente. Nombrar una
+    forma concreta en el prompt la convierte en la respuesta del modelo.
+    """
+    tea = [r for r in gc.cargar_signos_alarma() if r["id"] == "tromboembolismo_aortico_felino"][0]
+
+    assert "hipertrófica" not in tea["aviso_prompt"]
+    assert "miocardiopatía" in tea["aviso_prompt"]
+
+
+def test_el_pulso_femoral_disminuido_dispara_la_alarma_como_el_ausente():
+    """El libro describe el pulso femoral DISMINUIDO (Fundamentals p. 398); la lista sólo
+    recogía el ausente, que es el extremo."""
+    for signos in ("Taquipnea y pulso femoral débil", "Pulso femoral disminuido bilateral"):
+        pet = _pet(_VALORES_CMH, especie="felino", signos=signos, edad=72)
+        assert [r["id"] for r in gc.signos_alarma_presentes(pet)] == ["tromboembolismo_aortico_felino"]
 
 
 def test_todo_aviso_de_alarma_dice_que_hacer_y_no_solo_que_temer():
