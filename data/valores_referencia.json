@@ -4,541 +4,631 @@
       "inferior": 5.5,
       "superior": 8.5,
       "unidad": "x10⁶/μL",
-      "nombre": "Eritrocitos (RBC)"
+      "nombre": "Eritrocitos (RBC)",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 5.5–8.5 en 19 de 24 intervalos (p. ej. p. 788)."
     },
     "hgb": {
       "inferior": 12,
       "superior": 18,
       "unidad": "g/dL",
-      "nombre": "Hemoglobina (Hgb)"
+      "nombre": "Hemoglobina (Hgb)",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 12–18 en 21 de 26 intervalos (p. ej. p. 788)."
     },
     "hct": {
       "inferior": 37,
       "superior": 55,
       "unidad": "%",
-      "nombre": "Hematocrito (Hct)"
+      "nombre": "Hematocrito (Hct)",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 37–55 en 17 de 21 intervalos (p. ej. p. 788)."
     },
     "vcm": {
       "inferior": 60.0,
       "superior": 72.0,
       "unidad": "fL",
-      "nombre": "VCM (MCV)"
+      "nombre": "VCM (MCV)",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 60.0–72.0 en 18 de 25 intervalos (p. ej. p. 788)."
     },
     "hcm": {
       "inferior": 22.4,
       "superior": 26.2,
       "unidad": "pg",
-      "nombre": "HCM (MCH)"
+      "nombre": "HCM (MCH)",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 22.4–26.2 en 1 de 2 intervalos (p. ej. p. 857)."
     },
     "chcm": {
       "inferior": 34.0,
       "superior": 38.0,
       "unidad": "g/dL",
-      "nombre": "CHCM (MCHC)"
+      "nombre": "CHCM (MCHC)",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 34.0–38.0 en 12 de 24 intervalos (p. ej. p. 788)."
     },
     "rdw": {
       "inferior": 12.9,
       "superior": 19.4,
       "unidad": "%",
-      "nombre": "RDW"
+      "nombre": "RDW",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 12.9–19.4 en 1 de 3 intervalos (p. ej. p. 788)."
     },
     "reti": {
       "inferior": 0,
-      "superior": 1.5,
+      "superior": 1.0,
       "unidad": "%",
-      "nombre": "Reticulocitos"
+      "nombre": "Reticulocitos",
+      "_fuente": "Fundamentals 3.ª ed., Tabla 3.4 (p. 167): RI del porcentaje de reticulocitos 0,0–1,0 %. Corregido desde 0–1,5 el 2026-09-26."
     },
     "reti_abs": {
       "inferior": 0.0,
       "superior": 60.0,
       "unidad": "x10³/μL",
-      "nombre": "Reticulocitos #"
+      "nombre": "Reticulocitos #",
+      "_fuente": "Thrall 3.ª ed., p. 101: regenerativa por encima de 60.000/µL."
     },
     "nrbc": {
       "inferior": 0,
       "superior": 0.5,
       "unidad": "/100WBC",
-      "nombre": "nRBC"
+      "nombre": "nRBC",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "wbc": {
       "inferior": 6,
       "superior": 17,
       "unidad": "x10³/μL",
-      "nombre": "Leucocitos (WBC)"
+      "nombre": "Leucocitos (WBC)",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 6–17 en 19 de 36 intervalos (p. ej. p. 801)."
     },
     "neutro": {
       "inferior": 60,
       "superior": 77,
       "unidad": "%",
-      "nombre": "Neutrófilos"
+      "nombre": "Neutrófilos",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "linfo": {
       "inferior": 12,
       "superior": 30,
       "unidad": "%",
-      "nombre": "Linfocitos"
+      "nombre": "Linfocitos",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "mono": {
       "inferior": 3,
       "superior": 10,
       "unidad": "%",
-      "nombre": "Monocitos"
+      "nombre": "Monocitos",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "eosino": {
       "inferior": 2,
       "superior": 10,
       "unidad": "%",
-      "nombre": "Eosinófilos"
+      "nombre": "Eosinófilos",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "baso": {
       "inferior": 0,
       "superior": 1,
       "unidad": "%",
-      "nombre": "Basófilos"
+      "nombre": "Basófilos",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "neutro_abs": {
       "inferior": 3.0,
       "superior": 11.5,
       "unidad": "x10³/μL",
-      "nombre": "Neutrófilos #"
+      "nombre": "Neutrófilos #",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 3.0–11.5 en 19 de 24 intervalos (p. ej. p. 801)."
     },
     "linfo_abs": {
       "inferior": 1.0,
       "superior": 4.8,
       "unidad": "x10³/μL",
-      "nombre": "Linfocitos #"
+      "nombre": "Linfocitos #",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 1.0–4.8 en 22 de 25 intervalos (p. ej. p. 801)."
     },
     "mono_abs": {
       "inferior": 0.1,
       "superior": 1.3,
       "unidad": "x10³/μL",
-      "nombre": "Monocitos #"
+      "nombre": "Monocitos #",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 0.1–1.3 en 12 de 24 intervalos (p. ej. p. 801)."
     },
     "eosino_abs": {
       "inferior": 0.1,
       "superior": 1.2,
       "unidad": "x10³/μL",
-      "nombre": "Eosinófilos #"
+      "nombre": "Eosinófilos #",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 0.1–1.2 en 14 de 17 intervalos (p. ej. p. 801)."
     },
     "baso_abs": {
       "inferior": 0,
       "superior": 0.1,
       "unidad": "x10³/μL",
-      "nombre": "Basófilos #"
+      "nombre": "Basófilos #",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "plt": {
       "inferior": 200,
       "superior": 500,
       "unidad": "x10³/μL",
-      "nombre": "Plaquetas"
+      "nombre": "Plaquetas",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 200–500 en 23 de 26 intervalos (p. ej. p. 788)."
     },
     "mpv": {
       "inferior": 6.7,
       "superior": 11.1,
       "unidad": "fL",
-      "nombre": "MPV"
+      "nombre": "MPV",
+      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 7.5–14.6 (2 de 4), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
     },
     "pct": {
       "inferior": 0.14,
       "superior": 0.46,
       "unidad": "%",
-      "nombre": "Plaquetocrito (PCT)"
+      "nombre": "Plaquetocrito (PCT)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "alt": {
       "inferior": 10.0,
       "superior": 120.0,
       "unidad": "U/L",
-      "nombre": "ALT (GPT)"
+      "nombre": "ALT (GPT)",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 10.0–120.0 en 15 de 24 intervalos (p. ej. p. 835)."
     },
     "ast": {
       "inferior": 16.0,
       "superior": 40.0,
       "unidad": "U/L",
-      "nombre": "AST (GOT)"
+      "nombre": "AST (GOT)",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 16.0–40.0 en 14 de 18 intervalos (p. ej. p. 835)."
     },
     "fal": {
       "inferior": 35.0,
       "superior": 280.0,
       "unidad": "U/L",
-      "nombre": "FAL (ALP)"
+      "nombre": "FAL (ALP)",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 35.0–280.0 en 16 de 27 intervalos (p. ej. p. 808)."
     },
     "ggt": {
       "inferior": 0.0,
       "superior": 6.0,
       "unidad": "U/L",
-      "nombre": "GGT"
+      "nombre": "GGT",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 0.0–6.0 en 8 de 11 intervalos (p. ej. p. 842)."
     },
     "amylasa": {
-      "inferior": 200.0,
-      "superior": 1200.0,
+      "inferior": 50,
+      "superior": 1250,
       "unidad": "U/L",
-      "nombre": "Amilasa (AMY)"
+      "nombre": "Amilasa (AMY)",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 50–1250 en 4 de 6 intervalos (p. ej. p. 837). Corregido desde 200.0–1200.0 el 2026-09-26."
     },
     "ldh": {
       "inferior": 50,
       "superior": 420,
       "unidad": "U/L",
-      "nombre": "LDH"
+      "nombre": "LDH",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "bili": {
       "inferior": 0.0,
       "superior": 0.4,
       "unidad": "mg/dL",
-      "nombre": "Bilirrubina Total"
+      "nombre": "Bilirrubina Total",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 0.0–0.4 en 13 de 22 intervalos (p. ej. p. 808)."
     },
     "bili_dir": {
       "inferior": 0,
       "superior": 0.1,
       "unidad": "mg/dL",
-      "nombre": "Bilirrubina Directa"
+      "nombre": "Bilirrubina Directa",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "acidos_bil": {
       "inferior": 0,
       "superior": 5,
       "unidad": "μmol/L",
-      "nombre": "Ácidos Biliares"
+      "nombre": "Ácidos Biliares",
+      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 0.0–25.0 (1 de 2), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
     },
     "bun": {
       "inferior": 7.0,
       "superior": 28.0,
       "unidad": "mg/dL",
-      "nombre": "BUN/Urea"
+      "nombre": "BUN/Urea",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 7.0–28.0 en 8 de 11 intervalos (p. ej. p. 853)."
     },
     "creat": {
       "inferior": 0.9,
       "superior": 1.7,
       "unidad": "mg/dL",
-      "nombre": "Creatinina"
+      "nombre": "Creatinina",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 0.9–1.7 en 11 de 24 intervalos (p. ej. p. 808)."
     },
     "sdma": {
       "inferior": 0,
       "superior": 18,
       "unidad": "μg/dL",
-      "nombre": "SDMA"
+      "nombre": "SDMA",
+      "_fuente": "IRIS 2026, p. 2: SDMA < 18 µg/dL en estadio 1."
     },
     "gluc": {
       "inferior": 65.0,
       "superior": 122.0,
       "unidad": "mg/dL",
-      "nombre": "Glucosa"
+      "nombre": "Glucosa",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 65.0–122.0 en 15 de 25 intervalos (p. ej. p. 808)."
     },
     "prot": {
-      "inferior": 6.0,
-      "superior": 8.0,
+      "inferior": 5.4,
+      "superior": 7.4,
       "unidad": "g/dL",
-      "nombre": "Proteína Total"
+      "nombre": "Proteína Total",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 5.4–7.4 en 16 de 29 intervalos (p. ej. p. 788). Corregido desde 6.0–8.0 el 2026-09-26."
     },
     "alb": {
       "inferior": 2.7,
       "superior": 4.5,
       "unidad": "g/dL",
-      "nombre": "Albúmina"
+      "nombre": "Albúmina",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 2.7–4.5 en 17 de 27 intervalos (p. ej. p. 808)."
     },
     "glob": {
-      "inferior": 2.0,
-      "superior": 3.8,
+      "inferior": 1.9,
+      "superior": 3.4,
       "unidad": "g/dL",
-      "nombre": "Globulinas"
+      "nombre": "Globulinas",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 1.9–3.4 en 16 de 26 intervalos (p. ej. p. 808). Corregido desde 2.0–3.8 el 2026-09-26."
     },
     "fosf": {
       "inferior": 2.8,
       "superior": 6.1,
       "unidad": "mg/dL",
-      "nombre": "Fósforo"
+      "nombre": "Fósforo",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 2.8–6.1 en 12 de 22 intervalos (p. ej. p. 808)."
     },
     "calc": {
       "inferior": 9.0,
       "superior": 11.2,
       "unidad": "mg/dL",
-      "nombre": "Calcio"
+      "nombre": "Calcio",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 9.0–11.2 en 9 de 18 intervalos (p. ej. p. 808)."
     },
     "magnesio": {
       "inferior": 1.6,
       "superior": 2.2,
       "unidad": "mg/dL",
-      "nombre": "Magnesio"
+      "nombre": "Magnesio",
+      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 1.8–2.5 (3 de 6), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
     },
     "hierro": {
       "inferior": 60,
       "superior": 200,
       "unidad": "μg/dL",
-      "nombre": "Hierro sérico (Fe)"
+      "nombre": "Hierro sérico (Fe)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "ac_urico": {
       "inferior": 0,
       "superior": 1.0,
       "unidad": "mg/dL",
-      "nombre": "Ácido úrico (UA)"
+      "nombre": "Ácido úrico (UA)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "fruc": {
       "inferior": 225,
       "superior": 365,
       "unidad": "μmol/L",
-      "nombre": "Fructosamina"
+      "nombre": "Fructosamina",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "sodio": {
       "inferior": 145.0,
       "superior": 158.0,
       "unidad": "mEq/L",
-      "nombre": "Sodio"
+      "nombre": "Sodio",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 145.0–158.0 en 17 de 27 intervalos (p. ej. p. 808)."
     },
     "potasio": {
       "inferior": 4.1,
       "superior": 5.5,
       "unidad": "mEq/L",
-      "nombre": "Potasio"
+      "nombre": "Potasio",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 4.1–5.5 en 17 de 27 intervalos (p. ej. p. 808)."
     },
     "cloro": {
       "inferior": 106.0,
       "superior": 127.0,
       "unidad": "mEq/L",
-      "nombre": "Cloro"
+      "nombre": "Cloro",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 106.0–127.0 en 17 de 26 intervalos (p. ej. p. 808)."
     },
     "tco2": {
       "inferior": 14.0,
       "superior": 27.0,
       "unidad": "mEq/L",
-      "nombre": "TCO₂ / Bicarbonato"
+      "nombre": "TCO₂ / Bicarbonato",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 14.0–27.0 en 16 de 26 intervalos (p. ej. p. 808)."
     },
     "colest": {
-      "inferior": 131.0,
-      "superior": 320.0,
+      "inferior": 130,
+      "superior": 370,
       "unidad": "mg/dL",
-      "nombre": "Colesterol"
+      "nombre": "Colesterol",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 130–370 en 11 de 21 intervalos (p. ej. p. 808). Corregido desde 131.0–320.0 el 2026-09-26."
     },
     "trigli": {
       "inferior": 20,
       "superior": 150,
       "unidad": "mg/dL",
-      "nombre": "Triglicéridos"
+      "nombre": "Triglicéridos",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "lipasa": {
-      "inferior": 12.0,
-      "superior": 147.0,
+      "inferior": 30,
+      "superior": 560,
       "unidad": "U/L",
-      "nombre": "Lipasa"
+      "nombre": "Lipasa",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 30–560 en 5 de 7 intervalos (p. ej. p. 837). Corregido desde 12.0–147.0 el 2026-09-26."
     },
     "pli": {
       "inferior": 0,
       "superior": 200,
       "unidad": "μg/L",
-      "nombre": "Lipasa pancreática (cPLI)"
+      "nombre": "Lipasa pancreática (cPLI)",
+      "_fuente": "Thrall 3.ª ed., p. 446: límite superior 200 µg/L (perro)."
     },
     "ck": {
       "inferior": 43.0,
       "superior": 234.0,
       "unidad": "U/L",
-      "nombre": "Creatina Kinasa (CK)"
+      "nombre": "Creatina Kinasa (CK)",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 43.0–234.0 en 2 de 5 intervalos (p. ej. p. 863)."
     },
     "usg": {
       "inferior": 1.013,
       "superior": 1.1,
       "unidad": "",
-      "nombre": "Densidad (USG)"
+      "nombre": "Densidad (USG)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "ph": {
       "inferior": 5.5,
       "superior": 7.5,
       "unidad": "",
-      "nombre": "pH urinario"
+      "nombre": "pH urinario",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "rbc_uri": {
       "inferior": 0,
       "superior": 5,
       "unidad": "/μL",
-      "nombre": "Eritrocitos orina"
+      "nombre": "Eritrocitos orina",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "wbc_uri": {
       "inferior": 0,
       "superior": 5,
       "unidad": "/μL",
-      "nombre": "Leucocitos orina"
+      "nombre": "Leucocitos orina",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "upc": {
       "inferior": 0,
       "superior": 0.2,
       "unidad": "",
-      "nombre": "Cociente P/C (UPC)"
+      "nombre": "Cociente P/C (UPC)",
+      "_fuente": "IRIS 2026, p. 4: UP/C < 0,2 no proteinúrico."
     },
     "pt": {
       "inferior": 7.0,
       "superior": 10.0,
       "unidad": "s",
-      "nombre": "Tiempo de protrombina (TP)"
+      "nombre": "Tiempo de protrombina (TP)",
+      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 7.5–10.5 (2 de 4), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
     },
     "aptt": {
       "inferior": 10.0,
       "superior": 15.0,
       "unidad": "s",
-      "nombre": "TTPa (aPTT)"
+      "nombre": "TTPa (aPTT)",
+      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 10.5–16.5 (2 de 4), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
     },
     "act": {
       "inferior": 60,
       "superior": 90,
       "unidad": "s",
-      "nombre": "ACT"
+      "nombre": "ACT",
+      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 72.0–86.0 (1 de 1), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
     },
     "fibrinogeno": {
       "inferior": 150,
       "superior": 400,
       "unidad": "mg/dL",
-      "nombre": "Fibrinógeno"
+      "nombre": "Fibrinógeno",
+      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 100.0–400.0 (1 de 1), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
     },
     "ddimeros": {
       "inferior": 0,
       "superior": 250,
       "unidad": "ng/mL",
-      "nombre": "Dímeros D"
+      "nombre": "Dímeros D",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "fdp": {
       "inferior": 0,
       "superior": 10,
       "unidad": "μg/mL",
-      "nombre": "PDF (FDP)"
+      "nombre": "PDF (FDP)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "antitrombina": {
       "inferior": 75,
       "superior": 120,
       "unidad": "%",
-      "nombre": "Antitrombina (AT-III)"
+      "nombre": "Antitrombina (AT-III)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "vwf": {
       "inferior": 70,
       "superior": 180,
       "unidad": "%",
-      "nombre": "vWF (antígeno)"
+      "nombre": "vWF (antígeno)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "cortisol_bas": {
       "inferior": 1.0,
       "superior": 6.0,
       "unidad": "μg/dL",
-      "nombre": "Cortisol basal"
+      "nombre": "Cortisol basal",
+      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 1.0–4.0 (1 de 1), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
     },
     "cortisol_acth": {
       "inferior": 6.0,
       "superior": 18.0,
       "unidad": "μg/dL",
-      "nombre": "Cortisol post-ACTH"
+      "nombre": "Cortisol post-ACTH",
+      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 10.0–20.0 (1 de 1), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
     },
     "t4_total": {
       "inferior": 19,
       "superior": 58,
       "unidad": "nmol/L",
-      "nombre": "T4 total"
+      "nombre": "T4 total",
+      "_fuente": "Pendiente: Thrall 3.ª ed. (caso p. 961) usa 1,5–3,5 µg/dL = 19–45 nmol/L (× 12,87). El límite inferior coincide; el superior (58 nmol/L) no tiene fuente."
     },
     "t4_libre": {
       "inferior": 9,
       "superior": 37,
       "unidad": "pmol/L",
-      "nombre": "T4 libre (fT4)"
+      "nombre": "T4 libre (fT4)",
+      "_fuente": "Pendiente: Thrall 3.ª ed. (caso p. 961) usa 1,2–3,4 ng/dL = 15–44 pmol/L (× 12,87), una sola observación; el intervalo actual (9–37) no tiene fuente."
     },
     "tsh": {
       "inferior": 0.01,
       "superior": 0.6,
       "unidad": "ng/mL",
-      "nombre": "TSH (cTSH)"
+      "nombre": "TSH (cTSH)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "insulina": {
       "inferior": 5,
       "superior": 20,
       "unidad": "μIU/mL",
-      "nombre": "Insulina basal"
+      "nombre": "Insulina basal",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "progesterona": {
       "inferior": 0.1,
       "superior": 1.0,
       "unidad": "ng/mL",
-      "nombre": "Progesterona"
+      "nombre": "Progesterona",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "ctni": {
       "inferior": 0,
       "superior": 0.07,
       "unidad": "ng/mL",
-      "nombre": "Troponina I cardíaca (cTnI)"
+      "nombre": "Troponina I cardíaca (cTnI)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "nt_probnp": {
       "inferior": 0,
       "superior": 900,
       "unidad": "pmol/L",
-      "nombre": "NT-proBNP"
+      "nombre": "NT-proBNP",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "crp": {
       "inferior": 0,
       "superior": 10,
       "unidad": "mg/L",
-      "nombre": "Proteína C reactiva (PCR)"
+      "nombre": "Proteína C reactiva (PCR)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "saa": {
       "inferior": 0,
       "superior": 10,
       "unidad": "mg/L",
-      "nombre": "Amiloide A sérico (SAA)"
+      "nombre": "Amiloide A sérico (SAA)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "fenobarbital": {
       "inferior": 20,
       "superior": 40,
       "unidad": "μg/mL",
-      "nombre": "Fenobarbital (nivel sérico)"
+      "nombre": "Fenobarbital (nivel sérico)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "ciclosporina": {
       "inferior": 100,
       "superior": 400,
       "unidad": "ng/mL",
-      "nombre": "Ciclosporina (nivel sérico)"
+      "nombre": "Ciclosporina (nivel sérico)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "ph_sangre": {
       "inferior": 7.35,
       "superior": 7.45,
       "unidad": "",
-      "nombre": "pH sanguíneo"
+      "nombre": "pH sanguíneo",
+      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 7.33–7.45 (2 de 3), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
     },
     "pco2": {
       "inferior": 35,
       "superior": 45,
       "unidad": "mmHg",
-      "nombre": "pCO₂"
+      "nombre": "pCO₂",
+      "_fuente": "Fundamentals 3.ª ed., p. 766: el ejemplo de compensación usa 35 mmHg como límite inferior y 40 como punto medio para perros sanos."
     },
     "po2": {
-      "inferior": 85,
-      "superior": 105,
+      "inferior": 80,
+      "superior": 100,
       "unidad": "mmHg",
-      "nombre": "pO₂ arterial"
+      "nombre": "pO₂ arterial",
+      "_fuente": "Límite inferior a nivel del mar 80 mmHg (Thrall 3.ª ed., p. 136; a ~1800 m baja a 74, por eso las tablas de casos de Thrall, de un laboratorio en altitud, usan 67–92); pO₂ arterial de 95–100 mmHg respirando aire (Fundamentals 3.ª ed., p. 770). Corregido el 2026-09-26."
     },
     "hco3": {
       "inferior": 18,
       "superior": 24,
       "unidad": "mEq/L",
-      "nombre": "HCO₃⁻"
+      "nombre": "HCO₃⁻",
+      "_fuente": "Fundamentals 3.ª ed., p. 766: el ejemplo usa 24 mmol/L como límite superior y 21 como punto medio para perros sanos."
     },
     "exceso_base": {
       "inferior": -4,
       "superior": 4,
       "unidad": "mEq/L",
-      "nombre": "Exceso de base (BE)"
+      "nombre": "Exceso de base (BE)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "so2": {
-      "inferior": 95,
+      "inferior": 92,
       "superior": 100,
       "unidad": "%",
-      "nombre": "Saturación O₂ (SO₂)"
+      "nombre": "Saturación O₂ (SO₂)",
+      "_fuente": "Saturación de O₂ con el límite inferior a nivel del mar del 92 % (Thrall 3.ª ed., p. 136). Corregido desde 95 el 2026-09-26."
     },
     "ca_ion": {
       "inferior": 1.12,
       "superior": 1.4,
       "unidad": "mmol/L",
-      "nombre": "Calcio ionizado (iCa)"
+      "nombre": "Calcio ionizado (iCa)",
+      "_fuente": "Thrall 3.ª ed., caso p. 967: 4,5–5,6 mg/dL = 1,12–1,40 mmol/L (÷ 4,008). Mismo intervalo en otra unidad."
     },
     "lactato": {
       "inferior": 0.5,
       "superior": 2.5,
       "unidad": "mmol/L",
-      "nombre": "Lactato"
+      "nombre": "Lactato",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 0.5–2.5 en 1 de 2 intervalos (p. ej. p. 887)."
     },
     "anion_gap": {
       "inferior": 8,
-      "superior": 16,
+      "superior": 25,
       "unidad": "mEq/L",
-      "nombre": "Anión Gap"
+      "nombre": "Anión Gap",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 8–25 en 15 de 22 intervalos (p. ej. p. 808). Corregido desde 8–16 el 2026-09-26."
     }
   },
   "felino": {
@@ -546,541 +636,631 @@
       "inferior": 5.0,
       "superior": 11.0,
       "unidad": "x10⁶/μL",
-      "nombre": "Eritrocitos (RBC)"
+      "nombre": "Eritrocitos (RBC)",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 5.0–11.0 en 4 de 7 intervalos (p. ej. p. 780)."
     },
     "hgb": {
       "inferior": 8,
       "superior": 15,
       "unidad": "g/dL",
-      "nombre": "Hemoglobina (Hgb)"
+      "nombre": "Hemoglobina (Hgb)",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 8–15 en 5 de 5 intervalos (p. ej. p. 780)."
     },
     "hct": {
       "inferior": 24,
       "superior": 45,
       "unidad": "%",
-      "nombre": "Hematocrito (Hct)"
+      "nombre": "Hematocrito (Hct)",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 24–45 en 8 de 10 intervalos (p. ej. p. 780)."
     },
     "vcm": {
       "inferior": 39.0,
       "superior": 50.0,
       "unidad": "fL",
-      "nombre": "VCM (MCV)"
+      "nombre": "VCM (MCV)",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 39.0–50.0 en 7 de 8 intervalos (p. ej. p. 780)."
     },
     "hcm": {
       "inferior": 12.5,
       "superior": 17.5,
       "unidad": "pg",
-      "nombre": "HCM (MCH)"
+      "nombre": "HCM (MCH)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "chcm": {
       "inferior": 33.0,
       "superior": 37.0,
       "unidad": "g/dL",
-      "nombre": "CHCM (MCHC)"
+      "nombre": "CHCM (MCHC)",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 33.0–37.0 en 5 de 8 intervalos (p. ej. p. 780)."
     },
     "rdw": {
       "inferior": 14.0,
       "superior": 18.0,
       "unidad": "%",
-      "nombre": "RDW"
+      "nombre": "RDW",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "reti": {
       "inferior": 0,
-      "superior": 0.4,
+      "superior": 1.0,
       "unidad": "%",
-      "nombre": "Reticulocitos"
+      "nombre": "Reticulocitos",
+      "_fuente": "Fundamentals 3.ª ed., Tabla 3.5 (p. 168): RI del porcentaje de reticulocitos agregados 0,0–1,0 %. Corregido desde 0–0,4 el 2026-09-26."
     },
     "reti_abs": {
       "inferior": 0.0,
       "superior": 60.0,
       "unidad": "x10³/μL",
-      "nombre": "Reticulocitos #"
+      "nombre": "Reticulocitos #",
+      "_fuente": "Thrall 3.ª ed., tablas de casos (p. 780): 0–60 × 10³/µL."
     },
     "nrbc": {
       "inferior": 0,
       "superior": 0.5,
       "unidad": "/100WBC",
-      "nombre": "nRBC"
+      "nombre": "nRBC",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "wbc": {
       "inferior": 5.5,
       "superior": 19.5,
       "unidad": "x10³/μL",
-      "nombre": "Leucocitos (WBC)"
+      "nombre": "Leucocitos (WBC)",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 5.5–19.5 en 12 de 18 intervalos (p. ej. p. 780)."
     },
     "neutro": {
       "inferior": 35,
       "superior": 75,
       "unidad": "%",
-      "nombre": "Neutrófilos"
+      "nombre": "Neutrófilos",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "linfo": {
       "inferior": 20,
       "superior": 55,
       "unidad": "%",
-      "nombre": "Linfocitos"
+      "nombre": "Linfocitos",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "mono": {
       "inferior": 1,
       "superior": 4,
       "unidad": "%",
-      "nombre": "Monocitos"
+      "nombre": "Monocitos",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "eosino": {
       "inferior": 2,
       "superior": 12,
       "unidad": "%",
-      "nombre": "Eosinófilos"
+      "nombre": "Eosinófilos",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "baso": {
       "inferior": 0,
       "superior": 1,
       "unidad": "%",
-      "nombre": "Basófilos"
+      "nombre": "Basófilos",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "neutro_abs": {
       "inferior": 2.5,
       "superior": 12.5,
       "unidad": "x10³/μL",
-      "nombre": "Neutrófilos #"
+      "nombre": "Neutrófilos #",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 2.5–12.5 en 12 de 13 intervalos (p. ej. p. 780)."
     },
     "linfo_abs": {
       "inferior": 1.5,
       "superior": 7.0,
       "unidad": "x10³/μL",
-      "nombre": "Linfocitos #"
+      "nombre": "Linfocitos #",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 1.5–7.0 en 13 de 13 intervalos (p. ej. p. 780)."
     },
     "mono_abs": {
       "inferior": 0.0,
       "superior": 0.8,
       "unidad": "x10³/μL",
-      "nombre": "Monocitos #"
+      "nombre": "Monocitos #",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 0.0–0.8 en 9 de 12 intervalos (p. ej. p. 780)."
     },
     "eosino_abs": {
       "inferior": 0,
       "superior": 1.5,
       "unidad": "x10³/μL",
-      "nombre": "Eosinófilos #"
+      "nombre": "Eosinófilos #",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 0–1.5 en 6 de 7 intervalos (p. ej. p. 780)."
     },
     "baso_abs": {
       "inferior": 0,
       "superior": 0.1,
       "unidad": "x10³/μL",
-      "nombre": "Basófilos #"
+      "nombre": "Basófilos #",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "plt": {
       "inferior": 200.0,
       "superior": 500.0,
       "unidad": "x10³/μL",
-      "nombre": "Plaquetas"
+      "nombre": "Plaquetas",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 200.0–500.0 en 2 de 5 intervalos (p. ej. p. 802)."
     },
     "mpv": {
       "inferior": 12,
       "superior": 17,
       "unidad": "fL",
-      "nombre": "MPV"
+      "nombre": "MPV",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "pct": {
       "inferior": 0.14,
       "superior": 0.44,
       "unidad": "%",
-      "nombre": "Plaquetocrito (PCT)"
+      "nombre": "Plaquetocrito (PCT)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "alt": {
-      "inferior": 10,
+      "inferior": 30,
       "superior": 100,
       "unidad": "U/L",
-      "nombre": "ALT (GPT)"
+      "nombre": "ALT (GPT)",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 30–100 en 9 de 10 intervalos (p. ej. p. 780). Corregido desde 10–100 el 2026-09-26."
     },
     "ast": {
       "inferior": 10,
       "superior": 50,
       "unidad": "U/L",
-      "nombre": "AST (GOT)"
+      "nombre": "AST (GOT)",
+      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 14.0–38.0 (2 de 2), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
     },
     "fal": {
-      "inferior": 10,
-      "superior": 90,
+      "inferior": 6,
+      "superior": 106,
       "unidad": "U/L",
-      "nombre": "FAL (ALP)"
+      "nombre": "FAL (ALP)",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 6–106 en 6 de 10 intervalos (p. ej. p. 780). Corregido desde 10–90 el 2026-09-26."
     },
     "ggt": {
       "inferior": 0,
       "superior": 4,
       "unidad": "U/L",
-      "nombre": "GGT"
+      "nombre": "GGT",
+      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 0.0–1.0 (2 de 2), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
     },
     "amylasa": {
       "inferior": 500,
       "superior": 1500,
       "unidad": "U/L",
-      "nombre": "Amilasa (AMY)"
+      "nombre": "Amilasa (AMY)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "ldh": {
       "inferior": 50,
       "superior": 300,
       "unidad": "U/L",
-      "nombre": "LDH"
+      "nombre": "LDH",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "bili": {
       "inferior": 0,
-      "superior": 0.4,
+      "superior": 0.3,
       "unidad": "mg/dL",
-      "nombre": "Bilirrubina Total"
+      "nombre": "Bilirrubina Total",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 0–0.3 en 10 de 11 intervalos (p. ej. p. 780). Corregido desde 0–0.4 el 2026-09-26."
     },
     "bili_dir": {
       "inferior": 0,
       "superior": 0.1,
       "unidad": "mg/dL",
-      "nombre": "Bilirrubina Directa"
+      "nombre": "Bilirrubina Directa",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "acidos_bil": {
       "inferior": 0,
       "superior": 5,
       "unidad": "μmol/L",
-      "nombre": "Ácidos Biliares"
+      "nombre": "Ácidos Biliares",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "bun": {
       "inferior": 17.0,
       "superior": 32.0,
       "unidad": "mg/dL",
-      "nombre": "BUN/Urea"
+      "nombre": "BUN/Urea",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 17.0–32.0 en 7 de 7 intervalos (p. ej. p. 780)."
     },
     "creat": {
       "inferior": 0.9,
       "superior": 2.1,
       "unidad": "mg/dL",
-      "nombre": "Creatinina"
+      "nombre": "Creatinina",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 0.9–2.1 en 7 de 8 intervalos (p. ej. p. 780)."
     },
     "sdma": {
       "inferior": 0,
       "superior": 18,
       "unidad": "μg/dL",
-      "nombre": "SDMA"
+      "nombre": "SDMA",
+      "_fuente": "IRIS 2026, p. 2: SDMA < 18 µg/dL en estadio 1."
     },
     "gluc": {
       "inferior": 67.0,
       "superior": 124.0,
       "unidad": "mg/dL",
-      "nombre": "Glucosa"
+      "nombre": "Glucosa",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 67.0–124.0 en 9 de 10 intervalos (p. ej. p. 780)."
     },
     "prot": {
-      "inferior": 6.0,
-      "superior": 8.0,
+      "inferior": 5.9,
+      "superior": 8.1,
       "unidad": "g/dL",
-      "nombre": "Proteína Total"
+      "nombre": "Proteína Total",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 5.9–8.1 en 10 de 11 intervalos (p. ej. p. 780). Corregido desde 6.0–8.0 el 2026-09-26."
     },
     "alb": {
       "inferior": 2.3,
       "superior": 3.9,
       "unidad": "g/dL",
-      "nombre": "Albúmina"
+      "nombre": "Albúmina",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 2.3–3.9 en 10 de 11 intervalos (p. ej. p. 780)."
     },
     "glob": {
       "inferior": 2.9,
       "superior": 4.4,
       "unidad": "g/dL",
-      "nombre": "Globulinas"
+      "nombre": "Globulinas",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 2.9–4.4 en 9 de 10 intervalos (p. ej. p. 780)."
     },
     "fosf": {
       "inferior": 3.3,
       "superior": 7.8,
       "unidad": "mg/dL",
-      "nombre": "Fósforo"
+      "nombre": "Fósforo",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 3.3–7.8 en 9 de 10 intervalos (p. ej. p. 780)."
     },
     "calc": {
       "inferior": 8.5,
       "superior": 11.0,
       "unidad": "mg/dL",
-      "nombre": "Calcio"
+      "nombre": "Calcio",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 8.5–11.0 en 8 de 9 intervalos (p. ej. p. 780)."
     },
     "magnesio": {
       "inferior": 1.9,
       "superior": 2.7,
       "unidad": "mg/dL",
-      "nombre": "Magnesio"
+      "nombre": "Magnesio",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "hierro": {
       "inferior": 60,
       "superior": 175,
       "unidad": "μg/dL",
-      "nombre": "Hierro sérico (Fe)"
+      "nombre": "Hierro sérico (Fe)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "ac_urico": {
       "inferior": 0,
       "superior": 1.0,
       "unidad": "mg/dL",
-      "nombre": "Ácido úrico (UA)"
+      "nombre": "Ácido úrico (UA)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "fruc": {
       "inferior": 225,
       "superior": 350,
       "unidad": "μmol/L",
-      "nombre": "Fructosamina"
+      "nombre": "Fructosamina",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "sodio": {
-      "inferior": 144,
+      "inferior": 146,
       "superior": 160,
       "unidad": "mEq/L",
-      "nombre": "Sodio"
+      "nombre": "Sodio",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 146–160 en 9 de 10 intervalos (p. ej. p. 780). Corregido desde 144–160 el 2026-09-26."
     },
     "potasio": {
       "inferior": 3.7,
       "superior": 5.4,
       "unidad": "mEq/L",
-      "nombre": "Potasio"
+      "nombre": "Potasio",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 3.7–5.4 en 9 de 10 intervalos (p. ej. p. 780)."
     },
     "cloro": {
       "inferior": 112.0,
       "superior": 129.0,
       "unidad": "mEq/L",
-      "nombre": "Cloro"
+      "nombre": "Cloro",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 112.0–129.0 en 9 de 9 intervalos (p. ej. p. 780)."
     },
     "tco2": {
-      "inferior": 14.0,
-      "superior": 24.0,
+      "inferior": 14,
+      "superior": 23,
       "unidad": "mEq/L",
-      "nombre": "TCO₂ / Bicarbonato"
+      "nombre": "TCO₂ / Bicarbonato",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 14–23 en 8 de 12 intervalos (p. ej. p. 780). Corregido desde 14.0–24.0 el 2026-09-26."
     },
     "colest": {
-      "inferior": 75,
+      "inferior": 60,
       "superior": 220,
       "unidad": "mg/dL",
-      "nombre": "Colesterol"
+      "nombre": "Colesterol",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 60–220 en 7 de 8 intervalos (p. ej. p. 780). Corregido desde 75–220 el 2026-09-26."
     },
     "trigli": {
       "inferior": 25,
       "superior": 160,
       "unidad": "mg/dL",
-      "nombre": "Triglicéridos"
+      "nombre": "Triglicéridos",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "lipasa": {
       "inferior": 3.0,
       "superior": 125.0,
       "unidad": "U/L",
-      "nombre": "Lipasa"
+      "nombre": "Lipasa",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 3.0–125.0 en 1 de 1 intervalos (p. ej. p. 923)."
     },
     "pli": {
       "inferior": 0,
       "superior": 3.5,
       "unidad": "μg/L",
-      "nombre": "Lipasa pancreática (fPLI)"
+      "nombre": "Lipasa pancreática (fPLI)",
+      "_fuente": "Thrall 3.ª ed., p. 446: límite superior 3,5 µg/L (gato)."
     },
     "ck": {
       "inferior": 0,
       "superior": 314,
       "unidad": "U/L",
-      "nombre": "Creatina Kinasa (CK)"
+      "nombre": "Creatina Kinasa (CK)",
+      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 60.0–300.0 (2 de 2), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
     },
     "usg": {
       "inferior": 1.013,
       "superior": 1.1,
       "unidad": "",
-      "nombre": "Densidad (USG)"
+      "nombre": "Densidad (USG)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "ph": {
       "inferior": 5.5,
       "superior": 7.5,
       "unidad": "",
-      "nombre": "pH urinario"
+      "nombre": "pH urinario",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "rbc_uri": {
       "inferior": 0,
       "superior": 5,
       "unidad": "/μL",
-      "nombre": "Eritrocitos orina"
+      "nombre": "Eritrocitos orina",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "wbc_uri": {
       "inferior": 0,
       "superior": 5,
       "unidad": "/μL",
-      "nombre": "Leucocitos orina"
+      "nombre": "Leucocitos orina",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "upc": {
       "inferior": 0,
       "superior": 0.2,
       "unidad": "",
-      "nombre": "Cociente P/C (UPC)"
+      "nombre": "Cociente P/C (UPC)",
+      "_fuente": "IRIS 2026, p. 4: UP/C < 0,2 no proteinúrico."
     },
     "pt": {
       "inferior": 8.0,
       "superior": 13.0,
       "unidad": "s",
-      "nombre": "Tiempo de protrombina (TP)"
+      "nombre": "Tiempo de protrombina (TP)",
+      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 7.0–11.5 (1 de 1), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
     },
     "aptt": {
       "inferior": 12.0,
       "superior": 18.0,
       "unidad": "s",
-      "nombre": "TTPa (aPTT)"
+      "nombre": "TTPa (aPTT)",
+      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 10.0–18.0 (1 de 1), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
     },
     "act": {
       "inferior": 50,
       "superior": 75,
       "unidad": "s",
-      "nombre": "ACT"
+      "nombre": "ACT",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "fibrinogeno": {
       "inferior": 100,
       "superior": 300,
       "unidad": "mg/dL",
-      "nombre": "Fibrinógeno"
+      "nombre": "Fibrinógeno",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "ddimeros": {
       "inferior": 0,
       "superior": 250,
       "unidad": "ng/mL",
-      "nombre": "Dímeros D"
+      "nombre": "Dímeros D",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "fdp": {
       "inferior": 0,
       "superior": 10,
       "unidad": "μg/mL",
-      "nombre": "PDF (FDP)"
+      "nombre": "PDF (FDP)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "antitrombina": {
       "inferior": 75,
       "superior": 120,
       "unidad": "%",
-      "nombre": "Antitrombina (AT-III)"
+      "nombre": "Antitrombina (AT-III)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "vwf": {
       "inferior": 70,
       "superior": 180,
       "unidad": "%",
-      "nombre": "vWF (antígeno)"
+      "nombre": "vWF (antígeno)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "cortisol_bas": {
       "inferior": 0.5,
       "superior": 4.0,
       "unidad": "μg/dL",
-      "nombre": "Cortisol basal"
+      "nombre": "Cortisol basal",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "cortisol_acth": {
       "inferior": 3.5,
       "superior": 12.0,
       "unidad": "μg/dL",
-      "nombre": "Cortisol post-ACTH"
+      "nombre": "Cortisol post-ACTH",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "t4_total": {
       "inferior": 19,
       "superior": 52,
       "unidad": "nmol/L",
-      "nombre": "T4 total"
+      "nombre": "T4 total",
+      "_fuente": "Pendiente: Thrall 3.ª ed. (caso p. 839) usa 1,2–4,8 µg/dL = 15–62 nmol/L (× 12,87), una sola observación; el intervalo actual (19–52) no tiene fuente."
     },
     "t4_libre": {
       "inferior": 10,
       "superior": 40,
       "unidad": "pmol/L",
-      "nombre": "T4 libre (fT4)"
+      "nombre": "T4 libre (fT4)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "tsh": {
       "inferior": 0.01,
       "superior": 0.3,
       "unidad": "ng/mL",
-      "nombre": "TSH"
+      "nombre": "TSH",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "insulina": {
       "inferior": 5,
       "superior": 25,
       "unidad": "μIU/mL",
-      "nombre": "Insulina basal"
+      "nombre": "Insulina basal",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "progesterona": {
       "inferior": 0.1,
       "superior": 1.0,
       "unidad": "ng/mL",
-      "nombre": "Progesterona"
+      "nombre": "Progesterona",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "ctni": {
       "inferior": 0,
       "superior": 0.06,
       "unidad": "ng/mL",
-      "nombre": "Troponina I cardíaca (cTnI)"
+      "nombre": "Troponina I cardíaca (cTnI)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "nt_probnp": {
       "inferior": 0,
       "superior": 100,
       "unidad": "pmol/L",
-      "nombre": "NT-proBNP"
+      "nombre": "NT-proBNP",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "crp": {
       "inferior": 0,
       "superior": 10,
       "unidad": "mg/L",
-      "nombre": "Proteína C reactiva (PCR)"
+      "nombre": "Proteína C reactiva (PCR)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "saa": {
       "inferior": 0,
       "superior": 10,
       "unidad": "mg/L",
-      "nombre": "Amiloide A sérico (SAA)"
+      "nombre": "Amiloide A sérico (SAA)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "fenobarbital": {
       "inferior": 20,
       "superior": 40,
       "unidad": "μg/mL",
-      "nombre": "Fenobarbital (nivel sérico)"
+      "nombre": "Fenobarbital (nivel sérico)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "ciclosporina": {
       "inferior": 100,
       "superior": 400,
       "unidad": "ng/mL",
-      "nombre": "Ciclosporina (nivel sérico)"
+      "nombre": "Ciclosporina (nivel sérico)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "ph_sangre": {
       "inferior": 7.35,
       "superior": 7.46,
       "unidad": "",
-      "nombre": "pH sanguíneo"
+      "nombre": "pH sanguíneo",
+      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 7.33–7.44 (3 de 3), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
     },
     "pco2": {
       "inferior": 28,
       "superior": 35,
       "unidad": "mmHg",
-      "nombre": "pCO₂"
+      "nombre": "pCO₂",
+      "_fuente": "Pendiente: Thrall 3.ª ed., tablas de casos clínicos da sobre todo 35.0–42.0 (3 de 3), con evidencia insuficiente para cambiarlo; los intervalos de este analito dependen del método y del laboratorio."
     },
     "po2": {
-      "inferior": 85,
+      "inferior": 80,
       "superior": 100,
       "unidad": "mmHg",
-      "nombre": "pO₂ arterial"
+      "nombre": "pO₂ arterial",
+      "_fuente": "Límite inferior a nivel del mar 80 mmHg (Thrall 3.ª ed., p. 136; a ~1800 m baja a 74, por eso las tablas de casos de Thrall, de un laboratorio en altitud, usan 67–92); pO₂ arterial de 95–100 mmHg respirando aire (Fundamentals 3.ª ed., p. 770). Corregido el 2026-09-26."
     },
     "hco3": {
       "inferior": 16,
       "superior": 22,
       "unidad": "mEq/L",
-      "nombre": "HCO₃⁻"
+      "nombre": "HCO₃⁻",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "exceso_base": {
       "inferior": -4,
       "superior": 4,
       "unidad": "mEq/L",
-      "nombre": "Exceso de base (BE)"
+      "nombre": "Exceso de base (BE)",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "so2": {
-      "inferior": 95,
+      "inferior": 92,
       "superior": 100,
       "unidad": "%",
-      "nombre": "Saturación O₂ (SO₂)"
+      "nombre": "Saturación O₂ (SO₂)",
+      "_fuente": "Saturación de O₂ con el límite inferior a nivel del mar del 92 % (Thrall 3.ª ed., p. 136). Corregido desde 95 el 2026-09-26."
     },
     "ca_ion": {
       "inferior": 1.12,
       "superior": 1.4,
       "unidad": "mmol/L",
-      "nombre": "Calcio ionizado (iCa)"
+      "nombre": "Calcio ionizado (iCa)",
+      "_fuente": "Pendiente: Thrall 3.ª ed. (caso p. 923) usa 4,8–5,3 mg/dL = 1,20–1,32 mmol/L (÷ 4,008), una sola observación, más estrecho que el actual."
     },
     "lactato": {
       "inferior": 0.3,
       "superior": 2.0,
       "unidad": "mmol/L",
-      "nombre": "Lactato"
+      "nombre": "Lactato",
+      "_fuente": "Sin fuente en el corpus: intervalo sin respaldo en los libros ni en IRIS. Los libros piden usar el intervalo del laboratorio que hizo la medición (Fundamentals 3.ª ed., p. 291)."
     },
     "anion_gap": {
       "inferior": 10,
-      "superior": 18,
+      "superior": 27,
       "unidad": "mEq/L",
-      "nombre": "Anión Gap"
+      "nombre": "Anión Gap",
+      "_fuente": "Thrall 3.ª ed., tablas de casos clínicos: 10–27 en 8 de 8 intervalos (p. ej. p. 780). Corregido desde 10–18 el 2026-09-26."
     }
   }
 }

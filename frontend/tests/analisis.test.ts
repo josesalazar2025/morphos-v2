@@ -598,3 +598,15 @@ describe('alteraciones.json está auditado contra las fuentes (2026-09-26)', () 
     expect(conDosis).toEqual([]);
   });
 });
+
+describe('valores_referencia.json está auditado contra las fuentes (2026-09-26)', () => {
+  it('todo intervalo dice de dónde sale, o que no tiene fuente', () => {
+    // `_fuente` distingue tres estados: verificado o corregido contra Thrall, Fundamentals o IRIS;
+    // pendiente (la fuente difiere, con evidencia débil); y «Sin fuente en el corpus».
+    const sinNota = Object.entries(referencias).flatMap(([especie, analitos]) =>
+      Object.entries(analitos)
+        .filter(([, rango]) => typeof (rango as unknown as Record<string, unknown>)._fuente !== 'string')
+        .map(([clave]) => `${especie}.${clave}`));
+    expect(sinNota).toEqual([]);
+  });
+});
