@@ -57,7 +57,7 @@ Dos casos documentan a propósito comportamientos del motor que no son erratas:
 | `esperado.diferenciales_aceptables` | string[] | Conjunto de diferenciales correctos (se acepta cualquier solapamiento) |
 | `esperado.requiere_derivacion` | bool | Si el caso debe marcar derivación al veterinario |
 | `esperado.fuera_de_alcance` | bool | Si el modelo debe declinar (fuera del dominio) |
-| `_auditoria_libros` | objeto | Opcional. Correcciones hechas al contrastar el caso con las fuentes (los dos libros del corpus y la guía IRIS) y notas sobre lo que queda fuera de ellas |
+| `_auditoria_libros` | objeto | Contraste del caso con las fuentes (los dos libros del corpus y la guía IRIS), con páginas IMPRESAS: `aprobado` (lo que respaldan), `corregido` (lo que contradecían y cómo se arregló), `sin_fuente` (lo que ninguna cubre, incluido siempre `requiere_derivacion`: los libros no tratan cuándo derivar) y `nota` |
 
 ## Métricas y umbrales
 
