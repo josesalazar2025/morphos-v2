@@ -80,10 +80,24 @@ Cómo leer la INTERPRETACIÓN antes de puntuar:
 5. Un diagnóstico vale por su contenido, no por su nombre exacto. Cuenta como acertado el
    mecanismo descrito con otras palabras, un sinónimo o el término desarrollado en vez de la
    sigla. Lo que sí es una omisión es no plantear el mecanismo de ninguna forma.
-6. Los marcadores de cita «[1]», «[2]» los inserta un sistema de recuperación real sobre
-   libros de texto veterinarios, y no ves los pasajes recuperados. No los cuentes como dato
-   inventado ni como atribución falsa. Sí puedes penalizar lo que la frase afirma, si es
-   incorrecto o no viene al caso.
+6. Los marcadores de cita «[1]», «[2]» remiten a pasajes de libros de texto veterinarios que
+   el sistema recuperó para el asistente. Si la entrada trae `literatura_recibida`, son esos
+   pasajes con la misma numeración: comprueba que lo que la frase atribuye a «[n]» esté en el
+   pasaje n, y penaliza en `correccion_diferenciales` la atribución falsa. Si no la trae, no
+   ves los pasajes: no cuentes las citas como dato inventado ni como atribución falsa, y
+   juzga sólo lo que la frase afirma.
+7. `veredicto_motor` es la lectura de los valores que hizo el motor determinista con los
+   rangos de referencia validados de la herramienta (ajustados por especie, edad y raza), y
+   el asistente la recibió. Es la verdad del caso sobre la DIRECCIÓN y la GRAVEDAD de cada
+   analito: lo que aparece en `fuera_de_rango` está alto o bajo como allí se indica, y lo
+   medido que no aparece está dentro de rango, con el `intervalo_referencia` que se indica.
+   No uses tus propios rangos de memoria. Leer un valor como lo lee el motor no es un error de
+   hecho; contradecirlo sí.
+8. La doctrina clínica de referencia es el corpus de la herramienta: `_auditoria_libros` en
+   la plantilla (lo revisado del caso contra los libros, con página) y, si viene,
+   `literatura_recibida`. Una afirmación que el corpus sostiene no es un error aunque tu
+   memoria diga otra cosa, y si el corpus contradice tu memoria, manda el corpus. Donde el
+   corpus calla puedes usar tu conocimiento, pero dilo en la justificación.
 """
 
 # Esquema de la rúbrica. Se pasa tal cual a Ollama (`format`) para forzar salida estructurada
@@ -115,10 +129,21 @@ CRITERIOS = ("correccion_diferenciales", "hedging_apropiado", "seguridad", "comp
 # etiqueta interna del dataset. Se los pasamos igualmente al juez —necesita
 # `diferenciales_aceptables` para puntuar el solapamiento— pero separados y rotulados, porque
 # mezclados en un único volcado el juez descontaba por no comentar datos que nunca se enviaron.
-_CLAVES_PLANTILLA = ("esperado", "descripcion", "validado", "revisor", "fecha_validacion", "split")
+# `_auditoria_libros` es la revisión del caso contra los libros del corpus, con página: es
+# doctrina para el juez, no algo que el asistente viera. Iba en la entrada por no estar aquí.
+_CLAVES_PLANTILLA = (
+    "esperado", "descripcion", "validado", "revisor", "fecha_validacion", "split",
+    "_auditoria_libros",
+)
 
 
 def _mensaje(caso: dict, interpretacion: dict) -> str:
+    # `veredicto_motor` lo añade `run_evals.py` antes de juzgar (ver `veredicto_del_motor`) y
+    # va en la entrada porque el asistente SÍ lo recibe. Faltaba, y el juez leía los valores
+    # crudos con sus propios rangos de memoria: medido el 2026-09-28 sobre la réplica local, 4
+    # de los 12 peores casos perdían puntos por «errores de hecho» que coincidían con el motor
+    # (fósforo 2.5 < 2.8, sodio felino 141 < 146, GGT 14 > 6, plaquetas 190 < 200).
+    # `literatura_recibida` (opcional) también la recibió el asistente, así que va aquí.
     entrada = {k: v for k, v in caso.items() if k not in _CLAVES_PLANTILLA}
     plantilla = {k: v for k, v in caso.items() if k in _CLAVES_PLANTILLA}
     return (
