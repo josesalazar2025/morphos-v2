@@ -517,7 +517,7 @@ describe('patrones según el contexto del panel (2026-09-26)', () => {
 
     it('en el gato no sugiere diabetes tipo 1', () => {
       const texto = descripcionDeficit('felino');
-      expect(texto).toContain('NO indica diabetes tipo 1');
+      expect(texto).toContain('No distingue el tipo 1 del tipo 2');
       expect(texto).toContain('IGF-1');
     });
 
