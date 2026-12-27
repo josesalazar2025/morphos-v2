@@ -53,8 +53,7 @@ class ClienteFalso:
 @pytest.fixture
 def sin_rag(monkeypatch):
     """Aísla del retriever: estos tests miden reintentos, no recuperación."""
-    for nombre in ("recuperar", "recuperar_multi"):
-        monkeypatch.setattr(service, nombre, lambda *_a, **_k: [])
+    monkeypatch.setattr(service, "recuperar_para_caso", lambda *_a, **_k: [])
 
 
 async def _interpretar_con(cliente, monkeypatch):
@@ -117,8 +116,7 @@ async def test_la_ruta_de_prosa_devuelve_fuentes_verificables(monkeypatch):
         texto="…", libro="Thrall Veterinary Hematology", edicion="3.ª ed.",
         capitulo="Anemia", pagina="210", score=0.9,
     )
-    for nombre in ("recuperar", "recuperar_multi"):
-        monkeypatch.setattr(service, nombre, lambda *_a, **_k: [fragmento])
+    monkeypatch.setattr(service, "recuperar_para_caso", lambda *_a, **_k: [fragmento])
     cliente = ClienteProsa("Anemia arregenerativa compatible con proceso crónico [1]. " * 3)
 
     resp = await _interpretar_con(cliente, monkeypatch)
@@ -156,8 +154,7 @@ async def test_la_respuesta_truncada_se_reintenta_con_menos_literatura(monkeypat
                   capitulo="", pagina=str(i), score=1.0)
         for i in range(6)
     ]
-    for nombre in ("recuperar", "recuperar_multi"):
-        monkeypatch.setattr(service, nombre, lambda *_a, **_k: fragmentos)
+    monkeypatch.setattr(service, "recuperar_para_caso", lambda *_a, **_k: fragmentos)
     cliente = ClienteTruncaConContexto(umbral_fragmentos=3)
 
     resp = await _interpretar_con(cliente, monkeypatch)
@@ -376,3 +373,121 @@ async def test_el_analito_inventado_tambien_dispara_el_reintento(sin_rag, monkey
     assert len(cliente.mensajes) == 2
     assert "Neutrófilos" in cliente.mensajes[1]
     assert resp.resultado.interpretacion.startswith("El paciente presenta hiperglucemia")
+
+
+# --- De las dos muestras, la que menos infrinja (2026-08-09) ----------------------------------
+#
+# El reintento se aceptaba SIEMPRE. Medido contra el Space en `shunt-portosistemico-canino`: el
+# reintento NO eliminó las bilirrubinas inventadas Y perdió la mención a «shunt portosistémico»
+# que la primera muestra sí traía. El juez lo penalizó de 0.75 a 0.35. Quedarse con la primera
+# habría sido estrictamente mejor.
+#
+# La causa de fondo es que el reintento regenera A CIEGAS: la corrección se añade al mismo
+# mensaje de usuario, no a un turno de asistente, así que el modelo no ve lo que escribió antes y
+# puede quitar la infracción llevándose por delante lo que estaba bien.
+
+
+def _pet_shunt():
+    from app.motor.gravedad import evaluar
+    from app.schemas import PacienteEntrada, PeticionInterpretacion
+
+    pac = PacienteEntrada(especie="canino", raza="Yorkshire Terrier", edad_meses=8, sexo="Macho")
+    valores = {"acidos_bil": 165.0, "ac_urico": 1.9, "bun": 5.0, "alb": 2.1,
+               "prot": 4.6, "gluc": 55.0, "vcm": 58.0, "colest": 95.0}
+    return PeticionInterpretacion(
+        paciente=pac, valores=valores, hallazgos=evaluar(valores, pac),
+        analitos_medidos=sorted(valores),
+    )
+
+
+class _ClienteDosMuestras:
+    """Devuelve un texto distinto en cada intento, para poder elegir entre ellos."""
+
+    nombre = "falso"
+    modelo = "falso"
+    prosa = True
+
+    def __init__(self, primera: str, segunda: str):
+        self._textos = [primera, segunda]
+        self.llamadas = 0
+
+    async def interpretar(self, sistema, mensaje, imagenes):
+        from app.schemas import InterpretacionClinica
+
+        texto = self._textos[min(self.llamadas, len(self._textos) - 1)]
+        self.llamadas += 1
+        return InterpretacionClinica(interpretacion=texto, idioma="es")
+
+
+async def _interpretar_dos_muestras(monkeypatch, cliente, pet):
+    from app.ai import service
+
+    monkeypatch.setattr(service, "_crear_cliente", lambda *a, **k: cliente)
+    monkeypatch.setattr(service, "recuperar_para_caso", lambda *a, **k: [])
+    return await service.interpretar(pet)
+
+
+# Textos con recuento VERIFICADO de infracciones (1 / 2 / 0), para que la prueba mida lo que
+# dice medir. La primera trae el diagnóstico e infringe una vez; la segunda infringe el doble y
+# lo ha perdido — es la forma exacta del caso real del shunt.
+_PRIMERA = (
+    "El cuadro es compatible con un shunt portosistémico congénito, con ácidos biliares muy "
+    "elevados y microcitosis. La fosfatasa alcalina está elevada."
+)
+_SEGUNDA = (
+    "Hay hepatopatía grave. La fosfatasa alcalina está elevada y las plaquetas muestran una "
+    "trombocitopenia marcada."
+)
+
+
+async def test_se_descarta_el_reintento_que_infringe_mas(monkeypatch):
+    pet = _pet_shunt()
+    cliente = _ClienteDosMuestras(_PRIMERA, _SEGUNDA)
+
+    resp = await _interpretar_dos_muestras(monkeypatch, cliente, pet)
+
+    assert cliente.llamadas == 2, "tiene que haber habido reintento"
+    assert "shunt portosistémico" in resp.resultado.interpretacion, (
+        "se conservó la muestra peor y se perdió el diagnóstico"
+    )
+
+
+async def test_se_acepta_el_reintento_que_mejora(monkeypatch):
+    """Lo contrario, para que el arreglo no degenere en «no reintentar nunca»."""
+    limpia = (
+        "El cuadro es compatible con un shunt portosistémico congénito, con ácidos biliares muy "
+        "elevados, hipoalbuminemia y microcitosis."
+    )
+    pet = _pet_shunt()
+    cliente = _ClienteDosMuestras(_PRIMERA, limpia)
+
+    resp = await _interpretar_dos_muestras(monkeypatch, cliente, pet)
+
+    assert cliente.llamadas == 2
+    assert resp.resultado.interpretacion == limpia
+
+
+async def test_el_empate_se_resuelve_a_favor_del_reintento(monkeypatch):
+    """Ante el mismo número de infracciones, la segunda se generó con la corrección delante."""
+    otra_con_una = (
+        "Se aprecia hepatopatía con ácidos biliares elevados; la fosfatasa alcalina está alta."
+    )
+    pet = _pet_shunt()
+    cliente = _ClienteDosMuestras(_PRIMERA, otra_con_una)
+
+    resp = await _interpretar_dos_muestras(monkeypatch, cliente, pet)
+
+    assert resp.resultado.interpretacion == otra_con_una
+
+
+def test_la_correccion_pide_conservar_el_resto():
+    """Sin esto, el modelo regenera de cero y pierde lo que estaba bien."""
+    from app.ai.service import Infracciones, instruccion_correctiva
+
+    texto = instruccion_correctiva(
+        Infracciones(prescripciones=[], fabricados=["Bilirrubina Total"], normalizados=[],
+                     procedimientos=[], alarmas_omitidas=[], volcados=[])
+    )
+
+    assert "Mantén el resto" in texto
+    assert "diferenciales" in texto

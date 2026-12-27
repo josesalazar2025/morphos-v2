@@ -61,8 +61,7 @@ def rag_lento(monkeypatch):
         time.sleep(BLOQUEO_S)
         return []
 
-    for nombre in ("recuperar", "recuperar_multi"):
-        monkeypatch.setattr(service, nombre, _recuperar_bloqueante)
+    monkeypatch.setattr(service, "recuperar_para_caso", _recuperar_bloqueante)
     monkeypatch.setattr(service, "_crear_cliente", lambda *_: ClienteInstantaneo())
 
 

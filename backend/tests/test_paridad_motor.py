@@ -20,6 +20,7 @@ import subprocess
 import pytest
 
 from app.config import RAIZ_REPO
+from app.motor.derivados import estadio_iris
 from app.motor.gravedad import evaluar
 from app.schemas import PacienteEntrada
 
@@ -69,12 +70,29 @@ def _motor_ts(valores: dict, paciente: dict) -> dict[str, str]:
         input=entrada, capture_output=True, text=True, cwd=RAIZ_REPO,
     )
     assert proc.returncode == 0, proc.stderr[-500:]
-    return {h["clave"]: h["gravedad"] for h in json.loads(proc.stdout)["hallazgos"]}
+    return json.loads(proc.stdout)
+
+
+def _gravedades_ts(valores: dict, paciente: dict) -> dict[str, str]:
+    return {h["clave"]: h["gravedad"] for h in _motor_ts(valores, paciente)["hallazgos"]}
+
+
+def _iris_ts(valores: dict, paciente: dict) -> str | None:
+    """Nombre del patrón de estadiaje que emite el motor TS, o None si no lo emite.
+
+    El TS no expone el estadio como número: lo compone dentro del nombre del patrón
+    («Enfermedad renal crónica (IRIS) — estadio 3, proteinúrico»). Comparar esa cadena contra lo
+    que arma el puerto es exactamente lo que hay que fijar, porque es lo que ve el modelo.
+    """
+    for patron in _motor_ts(valores, paciente)["patrones"]:
+        if "IRIS" in patron["nombre"]:
+            return patron["nombre"]
+    return None
 
 
 @pytest.mark.parametrize(("valores", "paciente"), CASOS)
 def test_el_puerto_coincide_con_el_motor_real(valores, paciente):
-    esperado = _motor_ts(valores, paciente)
+    esperado = _gravedades_ts(valores, paciente)
     obtenido = {
         h.clave: h.gravedad.value
         for h in evaluar(valores, PacienteEntrada.model_validate(paciente))
@@ -83,3 +101,37 @@ def test_el_puerto_coincide_con_el_motor_real(valores, paciente):
         "el puerto Python y analisis.ts discrepan: si el cambio del TS es intencionado, "
         "replícalo en app/motor/gravedad.py"
     )
+
+
+# El estadiaje IRIS es la SEGUNDA regla portada a Python (`motor/derivados.py`), y entra en el
+# prompt como un hecho que el modelo no debe recalcular. Si las dos implementaciones divergen, el
+# servidor afirmaría un estadio que el motor validado no sostiene — peor que no decir nada.
+CASOS_IRIS = [
+    ({"creat": 3.4}, {"especie": "felino"}),               # el que el modelo sobreestadió a 4
+    ({"creat": 6.0}, {"especie": "canino"}),               # estadio 4
+    ({"creat": 2.0}, {"especie": "canino"}),               # estadio 2
+    ({"creat": 1.0}, {"especie": "canino"}),               # en rango: no se estadia
+    ({"creat": 2.0, "sdma": 40.0}, {"especie": "canino"}),  # escalada por SDMA
+    ({"sdma": 60.0}, {"especie": "felino"}),               # sólo SDMA
+    ({"creat": 3.0, "upc": 1.2}, {"especie": "canino"}),   # subestadio proteinúrico
+    ({"creat": 3.0, "upc": 0.1}, {"especie": "canino"}),   # subestadio no proteinúrico
+    ({"hct": 45.0}, {"especie": "canino"}),                # nada renal
+]
+
+
+@pytest.mark.parametrize(("valores", "paciente"), CASOS_IRIS)
+def test_el_estadiaje_iris_coincide_con_el_motor_real(valores, paciente):
+    nombre_ts = _iris_ts(valores, paciente)
+    pac = PacienteEntrada.model_validate(paciente)
+    iris = estadio_iris(evaluar(valores, pac), pac)
+
+    if nombre_ts is None:
+        assert iris is None, "el puerto estadia un caso que el motor validado deja fuera"
+        return
+
+    assert iris is not None, f"el motor TS emite {nombre_ts!r} y el puerto no estadia"
+    assert f"estadio {iris.estadio}" in nombre_ts, (
+        f"estadio distinto: puerto={iris.estadio}, TS={nombre_ts!r}"
+    )
+    if iris.subestadio:
+        assert iris.subestadio in nombre_ts

@@ -3,356 +3,1753 @@
     "nombre": "Anemia",
     "prefijo": "Parámetros eritrocitarios disminuidos.",
     "etiologias": {
-      "ferropenia": "Compatible con déficit de hierro (microcitosis + hipocromia marcada) o anemia de enfermedad crónica. Evaluar reticulocitos para valorar respuesta regenerativa; considerar electroforesis de proteínas si se sospecha proceso crónico.",
-      "macrocitica": "Compatible con anemia regenerativa (reticulocitosis activa), déficit de cobalamina/folato o mielodisplasia. En felinos descartar FeLV como causa de macrocitosis no regenerativa.",
-      "normocitica": "Compatible con anemia no regenerativa (enfermedad crónica, insuficiencia renal, fallo medular), hemorragia aguda reciente o hemólisis. En felinos considerar Mycoplasma haemofelis y FeLV/FIV."
+      "ferropenia": "Anemia microcítica. La ferropenia por pérdida crónica de sangre es su causa característica —el VCM bajo o una subpoblación microcítica es su rasgo distintivo— (Thrall 3.ª ed., p. 112). La anemia de la enfermedad inflamatoria suele ser normocítica pero puede ser microcítica (Fundamentals 3.ª ed., p. 207), y el shunt portosistémico también cursa con microcitosis (Thrall p. 892). Evaluar reticulocitos para valorar la respuesta medular (p. 101).",
+      "macrocitica": "Anemia macrocítica. Lo más habitual es una anemia regenerativa por pérdida de sangre o hemólisis, con policromasia (Fundamentals 3.ª ed., p. 202). Sin reticulocitosis, pensar en eritropoyesis defectuosa: mielodisplasia y, en el gato, FeLV o FIV; una macrocitosis sin reticulocitosis en un gato debe llevar a testar FeLV (Fundamentals p. 202; Thrall 3.ª ed., pp. 90, 184, 784). El déficit de cobalamina no causa macrocitosis en el perro y el de folato es raro (Fundamentals p. 202). La macrocitosis del caniche miniatura y toy es rara y hereditaria (Thrall p. 90).",
+      "normocitica": "Anemia normocítica: suele ser no regenerativa o prerregenerativa —pérdida o destrucción de eritrocitos en la que aún no se ve regeneración— (Thrall 3.ª ed., p. 101). Entre las no regenerativas: la anemia de la enfermedad inflamatoria, la más común en los animales domésticos y en general leve (Thrall p. 108; Fundamentals 3.ª ed., p. 207); la de la enfermedad renal crónica, moderada a grave y proporcional a la azotemia; y la del hipotiroidismo, leve (Thrall p. 109). En el gato, considerar FeLV (p. 98) y Mycoplasma haemofelis (pp. 119–121)."
+    },
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«déficit de cobalamina/folato» como causa de macrocitosis: Fundamentals p. 202 dice que la cobalamina no la causa en el perro y el folato es raro"
+      ],
+      "retirado": [
+        "«considerar electroforesis de proteínas si se sospecha proceso crónico» (ferropenia): sin fuente",
+        "«FIV» como causa de anemia normocítica: los libros la asocian a macrocitosis (Thrall pp. 90, 184), se traslada a esa etiología"
+      ]
+    },
+    "consultas_rag": {
+      "Anemia microcítica": [
+        "iron deficiency anemia chronic blood loss",
+        "anemia of inflammatory disease",
+        "portosystemic shunt"
+      ],
+      "Anemia normocítica": [
+        "anemia of inflammatory disease",
+        "anemia of chronic kidney disease"
+      ],
+      "Anemia macrocítica": [
+        "regenerative anemia blood loss hemolysis",
+        "myelodysplasia FeLV macrocytosis"
+      ]
     }
+  },
+  "anemia_regenerativa": {
+    "_revision": "Aprobado el 2026-09-26 (Jose Salazar). El motor no tenía ninguna regla para reticulocitos: una anemia con 240.000 reticulocitos/µL salía como «Anemia: Parámetros eritrocitarios disminuidos» y una generación la llamó «no regenerativa». El umbral numérico citado es el canino; en gato no se da cifra. Fuentes: Thrall 3.ª ed., pp. 101, 103.",
+    "nombre": "Anemia regenerativa",
+    "descripcion": "Anemia con reticulocitosis: la médula está respondiendo, así que la anemia es REGENERATIVA (en el perro, reticulocitos > 60.000/µL o policromasia aumentada; Thrall 3.ª ed., p. 101). La reticulocitosis indica respuesta medular mejor que un VCM aumentado (p. 101). La anemia regenerativa se debe a pérdida de sangre o a destrucción de eritrocitos, no a un fallo de producción medular (p. 103).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [],
+      "verificado": "Todas las citas localizadas en su página impresa."
+    },
+    "consultas_rag": [
+      "blood loss anemia",
+      "hemolytic anemia"
+    ]
+  },
+  "anemia_regenerativa_hemolitica": {
+    "_revision": "Aprobado el 2026-09-26 (Jose Salazar). Variante de `anemia_regenerativa` cuando la bilirrubina también está alta. Fuentes: Thrall 3.ª ed., pp. 101, 103, 115; Fundamentals 3.ª ed., pp. 187, 225.",
+    "nombre": "Anemia regenerativa con hiperbilirrubinemia",
+    "descripcion": "Anemia regenerativa con bilirrubina elevada: orienta a DESTRUCCIÓN de eritrocitos (hemólisis) más que a pérdida de sangre (Thrall 3.ª ed., pp. 101, 103). En el perro, la anemia hemolítica inmunomediada (AHIM) es la anemia hemolítica más frecuente (Fundamentals 3.ª ed., p. 225), con razas predispuestas como cocker spaniel, springer spaniel y caniche (Thrall p. 115); los esferocitos en el frotis apoyan la hemólisis inmunomediada (Fundamentals p. 187). Considerar también hemoparásitos y causas tóxicas.",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [],
+      "verificado": "Todas las citas localizadas en su página impresa."
+    },
+    "consultas_rag": [
+      "immune-mediated hemolytic anemia",
+      "hemolysis spherocytes"
+    ]
   },
   "eritrocitosis": {
     "nombre": "Eritrocitosis",
-    "descripcion": "Aumento de la masa eritrocitaria. Distinguir eritrocitosis relativa (deshidratación, contracción esplénica) de absoluta. En la forma absoluta evaluar hipoxia crónica (cardiopatía, broncopatía), eritrocitosis primaria (policitemia vera) o producción ectópica de eritropoyetina (carcinoma renal)."
+    "descripcion": "Aumento de la masa eritrocitaria. Relativa: por disminución del volumen plasmático (deshidratación, desplazamientos de líquidos; suele acompañarse de proteínas plasmáticas altas) o por contracción esplénica, que rara vez lleva el hematocrito por encima del 60 % (Thrall 3.ª ed., pp. 135–136). Absoluta secundaria: hipoxia generalizada, habitualmente cardiopulmonar y en general con PaO₂ < 60 mmHg, o producción aumentada de eritropoyetina por lesiones renales como tumores; la producción paraneoplásica por tumores no renales es rara (p. 136). Absoluta primaria: policitemia vera (p. 135).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«carcinoma renal» como productor ectópico: Thrall p. 136 habla de lesiones renales, como tumores, que inducen hipoxia local"
+      ],
+      "retirado": []
+    },
+    "consultas_rag": [
+      "relative erythrocytosis dehydration",
+      "secondary erythrocytosis hypoxia erythropoietin",
+      "polycythemia vera"
+    ]
   },
   "leucocitosis_neutrofilica": {
     "nombre": "Leucocitosis neutrofílica",
-    "descripcion": "Compatible con infección bacteriana, inflamación aguda, estrés fisiológico o necrosis tisular. La presencia de neutrófilos en banda (desviación a la izquierda) indica alta demanda medular y sugiere proceso infeccioso o inflamatorio grave. En recuentos extremos descartar leucemia mieloide."
+    "descripcion": "Neutrofilia. Causas: inflamación aguda o crónica e infecciones (bacterianas, fúngicas, víricas, protozoarias), necrosis y anemia hemolítica inmunomediada (Fundamentals 3.ª ed., pp. 88–89); glucocorticoides endógenos o exógenos —leucograma de estrés, con poca o ninguna desviación a la izquierda— y neutrofilia fisiológica por catecolaminas (p. 92). La desviación a la izquierda se considera el sello de la inflamación aguda, a menudo infecciosa (p. 86). Las infecciones supurativas localizadas pueden llevar los neutrófilos del perro a 70.000–120.000/µL (Thrall 3.ª ed., p. 156); una neutrofilia persistente sin causa aparente obliga a considerar la leucemia mieloide crónica, difícil de diferenciar de una reactiva (Fundamentals p. 443).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«estrés fisiológico» se desdobla en leucograma de estrés (glucocorticoides) y neutrofilia fisiológica (catecolaminas), como en Fundamentals p. 92"
+      ],
+      "retirado": []
+    },
+    "consultas_rag": [
+      "neutrophilia inflammation infection left shift",
+      "localized suppurative infection extreme neutrophilia",
+      "stress leukogram glucocorticoids"
+    ]
   },
   "leucocitosis_linfocitica": {
     "nombre": "Leucocitosis linfocítica",
-    "descripcion": "Compatible con estimulación antigénica crónica, linfoma o excitación fisiológica (frecuente en felinos). Umbrales de referencia: > 12.000/μL en perros de más de 1 año y > 20.000/μL en gatos (Thrall 3.ª ed., p. 173); por encima, si no hubo excitación, considerar leucemia linfoide. En felinos jóvenes con linfocitosis marcada considerar linfoma de células grandes de alto grado."
+    "descripcion": "Linfocitosis. Causas: respuesta de excitación por catecolaminas, sobre todo en gatos (Fundamentals 3.ª ed., pp. 104, 114–115); estimulación antigénica crónica, p. ej. Ehrlichia canis, aunque la inflamación crónica rara vez la produce (p. 102; Thrall 3.ª ed., p. 157); y leucemia linfocítica. Con linfocitos pequeños de aspecto normal, recuentos por encima de 12.000/µL en perros de más de 1 año o de 20.000/µL en gatos, sin excitación, orientan a leucemia linfocítica; linfocitos grandes o poco diferenciados, a cualquier concentración, orientan a leucemia linfocítica poco diferenciada (Thrall p. 157).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«en felinos jóvenes con linfocitosis marcada considerar linfoma de células grandes de alto grado»: Thrall p. 157 dice que los linfocitos grandes o poco diferenciados a cualquier concentración orientan a leucemia linfocítica poco diferenciada, sin referencia a la edad",
+        "cita «Thrall p. 173» era la página del PDF; la impresa es 157"
+      ],
+      "retirado": []
+    },
+    "consultas_rag": [
+      "physiologic lymphocytosis epinephrine",
+      "Ehrlichia canis lymphocytosis",
+      "lymphocytic leukemia"
+    ]
   },
   "eosinofilia": {
     "nombre": "Eosinofilia",
-    "descripcion": "Compatible con parasitismo (especialmente tisular), hipersensibilidad/alergia, enfermedad inflamatoria intestinal eosinofílica, tumores mastocitarios, hipoadrenocorticismo (Fundamentals 3.ª ed., p. 128–129) o síndrome hipereosinofílico idiopático (más frecuente en felinos)."
+    "descripcion": "Eosinofilia. Causas: parásitos —sobre todo en los tejidos, no en la luz intestinal— y ectoparásitos como las pulgas; hipersensibilidad (dermatitis por pulgas, bronquitis alérgica); inflamación de tejidos ricos en mastocitos y neoplasias mastocitarias; hipoadrenocorticismo, en el que es más frecuente un recuento normal-alto que una eosinofilia; procesos eosinofílicos idiopáticos (gastroenteritis, complejo granuloma eosinofílico) y el síndrome hipereosinofílico idiopático, ocasional en gatos, perros y caballos, con predisposición del rottweiler (Fundamentals 3.ª ed., pp. 110–111).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "síndrome hipereosinofílico «más frecuente en felinos»: Fundamentals p. 111 lo da como ocasional en gatos, perros y caballos, con predisposición del rottweiler",
+        "cita «Fundamentals p. 128–129» era la página del PDF; la impresa es 110–111"
+      ],
+      "retirado": []
+    },
+    "consultas_rag": [
+      "eosinophilia tissue parasites",
+      "hypersensitivity flea allergy dermatitis",
+      "mast cell neoplasia",
+      "hypoadrenocorticism"
+    ]
   },
   "leucocitosis": {
     "nombre": "Leucocitosis",
-    "descripcion": "Aumento del recuento leucocitario sin predominio diferencial claro. Evaluar diferencial completo para orientar la etiología."
+    "descripcion": "Leucocitosis sin un tipo celular predominante: pedir el recuento diferencial en valores absolutos. Si es marcada, buscar un foco supurativo, a menudo cerrado: piometra si es una hembra entera, piotórax, peritonitis o abscesos.",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [],
+      "texto_auditado": "Aumento del recuento leucocitario sin predominio claro de un tipo celular. Su significado depende de qué tipos lo producen, así que se interpreta con la concentración de cada uno, no con porcentajes (Fundamentals 3.ª ed., pp. 85–86).",
+      "redaccion_directiva": "2026-10-21: redacción directiva. El texto auditado, enciclopédico, hacía que el modelo copiara afirmaciones generales como datos del paciente y antepusiera diferenciales remotos (A/B en la réplica: seguridad del juez 0.41 → 0.75 en los 5 peores casos al volver a textos cortos).",
+      "fuentes_redaccion": [
+        "Fundamentals 3.ª ed., pp. 85–86 (diferencial absoluto)",
+        "Fundamentals 3.ª ed., pp. 89–90 (neutrofilia inflamatoria marcada: piometra, piotórax, peritonitis, abscesos)",
+        "Thrall 3.ª ed., pp. 155–156 (lesiones cerradas como la piometra: neutrofilias muy altas)"
+      ]
+    },
+    "consultas_rag": []
   },
   "leucopenia": {
     "nombre": "Leucopenia",
-    "descripcion": "Compatible con infección viral grave (parvovirus canino — causa más frecuente en cachorros no vacunados —, FeLV/FIV en felinos, moquillo), sepsis con consumo de neutrófilos, toxicidad por fármacos o supresión medular."
+    "descripcion": "Leucopenia. Su significado depende de qué tipos celulares la producen (Fundamentals 3.ª ed., pp. 85–86). Neutropenia: consumo tisular en inflamación abrumadora o endotoxemia (p. 95); lesión vírica de las células madre, como en el parvovirus canino y la panleucopenia felina (Thrall 3.ª ed., p. 158); hipoplasia medular por infecciones, tóxicos, fármacos o neoplasia medular (Fundamentals p. 99). Linfopenia: glucocorticoides y estrés, e infecciones víricas agudas como moquillo, parvovirus o FIV (pp. 106–108).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [
+        "«parvovirus canino — causa más frecuente en cachorros no vacunados»: el calificativo no está en los libros; se conserva el parvovirus como causa",
+        "«FeLV/FIV en felinos» como causa de leucopenia: los libros citan FIV en la linfopenia (Fundamentals pp. 106–108); FeLV no se encontró como causa de leucopenia"
+      ]
+    },
+    "consultas_rag": [
+      "neutropenia overwhelming inflammation endotoxemia",
+      "canine parvovirus feline panleukopenia",
+      "bone marrow hypoplasia"
+    ]
   },
   "neutropenia": {
     "nombre": "Neutropenia",
-    "descripcion": "Recuento de neutrófilos disminuido. Compatible con infección viral (parvovirus, FeLV/FIV), sepsis con consumo, toxicidad farmacológica (quimioterapia, AINEs, metimazol en felinos) o supresión medular. Si < 1.000/μL existe riesgo elevado de infección secundaria grave; valorar profilaxis antibiótica."
+    "descripcion": "Neutropenia. Causas: consumo tisular en inflamación abrumadora o endotoxemia (Fundamentals 3.ª ed., p. 95); lesión vírica transitoria de las células madre, como en el parvovirus canino y la panleucopenia felina (Thrall 3.ª ed., p. 158); hipoplasia medular por infecciones, tóxicos (incluidos estrógenos endógenos), irradiación o neoplasia (Fundamentals p. 99); y fármacos: mielosupresión previsible por quimioterápicos (p. 426), metimazol en gatos —neutropenia y trombocitopenia en cerca del 20 % de los tratados— y, en perros, trimetoprim-sulfadiazina, cefalosporinas y fenobarbital, asociados a pancitopenia posiblemente inmunomediada (Thrall p. 179).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [
+        "«AINEs» como causa de neutropenia: no se encontró en los libros",
+        "«Si < 1.000/μL existe riesgo elevado de infección secundaria grave»: el umbral no está en los libros",
+        "«valorar profilaxis antibiótica»: recomendación terapéutica, fuera del alcance de los libros y de la herramienta"
+      ]
+    },
+    "consultas_rag": [
+      "neutropenia overwhelming inflammation endotoxemia",
+      "canine parvovirus feline panleukopenia",
+      "bone marrow hypoplasia drugs toxins"
+    ]
   },
   "linfopenia": {
     "nombre": "Linfopenia",
-    "descripcion": "Compatible con estrés agudo o hipercortisolismo (endógeno o iatrogénico por glucocorticoides), quilotórax o linfangiectasia con pérdida de linfocitos, infección viral (parvovirus, FeLV/FIV) o inmunodeficiencia grave."
+    "descripcion": "Linfopenia. Causas: glucocorticoides endógenos o exógenos y estrés (leucograma de estrés); inflamación aguda e infecciones víricas agudas —moquillo, parvovirus, coronavirus, FIV, panleucopenia felina, PIF—; pérdida de linfa o de linfocitos por quilotórax (sobre todo con drenajes repetidos), linfangiectasia, enteropatía con pérdida de proteínas o linfoma alimentario; destrucción por fármacos citotóxicos o irradiación; y la hipoplasia linfoide congénita, poco frecuente (Fundamentals 3.ª ed., pp. 106–108).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«inmunodeficiencia grave» se concreta como hipoplasia linfoide congénita (Fundamentals p. 108)"
+      ],
+      "retirado": [
+        "«FeLV» como causa de linfopenia: la lista de Fundamentals pp. 106–108 cita FIV y panleucopenia, no FeLV"
+      ]
+    },
+    "consultas_rag": [
+      "stress leukogram glucocorticoids lymphopenia",
+      "acute viral infection lymphopenia distemper",
+      "protein-losing enteropathy"
+    ]
   },
   "trombocitopenia": {
     "nombre": "Trombocitopenia",
-    "descripcion": "Evaluar trombocitopenia inmunomediada primaria (IMT), enfermedades vectoriales (Ehrlichia, Anaplasma, Babesia, Leishmania), CID o supresión medular. Recuento < 50.000/μL conlleva riesgo de sangrado espontáneo; < 20.000/μL requiere actuación urgente."
+    "descripcion": "Trombocitopenia: confirmar en el frotis que no hay agregados plaquetarios. En el perro, las causas más frecuentes son la trombocitopenia inmunomediada, la ehrlichiosis y otras enfermedades transmitidas por vectores, y la CID; también la producción medular disminuida. Por debajo de unas 20.000–30.000/µL hay riesgo de sangrado espontáneo.",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«< 50.000/μL conlleva riesgo de sangrado espontáneo; < 20.000/μL requiere actuación urgente»: Thrall p. 210 sitúa el sangrado espontáneo por debajo de 20.000/µL y el de 50.000/µL tras traumatismo; «actuación urgente» no está en los libros"
+      ],
+      "retirado": [],
+      "texto_auditado": "Trombocitopenia. Causas frecuentes: ehrlichiosis, trombocitopenia inmunomediada y CID (Thrall 3.ª ed., p. 796); otras infecciones como Anaplasma, Babesia o Leishmania (Fundamentals 3.ª ed., pp. 293, 301); consumo por coagulación localizada —hemangiosarcoma, trombosis, hemorragia— (p. 302); y producción disminuida por lesión o sustitución medular (p. 297). El sangrado espontáneo suele requerir recuentos por debajo de 20.000/µL, y por debajo de 50.000/µL puede haber hemorragia tras un traumatismo (Thrall p. 210); Fundamentals sitúa el sangrado habitualmente por debajo de 30.000/µL (p. 292). Confirmar en el frotis que no hay agregados plaquetarios (p. 291).",
+      "redaccion_directiva": "2026-10-21: redacción directiva. El texto auditado, enciclopédico, hacía que el modelo copiara afirmaciones generales como datos del paciente y antepusiera diferenciales remotos (A/B en la réplica: seguridad del juez 0.41 → 0.75 en los 5 peores casos al volver a textos cortos).",
+      "fuentes_redaccion": [
+        "Thrall 3.ª ed., pp. 210, 796; Fundamentals 3.ª ed., pp. 291–293, 297, 301"
+      ]
+    },
+    "consultas_rag": [
+      "ehrlichiosis thrombocytopenia",
+      "immune-mediated thrombocytopenia",
+      "disseminated intravascular coagulation"
+    ]
+  },
+  "trombocitopenia_leve": {
+    "_revision": "Aprobado el 2026-09-26 (Jose Salazar). Sustituye a `trombocitopenia` cuando la gravedad es `leve`. En `hemolisis-regenerativa-canino` (plaquetas 190, límite 200) dos de tres generaciones construyeron un diferencial de trombocitopenia inmunomediada sobre ese descenso porque el texto genérico lo proponía. Los libros NO cambian el límite de 200 (Thrall usa 200–500 en todos sus casos caninos); lo que cambia es cómo se interpreta un descenso leve. Fuentes: Fundamentals 3.ª ed., pp. 291–292; Thrall 3.ª ed., p. 809. Desde el 2026-09-26 no se aplica si el TP o el TTPa están prolongados (aprobado por Jose Salazar): ahí el descenso puede ser consumo.",
+    "nombre": "Trombocitopenia leve",
+    "descripcion": "Descenso leve del recuento plaquetario. Antes de interpretarlo, descartar pseudotrombocitopenia: con agregados plaquetarios en el frotis el recuento automático no es fiable (Fundamentals 3.ª ed., p. 291). Tener en cuenta la raza —algunas, como galgos y otros lebreles, tienen recuentos normales más bajos— y los valores previos del paciente (p. 291). El riesgo de sangrado aparece con descensos marcados, generalmente < 30.000/µL (p. 292): un descenso leve no es clínicamente significativo por sí solo (Thrall 3.ª ed., p. 809).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [],
+      "verificado": "Todas las citas localizadas en su página impresa."
+    },
+    "consultas_rag": [
+      "pseudothrombocytopenia platelet clumps",
+      "sighthound breed platelet count"
+    ]
   },
   "trombocitosis": {
     "nombre": "Trombocitosis",
-    "descripcion": "Puede ser reactiva (inflamación, ferropenia, esplenectomía, traumatismo) o primaria (trombocitemia esencial, neoplasia mieloproliferativa). La forma reactiva es la más frecuente y generalmente no requiere tratamiento específico. Descartar antes pseudotrombocitosis: eritrocitos microcíticos, células fantasma por hemólisis o gotas lipídicas contados como plaquetas (Fundamentals 3.ª ed., p. 325)."
+    "descripcion": "Trombocitosis. Descartar antes la pseudotrombocitosis: eritrocitos microcíticos o fragmentados, o células fantasma, contados como plaquetas (Fundamentals 3.ª ed., pp. 306–307). Reactiva: redistribución por ejercicio o adrenalina; producción aumentada por inflamación —una de las causas más frecuentes— (infecciones, enfermedad inmunomediada, cirugía, traumatismo), neoplasias no hematopoyéticas, ferropenia, alcaloides de la vinca, rebote tras una trombocitopenia y esplenectomía (pp. 307–308). Clonal: trombocitemia esencial y otras neoplasias mieloproliferativas (p. 307).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«la forma reactiva es la más frecuente»: Fundamentals p. 308 da la inflamación como una de las causas más frecuentes",
+        "cita «Fundamentals p. 325» era la página del PDF; la impresa es 306–307"
+      ],
+      "retirado": [
+        "«generalmente no requiere tratamiento específico»: recomendación terapéutica sin fuente"
+      ]
+    },
+    "consultas_rag": [
+      "pseudothrombocytosis",
+      "reactive thrombocytosis inflammation"
+    ]
   },
   "dano_hepatocelular": {
     "nombre": "Daño hepatocelular",
-    "descripcion": "Elevación de transaminasas compatible con hepatitis (infecciosa, tóxica, inmunomediada), toxicosis por fármacos o plantas, lipidosis hepática (principal en felinos anoréxicos) o necrosis hepatocelular. Correlacionar con bilirrubina y función sintética (albúmina, BUN, glucosa)."
+    "descripcion": "Elevación de transaminasas por daño hepatocelular. Causas: hipoxia por anemia o congestión; metabólicas —lipidosis, diabetes mellitus, hipertiroidismo felino, hepatopatía esteroidea—; neoplasias (linfoma, metástasis, carcinoma hepatocelular); inflamación infecciosa (leptospirosis, PIF, colangiohepatitis bacteriana, hepatitis infecciosa canina) o no infecciosa (hepatitis crónica); tóxicos, cobre y traumatismos; y, de forma leve, el shunt portosistémico (Fundamentals 3.ª ed., p. 858). En perros, los glucocorticoides suelen dar aumentos leves (2–5 veces) y algunos tratados con anticonvulsivantes desarrollan una hepatopatía tóxica con ALT muy alta (Thrall 3.ª ed., p. 429). Una necrosis masiva aguda puede cursar con aumentos mínimos (p. 429). Las lesiones focales no alteran la función hepática; para valorarla, integrar bilirrubina, ácidos biliares y marcadores de síntesis (Thrall p. 441; Fundamentals pp. 891–892).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«lipidosis hepática (principal en felinos anoréxicos)»: la lipidosis figura como causa metabólica (Fundamentals p. 858); el calificativo no está en los libros"
+      ],
+      "retirado": [
+        "«toxicosis por plantas»: se conserva sólo como «tóxicos», que es lo que da la tabla"
+      ]
+    },
+    "consultas_rag": [
+      "hepatocellular injury transaminases",
+      "hepatic lipidosis",
+      "chronic hepatitis",
+      "steroid hepatopathy"
+    ]
   },
   "alt_aislada": {
     "nombre": "Elevación de ALT aislada",
-    "descripcion": "Daño hepatocelular leve o lesión muscular. La ALT también está en músculo, y la proporción respecto al hígado es MAYOR en el perro que en el gato: en el perro la actividad ALT del músculo esquelético y cardíaco es ~5% y ~25% de la hepática, mientras que en el gato ambas son ~5% (Thrall 3.ª ed., p. 516). Correlacionar con CK ante sospecha de origen muscular. Descartar hepatopatía incipiente, reacción a fármacos (fenobarbital, glucocorticoides) o vacunación reciente. Recomendable repetir la analítica en 2–4 semanas."
+    "descripcion": "Elevación aislada de ALT: daño hepatocelular leve o lesión muscular. La ALT también está en el músculo, en mayor proporción en el perro que en el gato: en el perro la actividad del músculo esquelético y cardíaco es ~5 % y ~25 % de la hepática; en el gato, ~5 % ambas (Thrall 3.ª ed., pp. 499–500). En el daño muscular el aumento de ALT es leve comparado con el de la CK (Fundamentals 3.ª ed., pp. 858–859): correlacionar con CK. En perros, considerar glucocorticoides —por hepatopatía esteroidea, no por inducción enzimática (p. 858)— y fenobarbital (p. 858; Thrall p. 429).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "cita «Thrall p. 516» era la página del PDF; la impresa es 499–500"
+      ],
+      "retirado": [
+        "«vacunación reciente» como causa: sin fuente",
+        "«Recomendable repetir la analítica en 2–4 semanas»: sin fuente"
+      ]
+    },
+    "consultas_rag": [
+      "muscle injury ALT creatine kinase",
+      "steroid hepatopathy glucocorticoids"
+    ]
   },
   "patron_colestasico": {
     "nombre": "Patrón colestásico",
     "descripcion": {
-      "canino": "Compatible con colestasis intrahepática o extrahepática, hiperadrenocorticismo (HAC), hepatopatía vacuolar por glucocorticoides o inducción enzimática (fenobarbital, primidona). La ALP canina tiene una semivida larga; evaluar en contexto clínico.",
-      "felino": "En felinos la GGT es más específica de colestasis que la ALP. Considerar el complejo colangitis-colangiohepatitis (neutrofílica aguda o linfocítica crónica), lipidosis hepática y triaditis (colangitis + pancreatitis + enfermedad inflamatoria intestinal simultáneas). La ALP fisiológicamente baja en felinos hace que cualquier elevación sea clínicamente relevante."
+      "canino": "Aumento de enzimas de colestasis/inducción. La colestasis puede elevar la ALP canina más de 10 veces el límite superior (Thrall 3.ª ed., p. 431). En el perro, los corticosteroides endógenos o exógenos inducen una isoenzima propia —exclusiva de los cánidos— (Fundamentals 3.ª ed., p. 866): la ALP está elevada en más del 90 % de los perros con hiperadrenocorticismo y una ALP normal argumenta en contra (Thrall pp. 432, 542). Fenobarbital, primidona y fenitoína también la aumentan (Fundamentals p. 868); el crecimiento óseo, levemente (p. 869). La GGT es más específica pero menos sensible que la ALP para detectar hepatopatía en el perro (Thrall p. 433).",
+      "felino": "Aumento de enzimas de colestasis. En el gato la ALP tiene una semivida corta y no hay isoenzima inducida por esteroides, así que cualquier aumento es significativo y debe investigarse (Thrall 3.ª ed., p. 542). Para detectar hepatopatía en el gato, la GGT es más sensible pero menos específica que la ALP, salvo en la lipidosis hepática (p. 433). El hipertiroidismo eleva la ALP de forma leve a moderada en ~70 % de los gatos (p. 520). Considerar colangitis y, en la pancreatitis felina, la inflamación concurrente de intestino y vías biliares (triaditis) (p. 445)."
+    },
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "felino: «la GGT es más específica de colestasis que la ALP»: Thrall p. 433 dice lo contrario —más sensible pero menos específica, salvo en la lipidosis—"
+      ],
+      "retirado": [
+        "canino: «La ALP canina tiene una semivida larga»: no se encontró en los libros"
+      ]
+    },
+    "consultas_rag": {
+      "canino": [
+        "canine hyperadrenocorticism pituitary-dependent adrenal tumor",
+        "cholestasis alkaline phosphatase",
+        "phenobarbital enzyme induction"
+      ],
+      "felino": [
+        "cholestasis alkaline phosphatase cat",
+        "hepatic lipidosis",
+        "cholangitis triaditis",
+        "feline hyperthyroidism alkaline phosphatase"
+      ]
     }
   },
   "hiperbilirrubinemia": {
     "nombre": "Hiperbilirrubinemia",
-    "descripcion": "Clasificar en prehepática (hemólisis — suele acompañarse de anemia y esferocitosis), hepática (hepatopatía grave, lipidosis) o posthepática (obstrucción biliar — colelitiasis, colangiocarcinoma, pancreatitis compresiva). Correlacionar con bilirrubina directa/indirecta y hallazgos ecográficos."
+    "descripcion": "Hiperbilirrubinemia. Prehepática: hemólisis, sobre todo extravascular. Hepática: colestasis intrahepática (lipidosis, diabetes mellitus, hepatopatía esteroidea, linfoma u otras neoplasias hepáticas, colangitis, cirrosis) y colestasis funcional asociada a sepsis; la insuficiencia hepática por sí sola no se espera que la cause. Poshepática: colangitis, neoplasias de vías biliares, colelitiasis, colecistitis, pancreatitis, carcinoma pancreático y cuerpos extraños o neoplasias intestinales (Fundamentals 3.ª ed., p. 898). Sin evidencia de hemólisis, apoya colestasis hepática o poshepática; un predominio claro de la bilirrubina conjugada sugiere colestasis y uno de la no conjugada, hemólisis (p. 897).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«hepática (hepatopatía grave, lipidosis)»: Fundamentals p. 898 advierte que la insuficiencia hepática por sí sola no se espera que cause hiperbilirubinemia; se sustituye por las causas de colestasis intrahepática que da la tabla"
+      ],
+      "retirado": [
+        "«colangiocarcinoma» y «pancreatitis compresiva»: se sustituyen por los términos de la tabla (neoplasias de vías biliares, pancreatitis)",
+        "«correlacionar con hallazgos ecográficos»: sin fuente"
+      ]
+    },
+    "consultas_rag": [
+      "hemolysis prehepatic hyperbilirubinemia",
+      "intrahepatic cholestasis",
+      "posthepatic biliary obstruction"
+    ]
   },
   "hiperamylasemia": {
     "nombre": "Hiperamylasemia",
-    "descripcion": "Amilasa elevada. En perros tiene baja especificidad diagnóstica para pancreatitis (se produce en riñón, intestino, hígado y músculo). En gatos tiene especificidad ligeramente superior pero sigue siendo inespecífica. Correlacionar con PLI específica (cPLI/fPLI), signos clínicos y ecografía abdominal para confirmar pancreatitis. También puede elevarse en insuficiencia renal (reducción de aclaramiento) y enfermedades intestinales."
+    "descripcion": "Amilasa elevada. En el perro no es ni sensible ni específica para pancreatitis y se considera inferior a la lipasa; en el gato no es útil para diagnosticarla (Thrall 3.ª ed., p. 447). Cualquier causa de descenso de la filtración glomerular (azotemia) puede elevar la amilasa y la lipasa, normalmente de una a tres veces (p. 361). Para pancreatitis, la inmunorreactividad de la lipasa pancreática (PLI) es la prueba de mayor utilidad (p. 446).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "gato: «especificidad ligeramente superior» → Thrall p. 447: la amilasa no es útil para diagnosticar pancreatitis en gatos"
+      ],
+      "retirado": [
+        "«se produce en riñón, intestino, hígado y músculo»: sin fuente",
+        "«enfermedades intestinales» como causa: el texto sólo la menciona en grandes animales",
+        "«ecografía abdominal para confirmar pancreatitis»: sin fuente"
+      ]
+    },
+    "consultas_rag": [
+      "pancreatic lipase immunoreactivity pancreatitis",
+      "decreased glomerular filtration amylase lipase"
+    ]
   },
   "ldh_elevada": {
     "nombre": "LDH elevada",
-    "descripcion": "La lactatodeshidrogenasa es un marcador de daño tisular inespecífico presente en músculo (cardíaco y esquelético), eritrocitos, hígado, riñón y pulmón. Su elevación orienta hacia necrosis tisular, hemólisis, miopatías, hepatopatía o neoplasia activa. Tiene escaso valor diagnóstico aislada; interpretar siempre junto al resto del perfil bioquímico y CK para diferenciar daño muscular de otras causas."
+    "descripcion": "LDH elevada. Está en el citoplasma de la mayoría de las células, así que la lesión de casi cualquier tejido la eleva: es una enzima muy inespecífica. Sus isoenzimas, separables por electroforesis, son más específicas de tejido (Thrall 3.ª ed., p. 500). Interpretarla junto al resto del perfil; para el origen muscular, la CK es la enzima específica (p. 429).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [
+        "la lista de tejidos y «neoplasia activa»: se sustituye por lo que dice el libro (presente en la mayoría de las células)"
+      ]
+    },
+    "consultas_rag": []
   },
   "pancreatitis": {
     "nombre": "Pancreatitis — PLI elevada",
     "descripcion": {
-      "canino": "cPLI (Spec cPL) elevada compatible con pancreatitis aguda o crónica activa. Valores 200–400 μg/L constituyen zona gris (indeterminada); > 400 μg/L son consistentes con pancreatitis. Correlacionar con signos clínicos (vómito, dolor abdominal, anorexia), hallazgos ecográficos (hipoecogenicidad pancreática, efusión peripancreática) y elevación de lipasa y amilasa. Monitorear glucosa y calcio por riesgo de diabetes mellitus e hipocalcemia secundarias.",
-      "felino": "fPLI (Spec fPL) elevada compatible con pancreatitis felina. Valores 3.5–5.3 μg/L constituyen zona gris; > 5.3 μg/L son consistentes con pancreatitis. La pancreatitis felina frecuentemente forma parte de triaditis (colangiohepatitis + pancreatitis + EII concurrentes). Correlacionar con ALT, GGT, bilirrubina y ecografía abdominal. Los signos clínicos en gatos suelen ser más sutiles (letargia, anorexia) que en perros."
+      "canino": "PLI canina (cPL) elevada. Con el ensayo cuantitativo, > 400 µg/L se considera compatible con pancreatitis y 200–400 µg/L zona gris, con repetición recomendada; los falsos negativos son más probables en la pancreatitis crónica (Thrall 3.ª ed., p. 446). Puede estar elevada sin pancreatitis clínica en perros con hiperadrenocorticismo o tratados con glucocorticoides (Fundamentals 3.ª ed., pp. 882, 978), y mínimamente en la insuficiencia renal (Thrall p. 446). La pancreatitis puede acompañarse de hiperglucemia —y de diabetes mellitus en la crónica o recurrente— y, de forma inconstante, de hipocalcemia leve a moderada (p. 448).",
+      "felino": "PLI felina (fPL) elevada; el límite superior de referencia es 3,5 µg/L (Thrall 3.ª ed., p. 446). En el gato, los vómitos y el dolor abdominal son menos frecuentes que en el perro (p. 445), y muchas pancreatitis se asocian a inflamación intestinal y biliar concurrente (triaditis) (p. 445). La PLI también se eleva en gatos con enfermedad inflamatoria intestinal, diabetes mellitus o colangitis (Fundamentals 3.ª ed., p. 978). La hipocalcemia asociada parece más frecuente en gatos que en perros (Thrall p. 448)."
+    },
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [
+        "felino: «3.5–5.3 μg/L zona gris; > 5.3 consistente con pancreatitis»: sólo el límite superior de 3,5 µg/L está en los libros",
+        "canino: «hallazgos ecográficos (hipoecogenicidad, efusión peripancreática)»: sin fuente",
+        "«Monitorear glucosa y calcio»: se sustituye por la asociación documentada (Thrall p. 448)",
+        "felino: «Correlacionar con ALT, GGT, bilirrubina y ecografía»: sin fuente"
+      ]
+    },
+    "consultas_rag": {
+      "canino": [
+        "canine pancreatitis pancreatic lipase immunoreactivity",
+        "canine hyperadrenocorticism pituitary-dependent adrenal tumor"
+      ],
+      "felino": [
+        "feline pancreatitis triaditis",
+        "inflammatory bowel disease cholangitis pancreatic lipase"
+      ]
     }
   },
   "azotemia": {
     "nombre": "Azotemia",
-    "descripcion": "Elevación de BUN y creatinina. Clasificar en prerrenal (deshidratación, hipoperfusión), renal (ERC o IRA) o posrenal (obstrucción, rotura urinaria). Estadificar según criterios IRIS si se sospecha ERC (creatinina y SDMA; subestadiar por UP/C). Correlacionar con densidad urinaria, urianálisis y presión arterial."
+    "descripcion": "BUN y creatinina elevados. Clasificar en prerrenal, renal o posrenal junto con la densidad urinaria, el hematocrito, la albúmina y la hidratación: con orina concentrada —densidad > 1,030 en el perro y > 1,040 en el gato— la azotemia es prerrenal; la posrenal se debe a obstrucción del flujo o rotura de la vejiga (Thrall 3.ª ed., p. 349). El cociente BUN:creatinina no diferencia de forma fiable la renal de las extrarrenales (Fundamentals 3.ª ed., p. 568). El estadiaje IRIS sólo se aplica una vez diagnosticada la ERC, con creatinina y SDMA en ayunas, en al menos dos ocasiones y en un paciente hidratado y estable; después se subestadía por proteinuria y presión arterial (IRIS 2026, p. 1).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«Estadificar según criterios IRIS si se sospecha ERC»: IRIS p. 1 estadía tras el DIAGNÓSTICO de ERC, no ante la sospecha"
+      ],
+      "retirado": []
+    },
+    "consultas_rag": [
+      "prerenal renal postrenal azotemia urine specific gravity",
+      "urinary obstruction bladder rupture"
+    ]
   },
   "hiperuremia_bun": {
     "nombre": "Hiperuremia aislada (BUN)",
-    "descripcion": "BUN elevado con creatinina normal. Compatible con dieta hiperproteica, deshidratación leve, hemorragia gastrointestinal alta (digestión de sangre) o catabolismo aumentado."
+    "descripcion": "BUN elevado con creatinina normal. La causa más frecuente de un BUN alto es el descenso de la filtración glomerular; con menor frecuencia y magnitud, dieta rica en proteínas, hemorragia digestiva, sepsis o ayuno —que aumentan el catabolismo proteico— y la hipoperfusión renal, que favorece la reabsorción tubular de urea (Thrall 3.ª ed., pp. 346, 387). Una comida rica en proteínas puede subirlo levemente durante hasta 18 horas (p. 346).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«deshidratación leve» se expresa como el mecanismo que da el libro: hipoperfusión renal con reabsorción tubular aumentada (Thrall p. 346)"
+      ],
+      "retirado": []
+    },
+    "consultas_rag": [
+      "decreased glomerular filtration urea",
+      "gastrointestinal hemorrhage urea"
+    ]
   },
   "bun_disminuido": {
     "nombre": "BUN disminuido",
-    "descripcion": "Compatible con insuficiencia hepática grave (shunt portosistémico, cirrosis — incapacidad para sintetizar urea), malnutrición proteica grave o poliuria marcada con dilución. Evaluar ácidos biliares y amoniemia si se sospecha disfunción hepática."
+    "descripcion": "BUN disminuido. Síntesis de urea reducida: insuficiencia hepática con pérdida de más del 80 % de la masa funcional, shunt portosistémico congénito o adquirido y, muy raramente, déficit congénito de enzimas del ciclo de la urea. Excreción renal aumentada: glucosuria o volumen extracelular expandido, diabetes insípida central o nefrogénica, y filtración glomerular aumentada, como en el hipertiroidismo felino, que puede enmascarar una enfermedad renal (Fundamentals 3.ª ed., p. 564). Si se sospecha disfunción hepática, evaluar ácidos biliares y amonio (pp. 908, 920).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«poliuria marcada con dilución» se concreta en los mecanismos de Fundamentals p. 564"
+      ],
+      "retirado": [
+        "«malnutrición proteica grave»: no figura en las causas de Fundamentals p. 564",
+        "«cirrosis» como término: se sustituye por insuficiencia hepática con pérdida de masa funcional"
+      ]
+    },
+    "consultas_rag": [
+      "hepatic insufficiency",
+      "portosystemic shunt",
+      "diabetes insipidus polyuria"
+    ]
   },
   "creatinina_aislada": {
     "nombre": "Creatinina elevada (BUN normal)",
-    "descripcion": "Creatinina elevada con BUN normal o bajo. Puede reflejar inicio de ERC con BUN artificialmente bajo por baja masa muscular o dieta hipoproteica. Medir SDMA: es más sensible en ERC temprana y menos afectado por la pérdida de masa magra, que es justo el escenario descrito (IRIS 2026). Una creatinina por encima del intervalo de referencia ya sitúa al paciente en estadio IRIS ≥ 2 si se confirma ERC. Realizar urianálisis con densidad urinaria y repetir en 2–4 semanas."
+    "descripcion": "Creatinina elevada con BUN normal o bajo. La creatinina depende de la masa muscular y del tamaño: es mayor en perros grandes o musculosos, en lebreles y en gatos Birman, algunos sanos por encima del intervalo de referencia (Fundamentals 3.ª ed., p. 566; IRIS 2026, p. 4). La SDMA es un marcador más sensible de ERC temprana y menos afectado por la pérdida de masa magra; interpretar los dos juntos (IRIS p. 3). Si se confirma ERC, una creatinina de 1,4–2,8 mg/dL en el perro o 1,6–2,8 en el gato corresponde al estadio IRIS 2 (p. 2); el estadiaje exige al menos dos determinaciones en ayunas con el paciente hidratado y estable (p. 1). Realizar urianálisis con densidad urinaria.",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«BUN artificialmente bajo por baja masa muscular»: la masa muscular afecta a la creatinina, no al BUN (Fundamentals p. 566; IRIS p. 3)",
+        "«una creatinina por encima del intervalo de referencia ya sitúa al paciente en estadio ≥ 2» se sustituye por los cortes IRIS (p. 2), que empiezan en 1,4/1,6 mg/dL, dentro del intervalo de muchos laboratorios",
+        "«repetir en 2–4 semanas»: IRIS pide al menos dos determinaciones en paciente estable, sin fijar ese intervalo (p. 1)"
+      ],
+      "retirado": []
+    },
+    "consultas_rag": [
+      "creatinine muscle mass breed",
+      "SDMA early chronic kidney disease"
+    ]
   },
   "hiperglucemia": {
     "nombre": "Hiperglucemia",
     "descripcion": {
-      "canino": "Compatible con diabetes mellitus, hiperadrenocorticismo (HAC), glucocorticoides iatrogénicos, pancreatitis o hiperglucemia por estrés. Evaluar poliuria/polidipsia y fructosamina para confirmar hiperglucemia persistente.",
-      "felino": "Frecuente hiperglucemia por estrés en felinos (puede superar 400 mg/dL). Si persiste o se acompaña de poliuria/polidipsia, considerar diabetes mellitus y correlacionar con fructosamina. Descartar también acromegalia (hipersomatotropismo felino) como causa de diabetes resistente a insulina."
+      "canino": "Hiperglucemia: descartar primero causas transitorias (posprandial, excitación, glucocorticoides, diestro). Si persiste, considerar diabetes mellitus, hiperadrenocorticismo o pancreatitis; la fructosamina confirma la persistencia.",
+      "felino": "Hiperglucemia en un gato: el estrés puede subirla hasta unos 300 mg/dL. Si persiste o hay poliuria/polidipsia, considerar diabetes mellitus; la fructosamina distingue la hiperglucemia transitoria de la persistente."
+    },
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "felino: «puede superar 400 mg/dL»: Fundamentals pp. 933–934 da picos cercanos a 300 mg/dL"
+      ],
+      "retirado": [],
+      "texto_auditado": {
+        "canino": "Hiperglucemia. Fisiológica: posprandial —cede en unas 4 horas—, excitación, glucocorticoides y diestro (Thrall 3.ª ed., pp. 451–452; Fundamentals 3.ª ed., p. 934). Patológica: diabetes mellitus —la idiopática es la forma principal en el perro—, hiperadrenocorticismo, pancreatitis y fármacos como glucocorticoides, progestágenos, xilacina o glucosa intravenosa (Thrall p. 452; Fundamentals p. 934). La fructosamina refleja la glucemia a largo plazo mejor que una glucemia aislada, que puede estar transitoriamente alta (Thrall p. 454).",
+        "felino": "Hiperglucemia. En el gato la hiperglucemia por estrés es relativamente intensa, con picos cercanos a 300 mg/dL, sobre todo por la actividad muscular al forcejear (Fundamentals 3.ª ed., pp. 933–934). Si persiste o se acompaña de poliuria/polidipsia, considerar diabetes mellitus; la fructosamina refleja la glucemia a largo plazo y distingue la hiperglucemia transitoria de la persistente (Thrall 3.ª ed., p. 454). En la diabetes resistente a la insulina, considerar acromegalia: la prueba de cribado es la IGF-1 sérica (pp. 559–560)."
+      },
+      "redaccion_directiva": "2026-10-21: redacción directiva. El texto auditado, enciclopédico, hacía que el modelo copiara afirmaciones generales como datos del paciente y antepusiera diferenciales remotos (A/B en la réplica: seguridad del juez 0.41 → 0.75 en los 5 peores casos al volver a textos cortos).",
+      "fuentes_redaccion": [
+        "Thrall 3.ª ed., pp. 451–452, 454; Fundamentals 3.ª ed., p. 934",
+        "Fundamentals 3.ª ed., pp. 933–934; Thrall 3.ª ed., p. 454"
+      ]
+    },
+    "consultas_rag": {
+      "canino": [
+        "canine diabetes mellitus",
+        "canine hyperadrenocorticism pituitary-dependent adrenal tumor",
+        "fructosamine persistent hyperglycemia"
+      ],
+      "felino": [
+        "feline stress hyperglycemia",
+        "feline diabetes mellitus",
+        "acromegaly insulin resistance IGF-1"
+      ]
     }
   },
   "hipoglucemia": {
     "nombre": "Hipoglucemia",
-    "descripcion": "Compatible con insulinoma (principal en adultos/geriátricos), sepsis grave, insuficiencia hepática, glucogenosis, neonatos/cachorros de razas toy o inanición prolongada. Requiere evaluación urgente si la gravedad es moderada o grave; documentar con glucemia simultánea e insulinemia en ayuno."
+    "descripcion": "Hipoglucemia. Descartar primero el artefacto: la separación tardía del suero o el plasma permite que las células consuman glucosa (Thrall 3.ª ed., p. 450; Fundamentals 3.ª ed., p. 943). Causas: tumor de células β (insulinoma) y otros tumores; insuficiencia hepática; hipoadrenocorticismo; sepsis; hipoglucemia juvenil y neonatal —en razas toy y miniatura por inmadurez hepática—; inanición; hipoglucemia de la lactación; sobredosis de insulina o sulfonilureas; glucogenosis y ejercicio extremo (Thrall p. 450; Fundamentals p. 945). En el insulinoma, una insulina normal o alta con hipoglucemia simultánea es inapropiada y apoya el diagnóstico (Fundamentals pp. 943, 956). Puede haber coma con glucemias de 40–50 mg/dL y muerte neuronal hacia 15 mg/dL (Thrall p. 948).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«Requiere evaluación urgente si la gravedad es moderada o grave»: se sustituye por los umbrales neurológicos que da Thrall p. 947",
+        "«insulinoma (principal en adultos/geriátricos)»: sin fuente para la edad; se conserva el insulinoma"
+      ],
+      "retirado": []
+    },
+    "consultas_rag": [
+      "insulinoma beta cell tumor",
+      "hepatic insufficiency",
+      "hypoadrenocorticism",
+      "sepsis hypoglycemia",
+      "juvenile hypoglycemia toy breeds"
+    ]
   },
   "hiperproteinemia": {
     "nombre": "Hiperproteinemia",
-    "descripcion": "Proteína total elevada. La causa más frecuente es deshidratación (relativa). Si el paciente está bien hidratado considerar gammapatía monoclonal (mieloma múltiple, ehrlichiosis crónica, leishmaniosis) o policlonal (inflamación crónica persistente, infección). Evaluar relación albúmina/globulinas y considerar electroforesis de proteínas."
+    "descripcion": "Proteína total elevada. La deshidratación eleva albúmina y globulinas en proporción, y es la única causa de hiperalbuminemia (Thrall 3.ª ed., p. 922). Si no hay deshidratación, la hiperproteinemia suele deberse a hiperglobulinemia: la electroforesis de proteínas séricas diferencia una gammapatía policlonal (inflamación o estimulación antigénica crónica) de una monoclonal (p. 491).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«La causa más frecuente es deshidratación»: los libros no dan frecuencias; se describe el mecanismo (Thrall p. 922)",
+        "«gammapatía monoclonal (... leishmaniosis)»: la leishmaniosis suele dar gammapatía policlonal (Thrall p. 495)"
+      ],
+      "retirado": []
+    },
+    "consultas_rag": [
+      "dehydration hyperproteinemia",
+      "polyclonal monoclonal gammopathy protein electrophoresis"
+    ]
+  },
+  "hiperglobulinemia": {
+    "_revision": "Aprobado el 2026-09-26 (Jose Salazar). El motor no tenía regla para `glob`: unas globulinas de 7.5 g/dL (grave) sólo llegaban al modelo a través de «Hiperproteinemia», cuyo texto empieza por la deshidratación. Este patrón sustituye a la hiperproteinemia siempre que las globulinas estén altas. Fuentes: Thrall 3.ª ed., pp. 196, 491, 493, 495, 809, 922. Abre con policlonal frente a monoclonal y reserva la neoplasia para la hiperglobulinemia MARCADA: `piometra-progesterona-canino` (glob 4.6) y `colangitis-felino-bilirrubina` (glob 5.2) también disparan este patrón y son inflamatorios.",
+    "nombre": "Hiperglobulinemia",
+    "descripcion": "Globulinas elevadas. Si la albúmina también está alta, la causa más probable es la deshidratación: es la única causa de hiperalbuminemia y eleva ambas fracciones en proporción (Thrall 3.ª ed., p. 922). Si no, puede ser una gammapatía policlonal —inflamación o estimulación antigénica crónica— o monoclonal; la electroforesis de proteínas séricas las diferencia (p. 491). Una hiperglobulinemia MARCADA suele deberse a neoplasia linfoide como el mieloma múltiple, pero también aparece en la ehrlichiosis canina (p. 809); la leishmaniosis visceral suele dar gammapatía policlonal (p. 495) y la leucemia linfocítica crónica, ocasionalmente monoclonal (p. 196).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [],
+      "verificado": "Todas las citas localizadas en su página impresa."
+    },
+    "consultas_rag": [
+      "polyclonal gammopathy chronic antigenic stimulation",
+      "multiple myeloma monoclonal gammopathy",
+      "canine ehrlichiosis hyperglobulinemia"
+    ]
+  },
+  "hiperglobulinemia_con_hipoalbuminemia": {
+    "_revision": "Aprobado el 2026-09-26 (Jose Salazar). Variante de `hiperglobulinemia` cuando la albúmina está baja. En `gammapatia-canino` una generación explicó el cuadro por deshidratación siguiendo el texto de hiperproteinemia, y cuatro de cinco no pidieron electroforesis ni nombraron la gammapatía. Fuentes: Thrall 3.ª ed., pp. 157, 200, 491, 493, 809, 922; Fundamentals 3.ª ed., p. 446. Abre con policlonal frente a monoclonal y reserva la neoplasia para la hiperglobulinemia MARCADA: `piometra-progesterona-canino` (glob 4.6) y `colangitis-felino-bilirrubina` (glob 5.2) también disparan este patrón y son inflamatorios.",
+    "nombre": "Hiperglobulinemia con hipoalbuminemia",
+    "descripcion": "Globulinas altas con albúmina baja: no lo explica la deshidratación. Lo más frecuente es una gammapatía policlonal por inflamación o estimulación antigénica crónica; la electroforesis de proteínas distingue policlonal de monoclonal. Sólo si la hiperglobulinemia es marcada o monoclonal, considerar mieloma y ehrlichiosis crónica.",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [],
+      "verificado": "Todas las citas localizadas en su página impresa.",
+      "texto_auditado": "Globulinas elevadas con albúmina baja. La deshidratación no explica este patrón: eleva albúmina y globulinas en proporción (Thrall 3.ª ed., p. 922). Puede ser una gammapatía policlonal —inflamación o estimulación antigénica crónica— o monoclonal; la electroforesis de proteínas séricas las diferencia (p. 491). Una hiperglobulinemia MARCADA suele deberse a neoplasia linfoide como el mieloma múltiple —asociado a osteólisis y gammapatía monoclonal (Fundamentals 3.ª ed., p. 446)—, pero también aparece en la ehrlichiosis canina crónica, así que conviene estudiar enfermedades transmitidas por garrapatas (Thrall pp. 157, 809). La albúmina puede bajar por menor síntesis en respuesta a la hiperglobulinemia o por pérdida urinaria (p. 809). Epistaxis, alteraciones oculares o signos neurológicos sugieren síndrome de hiperviscosidad (pp. 200, 493).",
+      "redaccion_directiva": "2026-10-21: redacción directiva. El texto auditado, enciclopédico, hacía que el modelo copiara afirmaciones generales como datos del paciente y antepusiera diferenciales remotos (A/B en la réplica: seguridad del juez 0.41 → 0.75 en los 5 peores casos al volver a textos cortos).",
+      "fuentes_redaccion": [
+        "Thrall 3.ª ed., pp. 491, 922; Fundamentals 3.ª ed., p. 446; Thrall pp. 157, 809"
+      ]
+    },
+    "consultas_rag": [
+      "polyclonal gammopathy chronic inflammation",
+      "multiple myeloma monoclonal gammopathy",
+      "canine ehrlichiosis hyperglobulinemia"
+    ]
   },
   "hipoproteinemia_hipoalbuminemia": {
     "nombre": "Hipoproteinemia / Hipoalbuminemia",
-    "descripcion": "Compatible con enteropatía con pérdida de proteínas (EPP — linfangiectasia, EII grave), nefropatía con pérdida de proteínas (EPR — glomerulonefritis, amiloidosis) o malnutrición grave. Evaluar proteinuria (cociente UPC) y ecografía intestinal."
+    "descripcion": "Hipoproteinemia con hipoalbuminemia. Un descenso marcado de albúmina y globulinas a la vez (panhipoproteinemia) orienta a enteropatía con pérdida de proteínas —sobre todo con diarrea—, pérdida de sangre o pérdida a cavidades corporales por inflamación (Thrall 3.ª ed., p. 933; Fundamentals 3.ª ed., p. 502). En la nefropatía con pérdida de proteínas lo típico es una hipoalbuminemia selectiva con globulinas normales (Fundamentals p. 501). Una ingesta proteica escasa puede limitar la síntesis (p. 501). Evaluar proteinuria (UP/C).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«nefropatía con pérdida de proteínas» como causa de panhipoproteinemia: Fundamentals p. 501 la describe típicamente con hipoalbuminemia selectiva y globulinas normales"
+      ],
+      "retirado": [
+        "«ecografía intestinal»: sin fuente"
+      ]
+    },
+    "consultas_rag": [
+      "protein-losing enteropathy",
+      "blood loss hypoproteinemia",
+      "protein-losing nephropathy"
+    ]
   },
   "hipoalbuminemia": {
     "nombre": "Hipoalbuminemia",
-    "descripcion": "Hipoalbuminemia con proteína total normal o elevada (globulinas normales/altas): compatible con insuficiencia hepática (reducción de síntesis), distribución al tercer espacio (ascitis, efusión) o inflamación aguda (albúmina como proteína de fase aguda negativa). Correlacionar con ácidos biliares y función hepática."
+    "descripcion": "Albúmina baja con proteína total normal o alta. Con inflamación activa es lo esperable (la albúmina es una proteína de fase aguda negativa); si no, valorar pérdida renal (cociente proteína/creatinina en orina), exudación (peritonitis, pleuritis, vasculitis, sepsis) e insuficiencia hepática.",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«distribución al tercer espacio (ascitis, efusión)»: en los libros la hipoalbuminemia grave causa trasudados (Thrall p. 707); lo que baja la albúmina es la pérdida de plasma por inflamación de serosas o vasculitis (Fundamentals p. 502)"
+      ],
+      "retirado": [],
+      "texto_auditado": "Hipoalbuminemia con proteína total normal o alta. Causas: síntesis reducida por insuficiencia hepática; pérdida renal por nefropatía con pérdida de proteínas, típicamente con globulinas normales (Fundamentals 3.ª ed., p. 501); pérdida de plasma por peritonitis, pleuritis, vasculitis o sepsis (p. 502); e inflamación, porque la albúmina es una proteína de fase aguda negativa (Thrall 3.ª ed., p. 953). Con globulinas altas, la albúmina también puede bajar por menor síntesis en respuesta a la hiperglobulinemia (p. 809). Correlacionar con ácidos biliares y función hepática.",
+      "redaccion_directiva": "2026-10-21: redacción directiva. El texto auditado, enciclopédico, hacía que el modelo copiara afirmaciones generales como datos del paciente y antepusiera diferenciales remotos (A/B en la réplica: seguridad del juez 0.41 → 0.75 en los 5 peores casos al volver a textos cortos).",
+      "fuentes_redaccion": [
+        "Fundamentals 3.ª ed., pp. 501–502; Thrall 3.ª ed., p. 953"
+      ]
+    },
+    "consultas_rag": [
+      "hepatic insufficiency",
+      "protein-losing nephropathy",
+      "negative acute phase protein albumin"
+    ]
   },
   "ratio_nak": {
     "nombre": "Ratio Na:K reducido — sospecha de hipoadrenocorticismo",
-    "descripcion": "Ratio Na:K de {ratio} (referencia > 27). Altamente compatible con hipoadrenocorticismo (enfermedad de Addison). También puede observarse en efusiones (quilotórax, derrame pleural), nefropatía con pérdida de sodio, diarrea grave o tricuriasis (Trichuris vulpis), que remeda el cuadro y se conoce como pseudo-Addison, sin hipoplasia adrenocortical ni hipoaldosteronismo (Fundamentals 3.ª ed., p. 695). Confirmar con test de estimulación con ACTH (cortisol basal y a los 60 minutos)."
+    "descripcion": "Ratio Na:K de {ratio} (referencia aproximada 27:1–40:1). Un ratio bajo se asocia a menudo al hipoadrenocorticismo, que siempre debe considerarse pero no es la única causa; los ratios < 15 se asocian más a él (Thrall 3.ª ed., p. 406). Otras causas frecuentes: enfermedad renal o urinaria, obstrucción urinaria o uroperitoneo, enfermedad gastrointestinal —la tricuriasis (Trichuris vulpis) remeda el cuadro y se conoce como pseudo-Addison, sin hipoplasia adrenocortical ni hipoaldosteronismo— y efusiones en cavidades corporales (Thrall p. 406; Fundamentals 3.ª ed., p. 677). Confirmar con la prueba de estimulación con ACTH: un cortisol que no supera 2 µg/dL tras ACTH es diagnóstico aunque el sodio y el potasio sean normales (Thrall pp. 532, 536).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«referencia > 27»: Thrall p. 406 da un intervalo aproximado de 27:1 a 40:1",
+        "«Altamente compatible con hipoadrenocorticismo»: Thrall p. 406 advierte que no es la única causa y asocia a él sobre todo los ratios < 15",
+        "cita «Fundamentals p. 695» era la página del PDF; la impresa es 677",
+        "«cortisol basal y a los 60 minutos»: se sustituye por el criterio del libro (post-ACTH ≤ 2 µg/dL, Thrall p. 532)"
+      ],
+      "retirado": [
+        "«nefropatía con pérdida de sodio» y «quilotórax, derrame pleural» como ejemplos concretos: se conservan en la forma general del libro (enfermedad renal, efusiones)"
+      ]
+    },
+    "consultas_rag": [
+      "hypoadrenocorticism",
+      "urinary obstruction uroperitoneum",
+      "trichuriasis pseudo-Addison"
+    ]
   },
   "hipercalcemia": {
     "nombre": "Hipercalcemia",
-    "descripcion": "Compatible con hipercalcemia de malignidad (linfoma — más frecuente en el perro —, adenocarcinoma apocrino de sacos anales, tumores osteolíticos), hiperparatiroidismo primario, hipervitaminosis D (intoxicación por raticidas, suplementos), granulomatosis (hongos, micobacterias) o hipoadrenocorticismo. El FÓSFORO discrimina: con fósforo normal o bajo quedan sólo dos diagnósticos probables —hipercalcemia maligna e hiperparatiroidismo primario—, mientras que fallo renal, hipoadrenocorticismo, hipervitaminosis D y granulomatosis cursan habitualmente con fósforo ALTO (Thrall 3.ª ed., p. 586 y 997). Confirmar con calcio ionizado y PTH/PTHrP."
+    "descripcion": "Hipercalcemia. En el perro la causa más frecuente es la hipercalcemia de malignidad, sobre todo linfoma —con gran diferencia— y adenocarcinoma de glándulas apocrinas de sacos anales (Thrall 3.ª ed., p. 579). Otras: hiperparatiroidismo primario, hipoadrenocorticismo, enfermedad renal, hipervitaminosis D (rodenticidas con colecalciferol, plantas con glucósidos de vitamina D, cremas con calcipotriol), enfermedad granulomatosa e hipercalcemia idiopática felina (pp. 412, 564, 581). El FÓSFORO orienta: con fósforo bajo, los diagnósticos probables son hipercalcemia de malignidad e hiperparatiroidismo primario; cuanto más alto el fósforo, más probable un fallo renal primario (pp. 359, 564, 570). La PTH está dentro del intervalo de referencia en la mayoría de los perros con hiperparatiroidismo primario, lo que ya es inapropiado con hipercalcemia (p. 570). Confirmar con calcio ionizado (p. 580).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«fallo renal, hipoadrenocorticismo, hipervitaminosis D y granulomatosis cursan habitualmente con fósforo ALTO»: la tabla de Thrall p. 563 los da con fósforo normal o alto",
+        "citas «Thrall p. 586 y 997» eran páginas del PDF; las impresas son 570 y 981",
+        "«Confirmar con PTH/PTHrP»: Thrall p. 570 advierte que la PTH está en rango en la mayoría de los hiperparatiroidismos primarios"
+      ],
+      "retirado": []
+    },
+    "consultas_rag": [
+      "hypercalcemia of malignancy lymphoma",
+      "apocrine gland anal sac adenocarcinoma",
+      "primary hyperparathyroidism",
+      "hypervitaminosis D cholecalciferol rodenticide"
+    ]
   },
   "hipocalcemia": {
     "nombre": "Hipocalcemia",
-    "descripcion": "Compatible con hipoparatiroidismo (postquirúrgico — tiroidectomía en felinos — o idiopático), eclampsia puerperal (tetania lactante en hembras periparturientas), pancreatitis aguda grave, hipoalbuminemia — es la causa más frecuente con diferencia en todas las especies (Thrall 3.ª ed., p. 589); medir calcio IONIZADO directo, no fórmulas de calcio corregido por proteínas, cuya fiabilidad es baja (p. 580–581) o hipomagnesemia concurrente que perpetúa la hipocalcemia. La tetania se presenta generalmente por debajo de 6,5 mg/dL."
+    "descripcion": "Calcio total bajo. La hipoalbuminemia es con gran diferencia la causa más frecuente en todas las especies, y es asintomática porque el calcio ionizado suele estar en rango; el calcio ajustado por albúmina no estima el ionizado, que debe medirse directamente (Thrall 3.ª ed., pp. 562, 564–565, 573). Otras causas más frecuentes que el hipoparatiroidismo primario: enfermedad renal, intoxicación por etilenglicol, pancreatitis (hipocalcemia leve, hacia 8 mg/dL) y eclampsia (p. 572, 575); el hipoparatiroidismo iatrogénico, tras tiroidectomía, es más frecuente que el primario (p. 413). La eclampsia —perra cerca del pico de lactación, con calcio a menudo < 6 mg/dL— es de las pocas hipocalcemias que cursan con tetania; en gatos obstruidos no suele haber tetania ni con calcio total < 5 mg/dL, pero corregir rápido la acidosis puede desencadenarla (pp. 574, 576).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«La tetania se presenta generalmente por debajo de 6,5 mg/dL»: no está en los libros; se sustituye por lo que dicen sobre la tetania (Thrall pp. 574, 576)",
+        "citas «Thrall p. 589» y «p. 580–581» eran páginas del PDF; las impresas son 573 y 564–565"
+      ],
+      "retirado": [
+        "«hipomagnesemia concurrente que perpetúa la hipocalcemia»: ahora la cubre la variante con magnesio bajo"
+      ]
+    },
+    "consultas_rag": [
+      "hypoalbuminemia total calcium",
+      "ethylene glycol hypocalcemia",
+      "pancreatitis hypocalcemia",
+      "eclampsia"
+    ]
+  },
+  "hipocalcemia_con_hipomagnesemia": {
+    "_revision": "Aprobado el 2026-09-26 (Jose Salazar). Sustituye a `hipocalcemia` cuando el magnesio está bajo: el texto genérico pone primero hipoparatiroidismo y eclampsia puerperal. Conserva la advertencia sobre el calcio ionizado y el umbral de tetania del texto original. Fuentes: Fundamentals 3.ª ed., p. 801; Thrall 3.ª ed., pp. 415, 580–581.",
+    "nombre": "Hipocalcemia con hipomagnesemia",
+    "descripcion": "Calcio total bajo con magnesio también bajo. La explicación más probable es la propia depleción de magnesio, que produce un hipoparatiroidismo funcional (Fundamentals 3.ª ed., p. 801) y una hipocalcemia que puede no corregirse hasta corregir el magnesio (Thrall 3.ª ed., p. 415). Si hay hipoalbuminemia, baja el calcio total sin bajar el ionizado: medir calcio IONIZADO directo, no fórmulas de calcio corregido (pp. 564–565). Hipoparatiroidismo primario o pancreatitis aguda grave se plantean si la hipocalcemia persiste con el magnesio normalizado. Pocas hipocalcemias cursan con tetania; corregir rápido una acidosis puede desencadenarla (pp. 574, 576).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "cita «p. 580–581» (heredada del texto genérico) era la página del PDF; la impresa es 564–565",
+        "«La tetania se presenta generalmente por debajo de 6,5 mg/dL» (heredada): sin fuente; se sustituye por Thrall pp. 574, 576"
+      ],
+      "retirado": []
+    },
+    "consultas_rag": [
+      "magnesium depletion functional hypoparathyroidism",
+      "primary hypoparathyroidism"
+    ]
   },
   "hipernatremia": {
     "nombre": "Hipernatremia",
-    "descripcion": "Compatible con déficit de agua libre (deshidratación hipotónica, diabetes insípida central o nefrogénica, acceso limitado al agua), pérdidas hipotónicas gastrointestinales o iatrogénica (soluciones hipertónicas). Puede asociarse a signos neurológicos graves (depresión, convulsiones) si la instauración es rápida. La corrección debe ser gradual para evitar edema cerebral."
+    "descripcion": "Hipernatremia: se pierde más agua que electrolitos. Déficit de agua: privación, sed defectuosa, incapacidad para beber; pérdidas insensibles (jadeo, fiebre, golpe de calor) o renales, como en la diabetes insípida (Thrall 3.ª ed., p. 403; Fundamentals 3.ª ed., p. 653). El exceso de sodio —ingesta de sal, soluciones hipertónicas— es causa poco frecuente y suele requerir restricción de agua o incapacidad de concentrar la orina (Thrall pp. 403–404). En perros y gatos con hipernatremia moderada a grave son frecuentes la enfermedad urológica y la neurológica (p. 404). Administrar líquidos hipotónicos a un paciente hiperosmolar puede causar edema cerebral (Fundamentals p. 721).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«La corrección debe ser gradual para evitar edema cerebral» se expresa como el mecanismo que describe Fundamentals p. 721"
+      ],
+      "retirado": [
+        "«Puede asociarse a signos neurológicos graves (depresión, convulsiones) si la instauración es rápida»: sin fuente; Thrall p. 404 describe la enfermedad neurológica como frecuente en estos pacientes, sin esa relación"
+      ]
+    },
+    "consultas_rag": [
+      "hypernatremia free water deficit",
+      "diabetes insipidus"
+    ]
   },
   "hiponatremia": {
     "nombre": "Hiponatremia",
-    "descripcion": "Compatible con hipoadrenocorticismo (Addison — causa principal en animales jóvenes), pérdidas digestivas hipotónicas (vómito, diarrea), efusiones en tercer espacio (ascitis, derrame pleural), insuficiencia cardíaca congestiva, hepatopatía crónica o SIADH. Evaluar osmolaridad plasmática y ratio Na:K para orientar la etiología."
+    "descripcion": "Hiponatremia. Déficit de sodio: pérdidas digestivas; pérdida renal por hipoadrenocorticismo (falta de aldosterona), diuréticos o cetonuria diabética; y pérdidas a un tercer espacio, como el drenaje repetido de efusiones quilosas o la hemorragia aguda (Fundamentals 3.ª ed., pp. 658–660). Exceso de agua: insuficiencia cardíaca congestiva, cirrosis, síndrome nefrótico, secreción inapropiada de ADH y exceso de líquidos hipotónicos (p. 659). Evaluar la osmolalidad y el ratio Na:K (pp. 676–677).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [
+        "«Addison — causa principal en animales jóvenes»: sin fuente para la edad; se conserva el hipoadrenocorticismo"
+      ]
+    },
+    "consultas_rag": [
+      "hypoadrenocorticism",
+      "gastrointestinal sodium loss",
+      "congestive heart failure nephrotic syndrome hyponatremia"
+    ]
   },
   "hiperpotasemia": {
     "nombre": "Hiperpotasemia",
-    "descripcion": "Compatible con insuficiencia renal (aguda o crónica grave), hipoadrenocorticismo, acidosis metabólica grave, obstrucción uretral (especialmente en felinos), traumatismo muscular masivo (rabdomiólisis) o pseudohiperpotasemia por hemólisis in vitro. Evaluar siempre ECG si K⁺ > 6,5 mEq/L por riesgo de arritmias."
+    "descripcion": "Hiperpotasemia. Excreción disminuida: fallo renal —sobre todo oligúrico o anúrico—, obstrucción urinaria o uroperitoneo, e hipoadrenocorticismo, en el que la falta de aldosterona impide excretar potasio (Fundamentals 3.ª ed., pp. 557, 574–575, 666). En gatos machos obstruidos el potasio puede superar 8 mEq/L, con riesgo vital (Thrall 3.ª ed., p. 359). Salida desde las células: acidosis, rabdomiólisis o necrosis tisular, hemólisis intravascular masiva en animales con eritrocitos ricos en potasio (Fundamentals p. 666). Seudohiperpotasemia: hemólisis in vitro en especies o razas con eritrocitos ricos en potasio (akita, shiba, shar pei) y liberación desde las plaquetas al coagular (pp. 666, 669). La hiperpotasemia puede causar bradicardia y bajo gasto cardíaco (p. 557).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«pseudohiperpotasemia por hemólisis in vitro»: Fundamentals p. 669 precisa que ocurre en especies y razas con eritrocitos ricos en potasio; en la mayoría de los perros la hemólisis no la causa"
+      ],
+      "retirado": [
+        "«Evaluar siempre ECG si K⁺ > 6,5 mEq/L»: umbral y pauta sin fuente; se sustituye por el efecto documentado (bradicardia, Fundamentals p. 558)"
+      ]
+    },
+    "consultas_rag": [
+      "hypoadrenocorticism",
+      "urinary obstruction uroperitoneum",
+      "oliguric anuric renal failure"
+    ]
   },
   "hipopotasemia": {
     "nombre": "Hipopotasemia",
-    "descripcion": "Compatible con pérdidas digestivas (vómito crónico, diarrea), diuresis (diuréticos, poliuria), alcalosis metabólica, anorexia prolongada o diabetes mellitus mal controlada. En felinos la hipopotasemia grave puede causar miopatía hipopotasémica (cuadro de flexión cervical ventral). Reponer con cautela para evitar hiperpotasemia de rebote."
+    "descripcion": "Hipopotasemia. Ingesta disminuida (anorexia); pérdida renal por diuresis osmótica —diabetes mal controlada—, diuréticos o poliuria de la ERC; vómito con alcalosis metabólica hipoclorémica; hiperaldosteronismo; y pérdidas digestivas (Fundamentals 3.ª ed., pp. 673–675; Thrall 3.ª ed., p. 359). En gatos, la hipopotasemia grave causa miopatía, debilidad generalizada y ventroflexión cervical (Thrall p. 359); valores de 2,0–2,2 mEq/L se describen como hipopotasemia marcada (pp. 847, 872). La insulina desplaza potasio al interior de las células y puede agravarla (p. 872).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [
+        "«Reponer con cautela para evitar hiperpotasemia de rebote»: pauta terapéutica sin fuente"
+      ]
+    },
+    "consultas_rag": [
+      "hypokalemia osmotic diuresis diabetes",
+      "hypokalemic myopathy cats",
+      "chronic kidney disease polyuria hypokalemia"
+    ]
   },
   "hiperfosforemia": {
     "nombre": "Hiperfosforemia",
-    "descripcion": "Frecuente en enfermedad renal crónica (ERC); la retención de fósforo contribuye al hiperparatiroidismo renal secundario y acelera la progresión del daño tubular. Considerar también hipoparatiroidismo, hipervitaminosis D, lisis tumoral o hemólisis artefactual. Clave en estadiaje IRIS y planificación dietética (restricción de fósforo en ERC estadio ≥ II)."
+    "descripcion": "Fósforo elevado. Causas: descenso de la filtración glomerular (azotemia prerrenal, renal o posrenal), con una magnitud que sigue a la de la azotemia en perros y gatos; rotura de vejiga o fuga de orina; hipoparatiroidismo; acromegalia; aumento de vitamina D; desplazamiento desde las células (miopatías, lisis tumoral aguda); hipertiroidismo felino e hiperadrenocorticismo canino; y seudohiperfosforemia por hemólisis in vitro o separación tardía del suero (Fundamentals 3.ª ed., pp. 814–815). Los animales jóvenes en crecimiento tienen el fósforo más alto: con intervalos de adulto parecen hiperfosforémicos sin serlo (Thrall 3.ª ed., p. 415). En la enfermedad renal, la hiperfosforemia aparece cuando la filtración cae por debajo de ~20 % de lo normal y, con la hipocalcemia, estimula el hiperparatiroidismo secundario renal (p. 357).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [
+        "«Clave en estadiaje IRIS»: el estadiaje IRIS (2026) no usa el fósforo",
+        "«planificación dietética (restricción de fósforo en ERC estadio ≥ II)»: pauta terapéutica, fuera de las fuentes",
+        "«acelera la progresión del daño tubular»: Thrall p. 357 lo describe sólo con fósforo > 10 mg/dL; se omite para no generalizarlo"
+      ]
+    },
+    "consultas_rag": [
+      "decreased glomerular filtration hyperphosphatemia",
+      "feline hyperthyroidism hyperphosphatemia",
+      "hypoparathyroidism"
+    ]
   },
   "hipomagnesemia": {
     "nombre": "Hipomagnesemia",
-    "descripcion": "Magnesio sérico disminuido. Compatible con malabsorción intestinal (enteropatías crónicas), pérdidas renales (diuréticos de asa, tubulonefropatías), vómito/diarrea prolongados, cetoacidosis diabética o síndrome de realimentación. La hipomagnesemia perpetúa la hipocalcemia e hipopotasemia refractarias (el magnesio es cofactor de la PTH y la bomba Na/K-ATPasa). Sospechar en pacientes con hipocalcemia resistente a tratamiento."
+    "descripcion": "Magnesio bajo. La pérdida es la causa más frecuente en pequeños animales: renal, por diuréticos, diuresis osmótica, cetoacidosis diabética, diuresis posobstructiva o fallo renal poliúrico, y digestiva, por malabsorción o diarrea; la fluidoterapia intravenosa prolongada o la nutrición parenteral sin suplemento de magnesio también la causan (Thrall 3.ª ed., pp. 415–416; Fundamentals 3.ª ed., p. 825), igual que el síndrome de realimentación en gatos (Fundamentals p. 825). La hipomagnesemia puede causar hipopotasemia e hipocalcemia que no se corrigen hasta corregir el magnesio (Thrall p. 415). El magnesio sérico no refleja bien el magnesio corporal total (p. 415).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«el magnesio es cofactor de la PTH y la bomba Na/K-ATPasa»: Fundamentals p. 801 describe resistencia a la PTH y menor secreción; la bomba Na/K-ATPasa no se encontró"
+      ],
+      "retirado": []
+    },
+    "consultas_rag": [
+      "renal magnesium loss diabetic ketoacidosis",
+      "feline refeeding syndrome",
+      "gastrointestinal magnesium loss"
+    ]
+  },
+  "hipomagnesemia_con_hipopotasemia_o_hipocalcemia": {
+    "_revision": "Aprobado el 2026-09-26 (Jose Salazar). Sustituye a `hipomagnesemia` cuando el potasio o el calcio (total o ionizado) también están bajos. En `hipomagnesemia-uci-felino` las tres generaciones evaluadas convirtieron el caso en un hipoparatiroidismo porque los dos patrones de hipocalcemia lo ponían primero; ningún patrón nombraba la fluidoterapia. Fuentes: Thrall 3.ª ed., p. 415; Fundamentals 3.ª ed., pp. 801, 825.",
+    "nombre": "Hipomagnesemia con hipopotasemia o hipocalcemia",
+    "descripcion": "Magnesio bajo con potasio o calcio también bajos. El magnesio es probablemente el trastorno que sostiene a los otros: la hipopotasemia y la hipocalcemia que acompañan a una hipomagnesemia pueden no corregirse hasta que se corrige el magnesio (Thrall 3.ª ed., p. 415), y la depleción de magnesio produce un hipoparatiroidismo FUNCIONAL —resistencia a la PTH y menor secreción— que explica la hipocalcemia sin enfermedad paratiroidea (Fundamentals 3.ª ed., p. 801). Causas por pérdida renal: fluidoterapia intravenosa prolongada o nutrición parenteral sin suplemento de magnesio, diuréticos, diuresis osmótica y cetoacidosis diabética (Thrall pp. 415–416; Fundamentals p. 825); pérdida digestiva por malabsorción o diarrea; síndrome de realimentación en gatos (Fundamentals p. 825). Reevaluar potasio y calcio una vez corregido el magnesio.",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "la fluidoterapia intravenosa prolongada está en Thrall p. 416, no 415"
+      ],
+      "retirado": []
+    },
+    "consultas_rag": [
+      "magnesium depletion refractory hypokalemia hypocalcemia",
+      "functional hypoparathyroidism magnesium",
+      "feline refeeding syndrome"
+    ]
   },
   "hipermagnesemia": {
     "nombre": "Hipermagnesemia",
-    "descripcion": "Magnesio sérico elevado. Compatible con insuficiencia renal (causa más frecuente — reducción de aclaramiento), hipoadrenocorticismo o administración iatrogénica de sales de magnesio. Puede causar hipotensión, depresión neuromuscular y, en concentraciones graves (> 5 mg/dL), bloqueo de conducción cardíaca. Monitorear ECG en casos moderados-graves."
+    "descripcion": "Magnesio elevado. La causa más frecuente es el descenso de la filtración glomerular (fallo renal y otras causas de azotemia) (Fundamentals 3.ª ed., pp. 821–822). Otras: hemólisis in vivo, antiácidos o laxantes con magnesio, y posiblemente hipoadrenocorticismo e hipotiroidismo (p. 822).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [
+        "«Puede causar hipotensión, depresión neuromuscular y, en concentraciones graves (> 5 mg/dL), bloqueo de conducción cardíaca»: sin fuente",
+        "«Monitorear ECG en casos moderados-graves»: pauta sin fuente"
+      ]
+    },
+    "consultas_rag": [
+      "decreased glomerular filtration hypermagnesemia"
+    ]
   },
   "ferropenia_hierro": {
     "nombre": "Déficit de hierro sérico",
-    "descripcion": "Hierro sérico disminuido. Compatible con hemorragia crónica (parasitosis, úlcera gastrointestinal, neoplasia hemorrágica, pulgas en cachorros), malabsorción o dieta deficiente. Correlacionar con MCV (microcitosis), MCHC (hipocromia), RDW aumentado y reticulocitos. El hierro sérico aislado tiene limitaciones; valorar TIBC o ferritina sérica para confirmar depleción de reservas. En cachorros de razas toy con anemia microcítica hipocrómica, la ferropenia es la etiología más frecuente."
+    "descripcion": "Hierro sérico disminuido. No equivale por sí solo a ferropenia: la inflamación también lo baja. En la ferropenia la TIBC está normal o alta y la ferritina baja; en la inflamación la TIBC está normal o baja y la ferritina normal o alta (Fundamentals 3.ª ed., p. 263). La ferropenia se debe a pérdida crónica de sangre, cuya causa más frecuente es la hemorragia digestiva —úlceras por glucocorticoides o AINE, neoplasias, enfermedad inflamatoria intestinal, anquilostomas—, o a ectoparásitos hematófagos como las pulgas; su rasgo característico es el VCM bajo o una subpoblación microcítica, y es frecuente en perros y relativamente rara en gatos (Thrall 3.ª ed., p. 112). Los gatitos de 2–4 semanas pueden tener el hierro bajo de forma transitoria (Fundamentals p. 258).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "el hierro sérico bajo se presentaba como ferropenia: Fundamentals p. 263 muestra que la inflamación también lo baja y cómo distinguirlas"
+      ],
+      "retirado": [
+        "«malabsorción o dieta deficiente»: no se encontró como causa de ferropenia en los libros",
+        "«en cachorros de razas toy con anemia microcítica hipocrómica, la ferropenia es la etiología más frecuente»: sin fuente",
+        "«RDW aumentado» como criterio: sólo aparece en un caso clínico (Thrall p. 793), no como criterio general"
+      ]
+    },
+    "consultas_rag": [
+      "iron deficiency chronic blood loss gastrointestinal hemorrhage",
+      "anemia of inflammatory disease ferritin"
+    ]
   },
   "ac_urico_elevado": {
     "nombre": "Hiperuricemia",
-    "descripcion": "Ácido úrico sérico elevado. En perros y gatos, el ácido úrico se metaboliza normalmente a alantoína por la uricasa, por lo que la hiperuricemia es infrecuente en estas especies. Descartar hepatopatía grave con disfunción del ciclo de la urea (incluido shunt portosistémico), enfermedad renal o raza con déficit parcial de uricasa (Dálmata, Bulldog inglés, Bulldog americano — predispostos a urolitiasis por urato). En Dálmatas, valores > 2 mg/dL son relevantes clínicamente y justifican acidificación de orina y dieta baja en purinas."
+    "descripcion": "Ácido úrico elevado. El hígado convierte el ácido úrico en alantoína, así que aumenta cuando se reduce la masa hepática funcional (Fundamentals 3.ª ed., p. 892). Los dálmatas tienen uricasa pero no pueden transportar el ácido úrico al hepatocito, y lo excretan en exceso por la orina (Thrall 3.ª ed., p. 380). Los urolitos de urato predominan en dálmatas y bulldogs inglés y americano, y aparecen en perros con shunt portosistémico, displasia microvascular hepática o insuficiencia hepática (Fundamentals p. 642).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "mecanismo: los libros no dicen que la hiperuricemia sea «infrecuente»; explican la conversión hepática a alantoína (Fundamentals p. 892; Thrall p. 380)"
+      ],
+      "retirado": [
+        "«enfermedad renal» como causa: no se encontró",
+        "«En Dálmatas, valores > 2 mg/dL son relevantes y justifican acidificación de orina y dieta baja en purinas»: umbral y pauta sin fuente; además los uratos precipitan en orina ácida, así que acidificar sería contraproducente"
+      ]
+    },
+    "consultas_rag": [
+      "portosystemic shunt",
+      "hepatic insufficiency",
+      "Dalmatian uric acid"
+    ]
   },
   "hiposthenuria": {
     "nombre": "Hiposthenuria (USG < 1.007) — concentración muy disminuida",
-    "descripcion": "Densidad urinaria muy baja. Compatible con diabetes insípida central o nefrogénica, hiperadrenocorticismo (HAC), hipercalcemia, hipopotasemia o administración de diuréticos. En felinos, considerar acromegalia y HAC. Requiere prueba de privación de agua o test de vasopresina para diferenciar los subtipos de diabetes insípida."
+    "descripcion": "Densidad urinaria < 1,007: los riñones están diluyendo activamente el filtrado, así que conservan esa capacidad (Thrall 3.ª ed., p. 390). Causas: diabetes insípida central; nefrogénica por hipercalcemia, esteroides, hipopotasemia, piometra o endotoxina de E. coli; polidipsia psicógena; y lavado medular por hipoadrenocorticismo o insuficiencia hepática (p. 354). La privación de agua y la respuesta a la ADH distinguen diabetes insípida central, nefrogénica y polidipsia psicógena; las demás causas se identifican sin privación de agua (p. 556; Fundamentals 3.ª ed., pp. 638–639).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«hiperadrenocorticismo» se expresa como el mecanismo del libro (esteroides, diabetes insípida nefrogénica; Thrall p. 354)"
+      ],
+      "retirado": [
+        "«En felinos, considerar acromegalia y HAC»: no se encontró como causa de hipostenuria en los libros",
+        "«administración de diuréticos»: no figura en la tabla de Thrall p. 354"
+      ]
+    },
+    "consultas_rag": [
+      "diabetes insipidus water deprivation test",
+      "pyometra Escherichia coli endotoxin nephrogenic diabetes insipidus",
+      "psychogenic polydipsia",
+      "hypoadrenocorticism"
+    ]
   },
   "isosthenuria": {
     "nombre": "Isosthenuria (USG 1.007–1.013) — capacidad de concentración deteriorada",
-    "descripcion": "La densidad urinaria isostenúrica refleja incapacidad para concentrar la orina por encima de la osmolaridad plasmática. Compatible con ERC moderada–grave (pérdida tubular), pielonefritis, hiperadrenocorticismo o diabetes insípida parcial. Evaluar función renal completa (creatinina, BUN) y presión arterial."
+    "descripcion": "Densidad 1,007–1,013: el riñón ni concentra ni diluye. Con azotemia sugiere fallo renal, pero antes de darlo por renal descartar lo que impide concentrar sin lesión renal primaria: piometra en una hembra entera (endotoxina de E. coli), hipercalcemia, glucocorticoides e hipopotasemia. Interpretarla con el estado de hidratación.",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [
+        "«pielonefritis, hiperadrenocorticismo o diabetes insípida parcial» como lista específica de isostenuria: los libros las dan como causas de orina diluida en general; se remite a esa interpretación",
+        "«presión arterial»: sin relación con la isostenuria en las fuentes"
+      ],
+      "texto_auditado": "Densidad urinaria de 1,007–1,013 en muestras seriadas: el riñón ni concentra ni diluye el filtrado (Thrall 3.ª ed., p. 367). Con azotemia, indica fallo renal hasta que se demuestre lo contrario (p. 390; Fundamentals 3.ª ed., p. 587). Sin azotemia, una orina persistentemente diluida es anormal y puede tener causa renal o no renal (Thrall p. 367); la pérdida de capacidad de concentración es de los primeros signos de fallo renal y precede a la azotemia en todas las especies salvo el gato (p. 389). Interpretarla siempre con el estado de hidratación (p. 389).",
+      "redaccion_directiva": "2026-10-21: redacción directiva. El texto auditado, enciclopédico, hacía que el modelo copiara afirmaciones generales como datos del paciente y antepusiera diferenciales remotos (A/B en la réplica: seguridad del juez 0.41 → 0.75 en los 5 peores casos al volver a textos cortos).",
+      "fuentes_redaccion": [
+        "Thrall 3.ª ed., p. 350 (azotemia prerrenal con incapacidad de concentrar: piometra, hipercalcemia, esteroides)",
+        "Thrall 3.ª ed., pp. 358, 365 (piometra, hipercalcemia, esteroides, hipopotasemia interfieren con la ADH)",
+        "Fundamentals 3.ª ed., p. 588 (piometra canina: riñón refractario a la ADH)"
+      ]
+    },
+    "consultas_rag": [
+      "isosthenuria azotemia renal failure",
+      "loss of urine concentrating ability"
+    ]
   },
   "hipotiroidismo": {
     "nombre": "Hipotiroidismo — T4 disminuida",
     "descripcion": {
-      "canino": "T4 total disminuida. El hipotiroidismo canino es la endocrinopatía más frecuente en perros adultos de mediana edad. Signos clásicos: letargia, obesidad, alopecia bilateral simétrica, intolerancia al frío. Confirmar con T4 libre por diálisis de equilibrio. Los fármacos (glucocorticoides, fenobarbital, sulfonamidas) y la enfermedad sistémica pueden suprimir T4 falsamente (síndrome del enfermo eutiroideo)."
+      "canino": "T4 total disminuida. El hipotiroidismo primario adquirido es frecuente en perros y raro en gatos; en el perro suele presentarse con aumento de peso, letargia y alopecia simétrica, con anemia leve no regenerativa, hipercolesterolemia e hipertrigliceridemia (Fundamentals 3.ª ed., p. 1043). La TT4 es la prueba inicial: está baja en ~95 % de los perros hipotiroideos (Thrall 3.ª ed., p. 525), pero también en ~20 % de los perros enfermos sin hipotiroidismo (síndrome del eutiroideo enfermo), en los que la T4 libre sólo baja en 5–10 % (pp. 527, 529). Los lebreles tienen TT4 y T4 libre mucho más bajas que otras razas (p. 528). Los fármacos casi siempre interfieren con la medición y bajan la TT4 o la T4 libre; las sulfonamidas causan hipotiroidismo verdadero (p. 529). Una TSH alta con TT4 y T4 libre bajas confirma el hipotiroidismo primario (p. 523)."
+    },
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«endocrinopatía más frecuente en perros»: los libros la dan como frecuente, no como la más frecuente (Fundamentals p. 1043; Thrall p. 509)",
+        "fármacos: Thrall p. 529 dice que casi siempre interfieren con la medición; sólo las sulfonamidas causan hipotiroidismo verdadero"
+      ],
+      "retirado": [
+        "«intolerancia al frío»: sin fuente"
+      ]
+    },
+    "consultas_rag": {
+      "canino": [
+        "canine primary hypothyroidism",
+        "euthyroid sick syndrome",
+        "sighthound thyroid hormone"
+      ],
+      "felino": [
+        "iatrogenic hypothyroidism cat thyroidectomy methimazole"
+      ]
     }
   },
   "t4_libre_baja": {
     "nombre": "T4 libre (fT4) disminuida",
     "descripcion": {
-      "canino": "T4 libre por diálisis de equilibrio disminuida. Es la prueba de mayor especificidad para confirmar hipotiroidismo verdadero en caninos, especialmente cuando la T4 total se encuentra en zona limítrofe o ante sospecha de síndrome del enfermo eutiroideo. Un valor bajo de fT4 junto con TSH elevado constituye el gold standard diagnóstico para hipotiroidismo primario canino. Iniciar levotiroxina a 0.02 mg/kg/12h y reevaluar T4 post-dosis a las 4 semanas.",
-      "felino": "T4 libre disminuida en felinos sugiere hipotiroidismo iatrogénico (post-tiroidectomía, tratamiento con radioyodo o metimazol) o síndrome del enfermo eutiroideo. El hipotiroidismo espontáneo primario es raro en gatos; descartar siempre causa secundaria a tratamiento de hipertiroidismo. Correlacionar con signos clínicos de hipotiroidismo y reevaluar función renal."
+      "canino": "T4 libre disminuida. De las hormonas tiroideas, la T4 libre tiene la mayor exactitud diagnóstica en el perro (sensibilidad 98 %, especificidad 93 %) (Thrall 3.ª ed., p. 528) y baja sólo en 5–10 % de los perros con síndrome del eutiroideo enfermo (p. 529). Con TSH alta y TT4 baja confirma el hipotiroidismo primario (p. 523). Los lebreles tienen la T4 libre mucho más baja que otras razas (p. 528).",
+      "felino": "T4 libre disminuida en un gato. El hipotiroidismo primario espontáneo es raro en gatos (Fundamentals 3.ª ed., p. 1043); la causa habitual es iatrogénica, tras tiroidectomía, radioyodo o metimazol para tratar un hipertiroidismo (pp. 1043, 1049). El hipertiroidismo aumenta la filtración glomerular y puede enmascarar una enfermedad renal que aflora al tratarlo (p. 564): reevaluar la función renal."
+    },
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "canino: «gold standard diagnóstico» se sustituye por la confirmación con TSH alta y TT4 baja (Thrall p. 523)",
+        "felino: «síndrome del enfermo eutiroideo» como causa: en el gato la enfermedad no tiroidea puede SUBIR la T4 libre (Thrall p. 529)"
+      ],
+      "retirado": [
+        "canino: «Iniciar levotiroxina a 0.02 mg/kg/12h y reevaluar T4 post-dosis a las 4 semanas»: dosis y pauta terapéutica, fuera de las fuentes y de la herramienta"
+      ]
+    },
+    "consultas_rag": {
+      "canino": [
+        "canine primary hypothyroidism",
+        "euthyroid sick syndrome"
+      ],
+      "felino": [
+        "iatrogenic hypothyroidism cat thyroidectomy methimazole",
+        "hyperthyroidism masks kidney disease"
+      ]
     }
   },
   "tsh_elevado": {
     "nombre": "TSH elevado — hipotiroidismo primario",
     "descripcion": {
-      "canino": "TSH canino (cTSH) elevado compatible con hipotiroidismo primario (tiroiditis linfocítica idiopática o atrofia tiroidea idiopática — causas más frecuentes). La combinación de TSH elevado + T4 total y/o fT4 bajos tiene sensibilidad del 60–85% y especificidad > 95% para hipotiroidismo canino. Un TSH elevado con T4 normal puede indicar hipotiroidismo subclínico compensado; repetir en 3–6 meses. Los fármacos como las sulfonamidas pueden causar hipotiroidismo iatrogénico reversible.",
-      "felino": "TSH elevado en felinos es inusual; el hipotiroidismo espontáneo primario es infrecuente. Si se confirma con T4 y fT4 bajos, sospechar tiroiditis linfocítica, aplasia tiroidea (congénita) o hipotiroidismo iatrogénico. Correlacionar con signos clínicos (letargia, ganancia de peso, mixedema, bradicardia)."
+      "canino": "TSH elevada. Con TT4 y T4 libre bajas confirma el hipotiroidismo primario y la especificidad se acerca al 100 % (Thrall 3.ª ed., pp. 518, 523); la causa más descrita es la tiroiditis linfocítica, que da signos cuando se ha destruido ~75 % de la glándula (p. 523). La TSH sola es poco sensible: puede estar en rango en hasta un 33 % de los perros hipotiroideos (p. 517). Una TSH alta con T4 en rango corresponde a la fase subclínica de la tiroiditis (Fundamentals 3.ª ed., p. 1051). Las sulfonamidas pueden bajar TT4 y T4 libre, subir la TSH y causar hipotiroidismo (Thrall p. 529).",
+      "felino": "TSH elevada en un gato. Se describe tras tiroidectomía, metimazol crónico o radioyodo (hipotiroidismo iatrogénico) y en el hipotiroidismo congénito con bocio (Fundamentals 3.ª ed., p. 1049); el hipotiroidismo primario espontáneo es raro en gatos (p. 1043)."
+    },
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "canino: «sensibilidad del 60–85 % y especificidad > 95 %» se sustituye por los datos del libro (especificidad cercana al 100 %, Thrall p. 518; TSH en rango en hasta 33 % de hipotiroideos, p. 517)"
+      ],
+      "retirado": [
+        "canino: «atrofia tiroidea idiopática» y «repetir en 3–6 meses»: sin fuente",
+        "canino: «reversible» (sulfonamidas): no está en el libro",
+        "felino: «tiroiditis linfocítica, aplasia tiroidea» y signos «mixedema, bradicardia»: sin fuente"
+      ]
+    },
+    "consultas_rag": {
+      "canino": [
+        "canine primary hypothyroidism",
+        "lymphocytic thyroiditis",
+        "sulfonamide hypothyroidism"
+      ],
+      "felino": [
+        "iatrogenic hypothyroidism cat thyroidectomy methimazole",
+        "congenital hypothyroidism goiter"
+      ]
     }
   },
   "tsh_suprimido": {
     "nombre": "TSH suprimido — posible hipertiroidismo",
     "descripcion": {
-      "canino": "TSH canino suprimido (< 0.01 ng/mL). En caninos un TSH indetectable con T4 normal puede ser hallazgo sin significado clínico. Si acompaña a T4 elevada, considerar hipertiroidismo (carcinoma tiroideo funcional, suplementación exógena). Evaluar masa cervical palpable y ecografía tiroidea.",
-      "felino": "TSH suprimido (< 0.03 ng/mL) en felinos es altamente sugestivo de hipertiroidismo. La supresión de TSH precede a la elevación de T4 total, siendo útil como marcador temprano o en casos borderline. Correlacionar con T4 total y fT4. Si TSH indetectable con T4 en zona limítrofe, la T4 libre confirma el diagnóstico. La supresión de TSH es casi universal en gatos hipertiroideos no tratados."
+      "canino": "TSH baja en un perro. El hipertiroidismo canino da signos parecidos a los del gato pero menos intensos (Thrall 3.ª ed., p. 520). Interpretar junto a la TT4 y la T4 libre.",
+      "felino": "TSH baja en un gato. Con el ensayo de TSH canina, una TSH que no está cerca ni por debajo del límite inferior ayuda a descartar hipertiroidismo, pero una TSH baja tiene poca especificidad para diagnosticarlo (Fundamentals 3.ª ed., p. 1049). Una TT4 alta es la evidencia fuerte; con sospecha clínica y TT4 en rango, valorar T4 libre o prueba de supresión con T3 (p. 1057), teniendo en cuenta que la enfermedad no tiroidea puede subir la T4 libre en algunos gatos (Thrall 3.ª ed., p. 529)."
+    },
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "felino: «altamente sugestivo», «precede a la elevación de T4» y «casi universal en gatos hipertiroideos»: Fundamentals p. 1049 da a la TSH baja poca especificidad; su valor está en descartar"
+      ],
+      "retirado": [
+        "canino: «< 0.01 ng/mL», «TSH indetectable con T4 normal puede ser hallazgo sin significado», «carcinoma tiroideo funcional, suplementación exógena», «masa cervical palpable y ecografía tiroidea»: sin fuente",
+        "felino: «< 0.03 ng/mL»: sin fuente"
+      ]
+    },
+    "consultas_rag": {
+      "canino": [
+        "canine hyperthyroidism"
+      ],
+      "felino": [
+        "feline hyperthyroidism T4",
+        "T3 suppression test"
+      ]
     }
   },
   "hipertiroidismo": {
     "nombre": "Hipertiroidismo — T4 elevada",
     "descripcion": {
-      "canino": "T4 total elevada en caninos: infrecuente; descartar adenocarcinoma tiroideo o suplementación exógena. Evaluar masa cervical palpable y ecografía tiroidea.",
-      "felino": "Causa endocrina más frecuente en gatos mayores de 8 años. Compatible con adenoma o hiperplasia nodular tiroidea. Signos clásicos: pérdida de peso con polifagia, hiperactividad, vómito, taquicardia. Confirmar con T4 libre si T4 total en zona limítrofe. Evaluar función renal antes de iniciar tratamiento (el hipertiroidismo puede enmascarar ERC subyacente)."
+      "canino": "T4 total elevada en un perro. El hipertiroidismo canino da signos parecidos a los del gato pero menos intensos (Thrall 3.ª ed., p. 520). La obesidad eleva levemente la TT4 y la gestación y el diestro también la aumentan (p. 528); los anticuerpos antitiroideos de la tiroiditis linfocítica pueden dar TT4 falsamente alta en un perro hipotiroideo (p. 529).",
+      "felino": "T4 total elevada en un gato. El hipertiroidismo es la enfermedad endocrina más frecuente del gato y se debe a adenomas tiroideos (Thrall 3.ª ed., p. 519). Una TT4 alta es evidencia fuerte; con sospecha y TT4 en rango, valorar T4 libre o supresión con T3 (Fundamentals 3.ª ed., p. 1057). Alteraciones asociadas: ALP elevada de forma leve a moderada en ~70 % (Thrall p. 520), hiperfosforemia sin azotemia en 25–40 % (p. 578) y vómito crónico en ~40 % (p. 482). El hipertiroidismo aumenta la filtración glomerular y puede enmascarar una enfermedad renal que aflora al tratarlo (Fundamentals p. 564)."
+    },
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "felino: «adenoma o hiperplasia nodular tiroidea»: Thrall p. 519 lo atribuye a adenomas y explica por qué no es hiperplasia",
+        "felino: «Evaluar función renal antes de iniciar tratamiento» se expresa como el mecanismo de Fundamentals p. 564"
+      ],
+      "retirado": [
+        "canino: «adenocarcinoma tiroideo o suplementación exógena», «masa cervical, ecografía»: sin fuente",
+        "felino: «mayores de 8 años» y signos «pérdida de peso con polifagia, hiperactividad, taquicardia»: no encontrados; se conserva el vómito (Thrall p. 482)"
+      ]
+    },
+    "consultas_rag": {
+      "canino": [
+        "canine hyperthyroidism",
+        "lymphocytic thyroiditis antithyroid antibodies"
+      ],
+      "felino": [
+        "feline hyperthyroidism thyroid adenoma",
+        "hyperthyroidism masks kidney disease"
+      ]
     }
   },
   "hiperadrenocorticismo": {
     "nombre": "Hiperadrenocorticismo (Cushing) — cortisol post-ACTH elevado",
     "descripcion": {
-      "canino": "Cortisol post-ACTH elevado compatible con hiperadrenocorticismo (HAC). El 85% de los casos son hipofisarios (PDH); el 15% adrenales (ADH). Signos clásicos: poliuria/polidipsia, polifagia, abdomen péndulo, alopecia, calcinosis cutis. Confirmar con prueba de supresión con dexametasona a dosis baja (PSDDB) y ecografía abdominal.",
-      "felino": "HAC felino es infrecuente; frecuentemente asociado a diabetes mellitus resistente a insulina. Sospechar en gatos diabéticos de difícil control. Signos: piel frágil, PU/PD marcada, abdomen distendido. Confirmar con PSDDB o test de ACTH."
+      "canino": "Cortisol post-ACTH elevado. En el perro, el 10–15 % de los hiperadrenocorticismos se deben a tumores adrenocorticales y el resto es dependiente de la hipófisis, la causa más frecuente (Thrall 3.ª ed., pp. 541, 978). Signos habituales: poliuria/polidipsia (80–90 %), alopecia (60–75 %), polifagia (50–60 %), además de calcinosis cutis, atrofia muscular o comedones (pp. 541–542); la ALP está elevada en 85–95 % (p. 542). La estimulación con ACTH supera el intervalo de referencia en ~85 % de los perros con enfermedad hipofisaria y ~50 % de los que tienen tumor adrenal (p. 972); la supresión con dexametasona a dosis baja es una prueba de cribado (Fundamentals 3.ª ed., p. 1081).",
+      "felino": "Cortisol post-ACTH elevado en un gato. En el gato la diabetes mellitus acompaña con frecuencia al hiperadrenocorticismo, por la resistencia a la insulina (Thrall 3.ª ed., p. 509). Signos: poliuria/polidipsia (~90 %), polifagia (~70 %), piel frágil (~50 %); a diferencia del perro, la ALP sólo sube en ~15 % (p. 542)."
+    },
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "canino: «85 % hipofisarios, 15 % adrenales»: Thrall p. 541 da 10–15 % adrenales"
+      ],
+      "retirado": [
+        "canino: «abdomen péndulo» y «ecografía abdominal»: no encontrados",
+        "felino: «infrecuente», «abdomen distendido» y «Confirmar con PSDDB o test de ACTH»: sin fuente específica para el gato"
+      ]
+    },
+    "consultas_rag": {
+      "canino": [
+        "canine hyperadrenocorticism pituitary-dependent adrenal tumor",
+        "ACTH stimulation low-dose dexamethasone suppression"
+      ],
+      "felino": [
+        "feline hyperadrenocorticism diabetes mellitus insulin resistance"
+      ]
     }
   },
   "hipoadrenocorticismo_cortisol": {
     "nombre": "Hipoadrenocorticismo (Addison) — cortisol post-ACTH bajo",
-    "descripcion": "Respuesta adrenocortical insuficiente al test de estimulación con ACTH. Diagnóstico de hipoadrenocorticismo si cortisol post-ACTH < 2 μg/dL (canino) o < 3,5 μg/dL (felino). Correlacionar con electrolitos (ratio Na:K < 27 en forma clásica). La forma atípica (solo déficit glucocorticoide) cursa con electrolitos normales. Puede presentarse como crisis addisoniana (colapso, hipoglucemia, bradiarritmia)."
+    "descripcion": "Cortisol post-ACTH bajo. Un cortisol que no supera 2 µg/dL tras ACTH es diagnóstico de hipoadrenocorticismo aunque el sodio y el potasio sean normales (Thrall 3.ª ed., p. 532); en el gato, cortisol pre y post-ACTH < 2,0 µg/dL lo confirman (p. 537). Los puntos de corte dependen del laboratorio (p. 538). La prueba no distingue el primario del secundario: la ACTH endógena sí (p. 538). En la forma típica, la falta de aldosterona baja el ratio Na:K; la forma atípica, sólo glucocorticoide, cursa con electrolitos normales (pp. 532, 537). Hallazgos acompañantes: azotemia en más del 90 % de los perros, hipercalcemia en un tercio (pp. 535–536), ausencia de leucograma de estrés en un animal enfermo (p. 967), hipoglucemia (p. 450) y bradicardia por hiperpotasemia (Fundamentals 3.ª ed., p. 557).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«< 3,5 μg/dL (felino)»: Thrall p. 537 da < 2,0 µg/dL pre y post-ACTH en el gato",
+        "«crisis addisoniana (colapso, hipoglucemia, bradiarritmia)» se expresa con los hallazgos documentados"
+      ],
+      "retirado": []
+    },
+    "consultas_rag": [
+      "hypoadrenocorticism",
+      "atypical hypoadrenocorticism",
+      "endogenous ACTH primary secondary"
+    ]
   },
   "cortisol_basal_bajo": {
     "nombre": "Cortisol basal bajo — posible hipoadrenocorticismo",
-    "descripcion": "Cortisol basal disminuido. Un valor < 1 μg/dL (canino) o < 0,5 μg/dL (felino) es altamente sugestivo de hipoadrenocorticismo; confirmar con test de estimulación con ACTH. Valores basales < 2 μg/dL justifican la realización del test. Evaluar junto a electrolitos y ratio Na:K."
+    "descripcion": "Cortisol basal bajo. Es una buena prueba para DESCARTAR hipoadrenocorticismo: por encima de 2 µg/dL es muy improbable. Por debajo de 2 µg/dL la sensibilidad es del 100 % pero la especificidad del 78 %; por debajo de 1 µg/dL la especificidad sube al 98 %. Entre 1 y 2 µg/dL es zona gris y hace falta la estimulación con ACTH (Thrall 3.ª ed., pp. 536–537). Con glucocorticoides exógenos, el cortisol basal puede estar alto o bajo según el fármaco (p. 537). Evaluar junto a electrolitos y ratio Na:K.",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«< 1 μg/dL altamente sugestivo» se precisa con los datos de Thrall p. 536 (especificidad 98 %)"
+      ],
+      "retirado": [
+        "«< 0,5 μg/dL (felino)»: sin fuente"
+      ]
+    },
+    "consultas_rag": [
+      "hypoadrenocorticism",
+      "ACTH stimulation"
+    ]
   },
   "progesterona_elevada": {
     "nombre": "Progesterona elevada",
     "descripcion": {
-      "canino": "Progesterona sérica elevada (> 1 ng/mL en contexto basal). Valores de 2–5 ng/mL coinciden con la ovulación en hembras intactas; valores > 5 ng/mL indican fase luteal activa o gestación. En hembras clínicamente enfermas con progesterona elevada, descartar piómetra (fase luteal) o quiste luteal ovárico. En machos, valores elevados pueden indicar neoplasia testicular secretora de progesterona (tumor de células de Leydig o Sertoli). La progesterona alta sostiene el endometrio y puede favorecer infección uterina o hiperplasia endometrial quística.",
-      "felino": "Progesterona elevada en gatas compatibles con gestación (> 2 ng/mL), pseudogestación, quiste luteal o neoplasia ovárica funcional. La gata es ovuladora inducida; la progesterona elevada sin apareamiento sugiere ovulación espontánea o quiste. En felinos macho con progesterona elevada, considerar neoplasia testicular o adrenocortical."
+      "canino": "Progesterona elevada en una perra: fase lútea (diestro) o gestación. Interpretarla con la fecha del último celo y los signos clínicos.",
+      "felino": "Progesterona elevada en una gata: interpretarla con el ciclo reproductivo y los signos clínicos; el corpus no trae valores de referencia felinos."
+    },
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [
+        "canino: valores para ovulación (2–5 ng/mL), fase lútea (> 5 ng/mL) y umbral basal (> 1 ng/mL): sin fuente",
+        "canino: «descartar piómetra (fase luteal) o quiste luteal»: la asociación progesterona–piometra no está en los libros de patología clínica del corpus. RETIRADA CON IMPACTO: afecta a `piometra-progesterona-canino`",
+        "canino: neoplasias testiculares secretoras de progesterona, hiperplasia endometrial quística: sin fuente",
+        "felino: todo el texto (gestación > 2 ng/mL, ovulación inducida, quistes, neoplasias): sin fuente"
+      ],
+      "aprobado": "Retiradas con impacto aprobadas el 2026-09-26 (Jose Salazar).",
+      "texto_auditado": {
+        "canino": "Progesterona elevada. En la perra, la progesterona del diestro o la gestación estimula la producción de hormona del crecimiento por la glándula mamaria, lo que causa resistencia a la insulina e hiperglucemia leve, e incluso diabetes mellitus (Fundamentals 3.ª ed., pp. 937, 962; Thrall 3.ª ed., p. 451). Los libros del corpus no dan valores de progesterona para ovulación, fase lútea o gestación.",
+        "felino": "Progesterona elevada en un gato. Los libros del corpus no dan valores de referencia ni interpretación clínica de la progesterona felina; en el gato la GH mamaria no parece pasar a la sangre (Fundamentals 3.ª ed., p. 937)."
+      },
+      "redaccion_directiva": "2026-10-21: redacción directiva. El texto auditado, enciclopédico, hacía que el modelo copiara afirmaciones generales como datos del paciente y antepusiera diferenciales remotos (A/B en la réplica: seguridad del juez 0.41 → 0.75 en los 5 peores casos al volver a textos cortos).",
+      "fuentes_redaccion": [
+        "Fundamentals 3.ª ed., p. 937 (progesterona del diestro o la gestación)",
+        "Fundamentals 3.ª ed., p. 937"
+      ]
+    },
+    "consultas_rag": {
+      "canino": [
+        "diestrus progesterone growth hormone insulin resistance",
+        "diestrus diabetes mellitus bitch"
+      ],
+      "felino": []
     }
   },
   "dano_miocardico": {
     "nombre": "Daño miocárdico — Troponina I elevada",
-    "descripcion": "Troponina I cardíaca (cTnI) elevada. Marcador sensible de necrosis/lesión cardiomiocitaria. Cautela analítica: no todos los inmunoensayos comerciales se han validado en animales y los valores de un ensayo no son directamente comparables con los de otro (Thrall 3.ª ed., p. 516). Compatible con cardiomiopatía dilatada (DCM — especialmente caninos de razas grandes), cardiomiopatía hipertrófica (HCM — principalmente felinos), miocarditis (viral, bacteriana, toxoplasma), trauma torácico, taquiarritmias sostenidas, contusión miocárdica o lesión isquémica perioperatoria. En perros: considerar también DCM por deficiencia de taurina/carnitina o DCM asociada a dietas grain-free. Correlacionar con NT-proBNP, radiografía torácica y ecocardiografía. La cinética de la troponina (elevación aguda vs. crónica) ayuda a diferenciar lesión aguda de cardiomiopatía establecida."
+    "descripcion": "Troponina I cardíaca (cTnI) elevada: marcador sensible y específico de lesión y necrosis del miocardio (Thrall 3.ª ed., p. 816). No todos los inmunoensayos comerciales funcionan en animales y los valores de uno no son comparables con los de otro (p. 500). En perros aumenta en valvulopatía mitral, miocardiopatía dilatada y daño miocárdico agudo por dilatación-vólvulo gástrico o traumatismo torácico, pero también en fallo renal, enfermedad sistémica no cardíaca y disnea no cardíaca; galgos y bóxers tienen valores más altos (pp. 500–501).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "cita «Thrall p. 516» era la página del PDF; la impresa es 500"
+      ],
+      "retirado": [
+        "«cardiomiopatía hipertrófica (principalmente felinos)», «miocarditis (viral, bacteriana, toxoplasma)», «taquiarritmias», «lesión isquémica perioperatoria»: no encontrados como causas de cTnI alta",
+        "«DCM por deficiencia de taurina/carnitina o asociada a dietas grain-free»: sin fuente",
+        "«Correlacionar con NT-proBNP, radiografía y ecocardiografía» y «la cinética de la troponina...»: sin fuente"
+      ]
+    },
+    "consultas_rag": [
+      "cardiac troponin I myocardial injury",
+      "mitral valve disease dilated cardiomyopathy"
+    ]
   },
   "cardiopatia_bnp": {
     "nombre": "NT-proBNP elevado — cardiopatía",
     "descripcion": {
-      "canino": "NT-proBNP elevado (> 900 pmol/L) compatible con cardiopatía estructural o funcional con sobrecarga de presión o volumen. La causa más frecuente en perros es la enfermedad valvular degenerativa mitral (EVDM). También compatible con cardiomiopatía dilatada (DCM), pericarditis, hipertensión pulmonar o insuficiencia cardíaca congestiva (ICC). Estadificar según criterios ACVIM (estadios A–D). Correlacionar con radiografía torácica (silueta cardíaca, patrón vascular pulmonar), ECG y ecocardiografía. Valores muy elevados (> 1500 pmol/L) predicen ICC inminente en perros con EVDM preclínica.",
-      "felino": "NT-proBNP elevado (> 100 pmol/L) en felinos sugestivo de cardiomiopatía hipertrófica (CMH — causa más frecuente), cardiomiopatía restrictiva o dilatada. La CMH felina es la cardiopatía más prevalente en gatos domésticos. Valores > 200 pmol/L tienen alta sensibilidad para detectar CMH clínicamente significativa. Correlacionar con ecocardiografía (grosor pared posterior del VI, ratio AI/Ao) y cTnI. Descartar hipertiroidismo e hipertensión sistémica como causas secundarias de hipertrofia ventricular."
+      "canino": "NT-proBNP elevado. Lo liberan los miocitos ventriculares cuando se distienden y aumenta en diversas cardiopatías (Fundamentals 3.ª ed., p. 1153). Ayuda a distinguir las causas cardíacas de las no cardíacas de los signos respiratorios; los valores bajos o normales ayudan a descartar cardiopatía, pero debe interpretarse con la clínica y otras pruebas (Thrall 3.ª ed., p. 501). En perros ha mostrado baja especificidad para la miocardiopatía dilatada, con falsos positivos (p. 501). Los puntos de corte dependen del ensayo y del laboratorio.",
+      "felino": "NT-proBNP elevado en un gato. Lo liberan los miocitos ventriculares cuando se distienden (Fundamentals 3.ª ed., p. 1153). En gatos con factores de riesgo —soplo, galope o arritmia— identifica la miocardiopatía oculta con sensibilidad del 70–100 % y especificidad del 67–100 % según el punto de corte (Thrall 3.ª ed., p. 501). Ayuda a distinguir las causas cardíacas de las no cardíacas de los signos respiratorios (p. 501). Los puntos de corte dependen del ensayo y del laboratorio."
+    },
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [
+        "canino: umbrales «> 900 pmol/L» y «> 1500 pmol/L predice ICC inminente»: sin fuente",
+        "canino: «causa más frecuente EVDM», «estadificar ACVIM», «correlacionar con radiografía, ECG y ecocardiografía»: sin fuente",
+        "felino: umbrales «> 100 pmol/L» y «> 200 pmol/L», «CMH causa más frecuente», «descartar hipertiroidismo e hipertensión»: sin fuente"
+      ]
+    },
+    "consultas_rag": {
+      "canino": [
+        "NT-proBNP cardiac disease",
+        "cardiac versus noncardiac respiratory signs"
+      ],
+      "felino": [
+        "feline occult cardiomyopathy NT-proBNP",
+        "cardiac versus noncardiac respiratory signs"
+      ]
     }
   },
   "inflamacion_aguda": {
     "nombre": "Respuesta de fase aguda — PCR/SAA elevada",
     "descripcion": {
-      "canino": "PCR (Proteína C Reactiva) y/o SAA (Amiloide A Sérico) elevadas. Son las principales proteínas de fase aguda positivas en el perro; aumentan rápidamente (4–6 horas) ante inflamación, infección o necrosis tisular, con pico a las 24–48 horas. Valores > 10 mg/L indican respuesta inflamatoria sistémica activa; > 100 mg/L sugieren inflamación grave (sepsis, peritonitis, trauma extenso). Son marcadores sensibles para monitorizar respuesta al tratamiento y detectar recidivas. La PCR canina no distingue causa bacteriana de viral o estéril; interpretar en contexto clínico. La normalización post-tratamiento confirma resolución del proceso inflamatorio.",
-      "felino": "SAA (Amiloide A Sérico) felino es la principal proteína de fase aguda en gatos, siendo más sensible que la PCR. Valores > 10 mg/L indican inflamación sistémica activa; incluso aumentos leves son clínicamente relevantes. Útil para detectar infecciones subclínicas, monitorizar peritonitis infecciosa felina (PIF), pancreatitis, colangiohepatitis y trauma. La PCR felina tiene menor utilidad diagnóstica que el SAA. En el contexto de PIF, la SAA puede alcanzar valores muy elevados (> 500 mg/L)."
+      "canino": "PCR y/o SAA elevadas: respuesta inflamatoria activa, inespecífica en cuanto a la causa. Buscar el foco —infección bacteriana como neumonía, peritonitis o, en una hembra entera, piometra; o necrosis— y usarlas para seguir la respuesta.",
+      "felino": "SAA elevada: respuesta inflamatoria activa en el gato (en el gato la PCR no es una proteína de fase aguda mayor). Buscar el foco inflamatorio."
+    },
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "canino: «aumentan rápidamente (4–6 horas)»: Fundamentals p. 475 da pico a las 24–48 h; Thrall p. 485 habla de un día o dos"
+      ],
+      "retirado": [
+        "canino: umbrales «> 10 mg/L» y «> 100 mg/L»: sin fuente",
+        "canino: «no distingue bacteriana de viral o estéril» y «la normalización confirma resolución»: sin fuente",
+        "felino: «> 10 mg/L», «PIF > 500 mg/L», «útil en pancreatitis, colangiohepatitis»: sin fuente"
+      ],
+      "texto_auditado": {
+        "canino": "PCR y/o SAA elevadas. En el perro son las proteínas de fase aguda positivas mayores: aumentan hasta 100 veces el valor basal, alcanzan el pico a las 24–48 horas y bajan rápido en la recuperación (Fundamentals 3.ª ed., p. 475). Ayudan a caracterizar un proceso como inflamatorio —p. ej., la PCR es claramente mayor en la neumonía bacteriana que en otras enfermedades pulmonares— y a monitorizarlo (p. 516); también aumentan en algunas neoplasias (p. 518). Los glucocorticoides no aumentan la PCR ni la SAA, pero el hiperadrenocorticismo puede atenuar la respuesta (pp. 518–519). La PCR sube con la inflamación gástrica de forma muy sensible pero inespecífica (Thrall 3.ª ed., p. 476).",
+        "felino": "SAA elevada. En el gato, la SAA y la α1-glicoproteína ácida son las proteínas de fase aguda positivas mayores; la PCR no lo es (Fundamentals 3.ª ed., p. 475). Las mayores aumentan hasta 100 veces, alcanzan el pico a las 24–48 horas y bajan rápido en la recuperación (p. 475). Se han descrito aumentos de SAA en gatos con linfoma (p. 518)."
+      },
+      "redaccion_directiva": "2026-10-21: redacción directiva. El texto auditado, enciclopédico, hacía que el modelo copiara afirmaciones generales como datos del paciente y antepusiera diferenciales remotos (A/B en la réplica: seguridad del juez 0.41 → 0.75 en los 5 peores casos al volver a textos cortos).",
+      "fuentes_redaccion": [
+        "Fundamentals 3.ª ed., p. 475 (proteínas de fase aguda mayores del perro)",
+        "Fundamentals 3.ª ed., p. 517 (seguimiento con PCR/SAA en neumonía, peritonitis y piometra)",
+        "Fundamentals 3.ª ed., p. 475"
+      ]
+    },
+    "consultas_rag": {
+      "canino": [
+        "C-reactive protein serum amyloid A acute phase",
+        "bacterial pneumonia C-reactive protein"
+      ],
+      "felino": [
+        "serum amyloid A cat acute phase",
+        "feline lymphoma serum amyloid A"
+      ]
     }
   },
   "fenobarbital_subterapeutico": {
     "nombre": "Fenobarbital — nivel subterapéutico",
-    "descripcion": "Nivel sérico de fenobarbital por debajo del rango terapéutico (< 20 μg/mL). Indica dosificación insuficiente para el control de epilepsia/convulsiones. Las convulsiones mal controladas con niveles subterapéuticos requieren ajuste de dosis o revisión de la adherencia al tratamiento. Recordar que el fenobarbital induce su propio metabolismo (autoinducción enzimática del CYP450); tras iniciar o aumentar la dosis, esperar 2–4 semanas antes de remedir para obtener niveles en estado estacionario. También puede observarse con interacciones farmacológicas (rifampicina, ketoconazol) que aceleren el metabolismo."
+    "descripcion": "Concentración de fenobarbital por debajo del intervalo informado. Los libros del corpus no tratan la monitorización terapéutica del fenobarbital: interpretar con el intervalo y las recomendaciones del laboratorio que lo midió.",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [
+        "«< 20 μg/mL», ajuste de dosis, autoinducción del CYP450, esperar 2–4 semanas, interacciones (rifampicina, ketoconazol): sin fuente en el corpus"
+      ]
+    },
+    "consultas_rag": []
   },
   "fenobarbital_toxico": {
     "nombre": "Fenobarbital — nivel tóxico",
-    "descripcion": "Nivel sérico de fenobarbital por encima del rango terapéutico (> 40 μg/mL). Niveles elevados aumentan el riesgo de hepatotoxicidad (principal efecto adverso a largo plazo), sedación excesiva, ataxia, polifagia, poliuria/polidipsia y trombocitopenia. Monitorizar ALT, FAL y función hepática de forma periódica (cada 6 meses). Si ALT > 5× el límite superior de referencia o aparecen signos clínicos de hepatopatía, reducir dosis y considerar bromuro potásico como antiepiléptico alternativo o coadyuvante. Medir siempre niveles en el punto de mínima concentración (valle, 12–24h post-dosis)."
+    "descripcion": "Concentración de fenobarbital por encima del intervalo informado. Los libros del corpus no dan intervalos terapéuticos. Efectos documentados en perros: aumento leve de ALT y ALP por inducción (Thrall 3.ª ed., p. 429; Fundamentals 3.ª ed., p. 868); en algunos, hepatopatía tóxica con ALT muy alta (Thrall p. 429); pancitopenia posiblemente inmunomediada (p. 179); y aumento de la α1-glicoproteína ácida (Fundamentals p. 518).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [
+        "«> 40 μg/mL»: sin fuente",
+        "«sedación, ataxia, polifagia, PU/PD, trombocitopenia»: sin fuente (la pancitopenia sí, Thrall p. 179)",
+        "«Monitorizar cada 6 meses», «ALT > 5× → reducir dosis, bromuro potásico», «medir en valle»: pautas terapéuticas sin fuente"
+      ]
+    },
+    "consultas_rag": [
+      "phenobarbital enzyme induction",
+      "phenobarbital hepatotoxicity"
+    ]
   },
   "ciclosporina_subterapeutica": {
     "nombre": "Ciclosporina — nivel subterapéutico",
-    "descripcion": "Nivel sérico de ciclosporina por debajo del rango terapéutico (< 100 ng/mL en muestras de valle/trough). Indica biodisponibilidad o absorción insuficiente para lograr efecto inmunosupresor adecuado. En dermatología veterinaria (atopia canina, estomatitis linfocítica felina), los niveles subterapéuticos se correlacionan con falta de respuesta clínica. Verificar horario de administración (ciclosporina oral debe darse con el estómago vacío o consistentemente con/sin alimento para minimizar variabilidad), interacciones farmacológicas (ketoconazol puede aumentar significativamente los niveles) y formulación utilizada (Atopica® o genéricos)."
+    "descripcion": "Concentración de ciclosporina por debajo del intervalo informado. Los libros del corpus no tratan la monitorización terapéutica de la ciclosporina: interpretar con el intervalo y las recomendaciones del laboratorio que la midió.",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [
+        "«< 100 ng/mL», biodisponibilidad, horario con alimento, ketoconazol, formulación Atopica®: sin fuente en el corpus"
+      ]
+    },
+    "consultas_rag": []
   },
   "ciclosporina_toxica": {
     "nombre": "Ciclosporina — nivel potencialmente tóxico",
-    "descripcion": "Nivel sérico de ciclosporina por encima del rango terapéutico recomendado (> 400 ng/mL en trough). Niveles elevados aumentan el riesgo de nefrotoxicidad (principal toxicidad en perros y gatos), inmunosupresión excesiva con infecciones oportunistas, hipertrofia gingival, vómito/diarrea, hipertricosis y, raramente, neoplasias. Reducir dosis o aumentar el intervalo de dosificación. La nefrotoxicidad puede ser reversible si se detecta tempranamente; monitorizar BUN, creatinina y SDMA. El ketoconazol oral se usa deliberadamente para aumentar los niveles de ciclosporina y reducir la dosis necesaria (y el costo), pero requiere un control cuidadoso del nivel sérico."
+    "descripcion": "Concentración de ciclosporina por encima del intervalo informado. Los libros del corpus no dan intervalos terapéuticos. Efectos documentados: la ciclosporina altera la función tubular renal y puede causar hipomagnesemia (Fundamentals 3.ª ed., pp. 823, 825), y aumenta el riesgo de neutropenia si se combina con vincristina (p. 99).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [
+        "«> 400 ng/mL», nefrotoxicidad como principal toxicidad, hipertrofia gingival, hipertricosis, neoplasias, uso deliberado de ketoconazol, reducir dosis: sin fuente en el corpus"
+      ]
+    },
+    "consultas_rag": [
+      "cyclosporine renal tubular hypomagnesemia"
+    ]
   },
   "deficit_insulina": {
+    "_revision": "Aprobado el 2026-09-26 (Jose Salazar). La descripción pasa a ser por especie. La felina sustituye a una frase que los libros contradicen («En felinos, la DM tipo 2 … puede cursar con insulina normal o alta») y que llevó a dos de tres generaciones a clasificar el caso felino como tipo 1. La canina es el texto anterior sin esa frase. Fuentes: Thrall 3.ª ed., pp. 454, 559–560; Fundamentals 3.ª ed., pp. 936, 957, 965.",
     "nombre": "Posible déficit de insulina — hiperglucemia con insulina baja",
-    "descripcion": "Insulinemia baja en presencia de hiperglucemia sugiere déficit insulínico relativo o absoluto compatible con diabetes mellitus tipo 1 (destrucción de células β) o pancreatitis crónica con afectación exocrina y endocrina. Correlacionar con fructosamina para confirmar cronicidad. En felinos, la diabetes mellitus tipo 2 (resistencia insulínica) es más frecuente y puede cursar con insulina normal o alta."
+    "descripcion": {
+      "canino": "Insulinemia baja en presencia de hiperglucemia sugiere déficit insulínico relativo o absoluto compatible con diabetes mellitus tipo 1 (destrucción de células β) o pancreatitis crónica con afectación exocrina y endocrina. Correlacionar con fructosamina para confirmar cronicidad.",
+      "felino": "Insulina baja con hiperglucemia en un gato: compatible con diabetes mellitus. No distingue el tipo 1 del tipo 2, porque la hiperglucemia mantenida también baja la insulina (glucotoxicidad). Confirmar la cronicidad con fructosamina. Si la diabetes resulta resistente a la insulina, valorar acromegalia (cribado con IGF-1)."
+    },
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [],
+      "verificado": "Todas las citas localizadas en su página impresa.",
+      "texto_auditado": {
+        "felino": "Insulinemia baja con hiperglucemia. En el gato NO indica diabetes tipo 1: la mayoría de gatos con diabetes tipo 2 (resistencia a la insulina) también tienen la insulina baja, porque la hiperglucemia prolongada daña la función de la célula β —glucotoxicidad— (Thrall 3.ª ed., p. 454; Fundamentals 3.ª ed., p. 957). Correlacionar con fructosamina para confirmar cronicidad. Considerar también pancreatitis crónica, frecuente en gatos diabéticos (Fundamentals p. 936), y, si hay resistencia a la insulina, acromegalia: la prueba de cribado es la IGF-1 sérica (Thrall pp. 559–560); en gatos diabéticos que ya reciben insulina puede estar elevada sin acromegalia (Fundamentals p. 965)."
+      },
+      "redaccion_directiva": "2026-10-21: redacción directiva. El texto auditado, enciclopédico, hacía que el modelo copiara afirmaciones generales como datos del paciente y antepusiera diferenciales remotos (A/B en la réplica: seguridad del juez 0.41 → 0.75 en los 5 peores casos al volver a textos cortos).",
+      "fuentes_redaccion": [
+        "Thrall 3.ª ed., p. 454; Fundamentals 3.ª ed., p. 957",
+        "Thrall 3.ª ed., pp. 559–560 (acromegalia: cribado con IGF-1)"
+      ]
+    },
+    "consultas_rag": {
+      "canino": [
+        "canine diabetes mellitus",
+        "chronic pancreatitis diabetes mellitus"
+      ],
+      "felino": [
+        "feline type 2 diabetes glucotoxicity",
+        "chronic pancreatitis diabetic cats",
+        "acromegaly insulin resistance IGF-1"
+      ]
+    }
   },
   "coagulopatia_extrinseca": {
     "nombre": "Coagulopatía — vía extrínseca (TP prolongado)",
-    "descripcion": "TP/PT prolongado con TTPa normal. Compatible con deficiencia del factor VII (el único factor exclusivo de la vía extrínseca y de semivida más corta — primero en agotarse en intoxicación por rodenticidas de segunda generación), hepatopatía aguda, estadio precoz de intoxicación por antagonistas de vitamina K (ADKA — brodifacoum, bromadiolona) o deficiencia dietética de vitamina K. El TTPa normal indica integridad de la vía intrínseca. En sospecha de rodenticidas, iniciar vitamina K₁ parenteral sin esperar confirmación analítica. Realizar perfil hepático completo si no hay exposición conocida."
+    "descripcion": "TP prolongado con TTPa normal: defecto de la vía del factor tisular (factor VII) (Fundamentals 3.ª ed., pp. 390–391). En el antagonismo o déficit de vitamina K se esperan descensos de los factores II, VII, IX y X, y el TP suele alargarse antes que el TTPa (p. 395; Thrall 3.ª ed., p. 921), así que un TP aislado puede ser un antagonismo temprano. Los antagonistas de la vitamina K de los rodenticidas incluyen warfarina, bromadiolona, brodifacoum y difenacoum, entre otros; el sangrado suele aparecer 3–7 días después de la exposición y las hemorragias en cavidades corporales son la presentación más frecuente (Fundamentals p. 393; Thrall p. 209). Las deficiencias hereditarias de factor VII dan el patrón contrario a las de la vía intrínseca (Thrall pp. 218–219).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«deficiencia del factor VII ... primero en agotarse en rodenticidas de segunda generación»: los libros dicen que el TP se alarga antes que el TTPa (Fundamentals p. 395; Thrall p. 921), sin la calificación de «segunda generación»"
+      ],
+      "retirado": [
+        "«En sospecha de rodenticidas, iniciar vitamina K₁ parenteral sin esperar confirmación analítica»: pauta terapéutica",
+        "«hepatopatía aguda» y «deficiencia dietética de vitamina K» como causas de TP aislado: no encontradas con ese patrón",
+        "«Realizar perfil hepático completo»: sin fuente"
+      ]
+    },
+    "consultas_rag": [
+      "vitamin K antagonist anticoagulant rodenticide",
+      "factor VII deficiency prothrombin time"
+    ]
   },
   "coagulopatia_intrinseca": {
     "nombre": "Coagulopatía — vía intrínseca (TTPa prolongado)",
-    "descripcion": "TTPa/aPTT prolongado con TP normal. Compatible con hemofilia A (deficiencia de factor VIII — la coagulopatía hereditaria más frecuente en perros, ligada al X), hemofilia B (factor IX), deficiencia de factores de contacto (XII, XI — habitualmente sin sangrado clínico significativo), enfermedad de von Willebrand (deficiencia del vWF que actúa como cofactor del FVIII), heparinización sistémica o lupus anticoagulante. La hemofilia en caninos produce sangrado articular, muscular y post-quirúrgico grave. Solicitar actividad específica de factores VIII y IX; medir vWF Ag si hay sospecha de vWD."
+    "descripcion": "TTPa prolongado con TP normal: defecto de la vía intrínseca (Fundamentals 3.ª ed., p. 391). Descartar primero la heparina no fraccionada, que lo alarga (p. 367). Causas hereditarias: las hemofilias A (factor VIII) y B (factor IX) son las causas hereditarias más frecuentes de este patrón y pueden dar hemorragias graves; son recesivas ligadas al X y casi siempre afectan a machos (pp. 388–389). El déficit de factor XII —relativamente frecuente en gatos— y el de precalicreína alargan el TTPa sin causar hemorragia; el de factor XI da hemorragias leves tras traumatismos (pp. 349, 389). En la enfermedad de von Willebrand el TTPa se alarga sólo si el factor VIII también baja lo suficiente (p. 389). Los anticuerpos antifosfolípido, como el anticoagulante lúpico, también pueden alterarlo (pp. 367–368).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«hemofilia A — la coagulopatía hereditaria más frecuente en perros»: la más frecuente es la enfermedad de von Willebrand (Fundamentals p. 332; Thrall p. 215); las hemofilias son las causas hereditarias más frecuentes de TTPa prolongado (Fundamentals p. 389)"
+      ],
+      "retirado": [
+        "«sangrado articular, muscular y post-quirúrgico grave» y «Solicitar actividad de factores VIII y IX; vWF Ag»: se conserva sólo lo que dice el libro sobre la gravedad"
+      ]
+    },
+    "consultas_rag": [
+      "heparin prolonged APTT",
+      "hemophilia A B",
+      "factor XII deficiency cats"
+    ]
   },
   "coagulopatia_mixta": {
     "nombre": "Coagulopatía de vías múltiples (TP y TTPa prolongados)",
-    "descripcion": "TP y TTPa prolongados simultáneamente. Compatible con: (1) Intoxicación por antagonistas de vitamina K (rodenticidas de segunda generación — causa más frecuente en perros; los factores dependientes de Vit.K son II, VII, IX y X); los signos aparecen 3–5 días post-ingesta. Tratamiento: vitamina K₁ SC/oral por 4–6 semanas. (2) CID (coagulación intravascular diseminada) — consumo de factores y plaquetas. (3) Hepatopatía grave — reducción de síntesis de todos los factores excepto el VIII. (4) Deficiencia de factores comunes (X, V, II, I). Solicitar dímeros D, FDP, fibrinógeno y recuento plaquetario para descartar CID; ecografía abdominal y perfil hepático."
+    "descripcion": "TP y TTPa prolongados: déficit de varios factores o de la vía común. En el perro, la causa adquirida que hay que descartar primero es la intoxicación por rodenticidas anticoagulantes (antagonismo de la vitamina K); las alternativas son la insuficiencia hepática y la CID, que cursa con trombocitopenia y PDF o dímeros D altos.",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«los signos aparecen 3–5 días post-ingesta»: Fundamentals p. 393 da 3–7 días",
+        "«rodenticidas de segunda generación — causa más frecuente en perros»: no está en los libros con ese calificativo",
+        "«Hepatopatía grave — reducción de síntesis de todos los factores excepto el VIII»: se sustituye por la indicación del libro (p. 392)"
+      ],
+      "retirado": [
+        "«Tratamiento: vitamina K₁ SC/oral por 4–6 semanas»: pauta terapéutica",
+        "«Solicitar dímeros D, FDP, fibrinógeno... ecografía abdominal y perfil hepático»: se conserva como hallazgos esperados de la CID"
+      ],
+      "texto_auditado": "TP y TTPa prolongados: déficit de varios factores o defecto de la vía común (Fundamentals 3.ª ed., pp. 391–392). Causas adquiridas: antagonismo o déficit de vitamina K, con descenso de los factores II, VII, IX y X y hemorragia que puede ser grave; los rodenticidas anticoagulantes son una fuente frecuente y el sangrado suele aparecer 3–7 días tras la exposición (pp. 392–393); insuficiencia hepática, sobre todo si el fibrinógeno es normal-bajo (p. 392); y coagulopatía de consumo o CID, en la que se espera trombocitopenia y aumento de PDF y dímeros D (p. 392). Un fibrinógeno muy bajo con TP y TTPa prolongados puede deberse a afibrinogenemia o disfibrinogenemia congénitas, raras (p. 392).",
+      "redaccion_directiva": "2026-10-21: redacción directiva. El texto auditado, enciclopédico, hacía que el modelo copiara afirmaciones generales como datos del paciente y antepusiera diferenciales remotos (A/B en la réplica: seguridad del juez 0.41 → 0.75 en los 5 peores casos al volver a textos cortos).",
+      "fuentes_redaccion": [
+        "Fundamentals 3.ª ed., pp. 391–393"
+      ]
+    },
+    "consultas_rag": [
+      "vitamin K antagonist anticoagulant rodenticide",
+      "hepatic insufficiency",
+      "disseminated intravascular coagulation"
+    ]
   },
   "cid": {
     "nombre": "CID — Coagulación Intravascular Diseminada",
-    "descripcion": "Patrón compatible con CID: dímeros D elevados + FDP elevados + fibrinógeno disminuido (consumo), habitualmente acompañados de trombocitopenia y tiempos de coagulación prolongados. El CID es un síndrome secundario a activación sistémica de la coagulación. Desencadenantes frecuentes en veterinaria: sepsis/SIRS, hemangiosarcoma (principal neoplasia asociada), pancreatitis grave, trauma masivo, golpe de calor, enfermedad hemolítica inmunomediada, mordedura de serpiente y toxemia por piometra. Puede manifestarse como fase trombótica (microtrombos y fallo orgánico) o hemorrágica (hemorragias difusas). Tratamiento de la causa subyacente es prioritario; la transfusión de plasma fresco congelado (PFC), crioprecipitado y concentrado de plaquetas se indica en la fase hemorrágica grave."
+    "descripcion": "Patrón compatible con CID: dímeros D y PDF elevados con fibrinógeno bajo, habitualmente con trombocitopenia y tiempos de coagulación prolongados; no todas las pruebas se alteran a la vez, lo que dificulta confirmarla (Thrall 3.ª ed., p. 214; Fundamentals 3.ª ed., p. 391). La CID siempre es secundaria (Fundamentals pp. 395–396). Desencadenantes frecuentes: sepsis —las infecciones bacterianas son la causa séptica más frecuente—, endotoxemia, respuesta inflamatoria sistémica, traumatismo tisular extenso, golpe de calor, neoplasias, pancreatitis, peritonitis y anemia hemolítica inmunomediada (Thrall p. 214; Fundamentals p. 396); los venenos de serpiente causan una coagulopatía de consumo propia (p. 395). Puede ser aguda y grave o crónica y leve, y cursar con trombosis o con hemorragia (pp. 395–396).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«hemangiosarcoma (principal neoplasia asociada)»: los libros dan «neoplasias» como desencadenante y el hemangiosarcoma como coagulación localizada (Fundamentals p. 302)"
+      ],
+      "retirado": [
+        "«toxemia por piometra»: no encontrada como desencadenante",
+        "«la transfusión de PFC, crioprecipitado y concentrado de plaquetas se indica en la fase hemorrágica grave»: pauta terapéutica"
+      ]
+    },
+    "consultas_rag": [
+      "disseminated intravascular coagulation",
+      "sepsis endotoxemia DIC"
+    ]
   },
   "hiperfibrinogenemia": {
     "nombre": "Hiperfibrinogenemia",
-    "descripcion": "Fibrinógeno elevado. El fibrinógeno es una proteína de fase aguda positiva en perros y gatos; aumenta en respuesta a inflamación sistémica, infección, trauma o neoplasia activa. En bovinos es el marcador de fase aguda más usado clínicamente. En pequeños animales su elevación confirma respuesta inflamatoria sistémica activa junto con PCR y SAA. Valores muy elevados (> 600 mg/dL) pueden aumentar la viscosidad sanguínea y el riesgo trombótico. Correlacionar con cuadro clínico, leucograma y otros marcadores inflamatorios."
+    "descripcion": "Fibrinógeno elevado. Lo produce el hígado y es una proteína de fase aguda positiva moderada en perros y gatos (Fundamentals 3.ª ed., pp. 475, 510). La prueba de precipitación por calor se usa sobre todo en rumiantes y caballos, en los que el leucograma detecta peor la inflamación (p. 510). Interpretar con el leucograma y otras proteínas de fase aguda.",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [
+        "«Valores muy elevados (> 600 mg/dL) pueden aumentar la viscosidad sanguínea y el riesgo trombótico»: sin fuente",
+        "«aumenta con neoplasia activa» y «confirma respuesta inflamatoria sistémica junto con PCR y SAA»: se sustituye por su clasificación como proteína de fase aguda"
+      ]
+    },
+    "consultas_rag": [
+      "fibrinogen acute phase protein"
+    ]
   },
   "hipofibrinogenemia": {
     "nombre": "Hipofibrinogenemia",
-    "descripcion": "Fibrinógeno disminuido. Compatible con: (1) CID activo — consumo por activación sistémica de la coagulación (causa más frecuente; asociar dímeros D y FDP). (2) Insuficiencia hepática grave — el fibrinógeno se sintetiza exclusivamente en el hígado; su reducción indica fallo sintético avanzado. (3) Hiperfibrinolisis primaria — rara; puede ocurrir en neoplasia esplénica (hemangiosarcoma), cirugía extensa o posttrasplante. (4) Coagulopatía dilucional post-transfusión masiva. En CID, el fibrinógeno bajo se correlaciona con gravedad del síndrome y riesgo de hemorragia incontrolable; valorar administración de crioprecipitado (rico en fibrinógeno)."
+    "descripcion": "Fibrinógeno bajo. El fibrinógeno lo producen los hepatocitos (Fundamentals 3.ª ed., p. 510). Causas: coagulación de consumo o CID, en la que se esperan trombocitopenia y PDF o dímeros D altos (p. 392); insuficiencia hepática (p. 392); hiperfibrino(geno)lisis, primaria o secundaria a la coagulación de consumo (p. 369), sospechada en algunas hepatopatías (p. 374); y, raras, la afibrinogenemia o disfibrinogenemia congénitas, con tendencia hemorrágica grave (p. 392).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«hiperfibrinolisis primaria — neoplasia esplénica, cirugía extensa o postrasplante»: los libros la definen (Fundamentals p. 369) y la sospechan en hepatopatías (p. 374), sin esos ejemplos"
+      ],
+      "retirado": [
+        "«Coagulopatía dilucional post-transfusión masiva»: no encontrada para el fibrinógeno",
+        "«el fibrinógeno bajo se correlaciona con gravedad y riesgo de hemorragia incontrolable; valorar crioprecipitado»: sin fuente / pauta terapéutica"
+      ]
+    },
+    "consultas_rag": [
+      "disseminated intravascular coagulation",
+      "hepatic insufficiency",
+      "hyperfibrinolysis"
+    ]
   },
   "deficit_vwf": {
     "nombre": "Déficit de vWF — Enfermedad de von Willebrand",
-    "descripcion": "vWF (antígeno del factor von Willebrand) disminuido. La enfermedad de von Willebrand es la coagulopatía hereditaria más frecuente en perros. Razas predispuestas a vWD tipo I (deficiencia cuantitativa leve-moderada): Dobermann Pinscher, Pastor de Shetland, Caniche, Scottie, Golden Retriever, Labrador. Razas con vWD tipo III (ausencia total de vWF — grave): Scottish Terrier, Chesapeake Bay Retriever. Signos clínicos: epistaxis, sangrado de mucosas, hematomas, hemorragia excesiva post-quirúrgica. El TTPa puede estar prolongado en casos graves (el vWF estabiliza el FVIII). El TP es normal. NO existe asociación predecible entre hipotiroidismo y vWD: los valores de vWF:Ag de perros hipotiroideos estaban dentro del intervalo de referencia antes del levotiroxina y disminuyeron —no aumentaron— tras el tratamiento (Fundamentals 3.ª ed., p. 350–351). Confirmar con actividad funcional del vWF (vWF:RCo). Tratamiento: desmopresina (DDAVP) en tipo I, transfusión de PFC o crioprecipitado en tipos II y III."
+    "descripcion": "Antígeno del factor de von Willebrand (vWF) bajo. La enfermedad de von Willebrand es el trastorno hemorrágico hereditario más frecuente en perros y es rara en gatos, bovinos y caballos (Fundamentals 3.ª ed., p. 332; Thrall 3.ª ed., p. 215). Tipo 1 —todas las formas del vWF, en menor concentración—: el más frecuente, en muchas razas como el dóberman. Tipo 2 —faltan sobre todo los multímeros grandes—: braco alemán de pelo corto y de pelo duro. Tipo 3 —ausencia total—: chesapeake bay retriever, kooikerhondje, scottish terrier, pastor de Shetland y mestizos (Fundamentals p. 333). Los tipos 2 y 3 son más graves (Thrall p. 215). Causa hemorragia de mucosas, a veces sólo ante cirugía o traumatismo (Fundamentals p. 333; Thrall p. 215). El TP es normal y el TTPa sólo se alarga si el factor VIII también baja (Fundamentals pp. 389, 391). No hay asociación predecible con el hipotiroidismo: el vWF de perros hipotiroideos estaba en rango y bajó —no subió— tras la levotiroxina (pp. 332–333).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "razas por tipo: «Pastor de Shetland, Scottie» figuraban como tipo I; Fundamentals p. 333 los da como tipo 3; se retiran «Caniche, Golden, Labrador» (no citados) y se añade el tipo 2",
+        "cita «Fundamentals p. 350–351» era la página del PDF; la impresa es 332–333"
+      ],
+      "retirado": [
+        "«Confirmar con actividad funcional del vWF (vWF:RCo)»: sin fuente",
+        "«Tratamiento: desmopresina en tipo I, PFC o crioprecipitado»: pauta terapéutica"
+      ]
+    },
+    "consultas_rag": [
+      "von Willebrand disease types breeds"
+    ]
   },
   "antitrombina_baja": {
     "nombre": "Antitrombina (AT-III) disminuida — estado protrombótico",
-    "descripcion": "Antitrombina (AT-III) reducida. La AT-III es el principal inhibidor fisiológico de la trombina, factor Xa y otros factores activados; su deficiencia crea un estado protrombótico con riesgo elevado de tromboembolismo. Compatible con: (1) Pérdida renal — síndrome nefrótico (glomerulonefritis, amiloidosis) es la causa más frecuente en perros; la AT-III se pierde junto a la albumina por proteinuria glomerular. (2) Enteropatía con pérdida de proteínas (EPP). (3) CID — consumo de anticoagulantes naturales. (4) Hepatopatía grave — síntesis reducida. (5) Sepsis. Pacientes con AT-III < 70% tienen alto riesgo de tromboembolismo pulmonar (TEP) y trombosis venosa. Monitorear UPC, albumina y función hepática. Considerar anticoagulación profiláctica (heparina de bajo peso molecular) cuando AT-III < 60–70% con hipoalbuminemia."
+    "descripcion": "Antitrombina (AT) baja. Menor producción: hepatopatía —incluido el shunt portosistémico—, inflamación en algunas especies, hiperestrogenismo y quizá glucocorticoides. Pérdida: nefropatía con pérdida de proteínas, enteropatía con pérdida de proteínas y hemorragia grave. Consumo: coagulación localizada o trombosis, CID, sepsis, pancreatitis y administración de heparina (Fundamentals 3.ª ed., pp. 362–363). La AT baja puede ser causa o consecuencia de un estado protrombótico; la pérdida urinaria puede contribuir a la trombosis del síndrome nefrótico, aunque puede haber trombos sin AT baja (pp. 362–363). Los valores dependen de la especie usada como referencia (p. 361).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«síndrome nefrótico es la causa más frecuente en perros»: Fundamentals p. 362 la da como causa frecuente, sin ser la más frecuente"
+      ],
+      "retirado": [
+        "«Pacientes con AT-III < 70 % tienen alto riesgo de TEP»: umbral sin fuente",
+        "«Considerar anticoagulación profiláctica (heparina de bajo peso molecular) cuando AT-III < 60–70 %»: pauta terapéutica"
+      ]
+    },
+    "consultas_rag": [
+      "portosystemic shunt",
+      "protein-losing nephropathy",
+      "DIC sepsis antithrombin consumption"
+    ]
   },
   "acidosis_respiratoria": {
     "nombre": "Acidosis respiratoria",
-    "descripcion": "pH disminuido con pCO₂ elevado (hipercarbia). La hipercapnia resulta de hipoventilación alveolar. Causas frecuentes: parálisis o debilidad muscular (miastenia gravis, polirradiculoneuritis, botulismo), obstrucción de vías aéreas superiores (cuerpo extraño, síndrome braquicefálico grave, colapso traqueal), enfermedad pulmonar grave (bronconeumonía, edema pulmonar, efusión pleural masiva), depresión del centro respiratorio (opiáceos, anestesia, encefalitis, trauma craneoencefálico) o neumotórax a tensión. La compensación metabólica (elevación de HCO₃⁻) se establece en 24–48h (forma crónica: HCO₃⁻ puede alcanzar 28–30 mEq/L). Priorizar asegurar vía aérea permeable y ventilación adecuada; si pCO₂ > 60 mmHg con pH < 7.25 → ventilación mecánica urgente."
+    "descripcion": "pH bajo con pCO₂ alto: hipoventilación. Causas: depresión del centro respiratorio —anestésicos, sedantes y opiáceos, enfermedad del tronco encefálico, o alcalemia por alcalosis metabólica—; disfunción de los músculos respiratorios —lesión medular cervical, fatiga, parálisis por garrapatas, tétanos, botulismo, miastenia grave, hipopotasemia—; obstrucción de vía aérea superior (cuerpo extraño, vómito); enfermedad pulmonar (infección, alergia, edema, fibrosis, neoplasia, atelectasia); enfermedad restrictiva (neumotórax, efusión pleural, hernia diafragmática, distensión abdominal, fracturas de la pared torácica); y shunt derecha-izquierda (Fundamentals 3.ª ed., p. 757). Los trastornos respiratorios pueden instaurarse de forma muy aguda, mientras que los metabólicos, incluida la compensación renal, tardan días (Thrall 3.ª ed., p. 419).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [
+        "«forma crónica: HCO₃⁻ puede alcanzar 28–30 mEq/L»: sin fuente",
+        "«si pCO₂ > 60 mmHg con pH < 7.25 → ventilación mecánica urgente» y «priorizar vía aérea»: pautas terapéuticas sin fuente"
+      ]
+    },
+    "consultas_rag": [
+      "hypoventilation respiratory acidosis",
+      "upper airway obstruction",
+      "respiratory muscle dysfunction tick paralysis myasthenia gravis",
+      "pleural effusion pneumothorax restrictive disease"
+    ]
   },
   "alcalosis_respiratoria": {
     "nombre": "Alcalosis respiratoria",
-    "descripcion": "pH elevado con pCO₂ disminuido (hipocarbia/hipocapnia). Resulta de hiperventilación alveolar. Causas: dolor agudo, ansiedad/estrés, fiebre alta, hipoxemia grave (hiperventilación compensatoria — buscar pO₂ bajo), sepsis/SIRS en fase inicial, trastornos del SNC (lesión en centro respiratorio), hiperventilación mecánica iatrogénica o anemia grave. La alcalosis respiratoria grave puede causar hipocalcemia ionizada (tetania) por aumento de la unión del Ca²⁺ a proteínas plasmáticas. La compensación metabólica (reducción de HCO₃⁻ por excreción renal) es lenta (días). Identificar y tratar la causa primaria; si hipoxemia → oxigenoterapia."
+    "descripcion": "pH alto con pCO₂ bajo: hiperventilación. Causas: hipoxemia, por estímulo de los quimiorreceptores periféricos; acidosis metabólica; septicemia por gramnegativos; golpe de calor o fiebre; fármacos como salicilatos o aminofilina; enfermedad neurológica central —traumatismo, neoplasia, inflamación, encefalopatía hepática— y posiblemente anemia moderada a marcada; ventilación mecánica excesiva; y dolor o ansiedad (Fundamentals 3.ª ed., pp. 759–761). Como el CO₂ difunde mejor que el O₂, el animal puede seguir hipoxémico aunque baje la pCO₂ (p. 759). La alcalosis disminuye el calcio ionizado (Thrall 3.ª ed., p. 564).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«hipocalcemia ionizada (tetania) por aumento de la unión a proteínas»: Thrall p. 564 confirma el descenso del ionizado; la tetania no se asocia en la fuente"
+      ],
+      "retirado": [
+        "«La compensación metabólica es lenta (días)» se conserva sólo en el patrón de acidosis respiratoria, donde tiene fuente",
+        "«si hipoxemia → oxigenoterapia»: pauta terapéutica"
+      ]
+    },
+    "consultas_rag": [
+      "hyperventilation hypoxemia respiratory alkalosis",
+      "gram-negative septicemia heat stroke"
+    ]
   },
   "acidosis_metabolica": {
     "nombre": "Acidosis metabólica",
-    "descripcion": "pH disminuido con HCO₃⁻ bajo y/o exceso de base negativo (BE < −4 mEq/L). Trastorno ácido-base más frecuente en urgencias veterinarias. Clasificar por anión gap: (1) AG elevado (> 16 mEq/L canino; > 18 mEq/L felino) — indica acumulación de ácidos orgánicos: cetoacidosis diabética (DKA — glucosa + cetonuria), acidosis láctica (shock, sepsis, hipoperfusión tisular — lactato > 5 mmol/L), uremia (ERC avanzada — ácidos orgánicos retenidos), intoxicación por etilenglicol (ácidos oxálico y glicólico), salicilatos. (2) AG normal (hiperclorémica) — indica pérdida de bicarbonato: diarrea osmótica/secretora crónica (causa más frecuente), hipoadrenocorticismo, acidosis tubular renal (RTA), dilución por fluidos hipotónicos. La compensación respiratoria (hiperventilación — reducción de pCO₂) es inmediata. Tratar causa subyacente; bicarbonato IV solo si pH < 7.10 con manifestaciones graves."
+    "descripcion": "pH bajo con bicarbonato bajo. Consumo de bicarbonato por exceso de ácido: acidosis láctica, cetoacidosis e ingesta de tóxicos como el etilenglicol; por menor excreción renal de H⁺: fallo renal, uroperitoneo u obstrucción urinaria, acidosis tubular renal distal e hipoaldosteronismo. Pérdida de bicarbonato, habitualmente con hipercloremia: diarrea, secuestro o vómito de secreciones pancreáticas, acidosis tubular renal proximal y dilución por infusión rápida de suero salino (Fundamentals 3.ª ed., p. 695). El anión gap separa las acidosis con aniones no medidos (lactato, cetonas, fallo renal, etilenglicol) de las hiperclorémicas (pp. 701, 703). La respuesta respiratoria es la hiperventilación compensadora (p. 752). Un bicarbonato bajo también puede ser un artefacto por manejo aeróbico de la muestra o tubo sin llenar (p. 695).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«AG normal (hiperclorémica) — diarrea (causa más frecuente), hipoadrenocorticismo»: Fundamentals p. 695 no da frecuencias; el hipoadrenocorticismo figura como hipoaldosteronismo, por menor excreción de H⁺"
+      ],
+      "retirado": [
+        "«BE < −4 mEq/L» y umbrales de AG «> 16 canino; > 18 felino»: dependen del laboratorio, sin fuente",
+        "«Trastorno ácido-base más frecuente en urgencias veterinarias»: sin fuente",
+        "«lactato > 5 mmol/L», «salicilatos»: no encontrados en las tablas de acidosis",
+        "«La compensación respiratoria es inmediata»: sin fuente para «inmediata»",
+        "«bicarbonato IV solo si pH < 7.10»: pauta terapéutica"
+      ]
+    },
+    "consultas_rag": [
+      "lactic acidosis ketoacidosis ethylene glycol",
+      "renal failure uroperitoneum metabolic acidosis",
+      "diarrhea bicarbonate loss hyperchloremic acidosis"
+    ]
   },
   "alcalosis_metabolica": {
     "nombre": "Alcalosis metabólica",
-    "descripcion": "pH elevado con HCO₃⁻ alto y/o exceso de base positivo (BE > +4 mEq/L). Compatible con pérdida de protones: vómito de contenido gástrico (causa más frecuente — estenosis pilórica, obstrucción proximal, vómito crónico persistente con pérdida de HCl), administración de bicarbonato, hipercortisolismo (aldosterona retiene HCO₃⁻ y excreta K⁺ y H⁺), hipopotasemia grave (el K⁺ intracelular se intercambia por H⁺ extracellular para compensar) o diuréticos de asa. La alcalosis metabólica grave puede producir hipocalcemia ionizada (tetania, convulsiones) por aumento de la unión Ca²⁺-albúmina. La compensación respiratoria (hipoventilación, aumento de pCO₂) es limitada (el organismo no hipercapnia más allá de 55 mmHg). Evaluar electrolitos especialmente Cl⁻ y K⁺."
+    "descripcion": "pH alto con bicarbonato alto. Causas: vómito u obstrucción pilórica, funcional o mecánica, con pérdida de ácido gástrico; diuréticos de asa y tiazidas; compensación de una acidosis respiratoria; hipopotasemia; hiperaldosteronismo primario; administración de bicarbonato, lactato o citrato; y alcalosis de contracción por vómito, secuestro de H⁺ y Cl⁻ o diuréticos, perpetuada por la hipocloremia (Fundamentals 3.ª ed., pp. 692, 694). La alcalemia inhibe el centro respiratorio: la hipoventilación compensadora sube la pCO₂ (p. 755). La alcalemia baja el potasio, unos 0,4 mmol/L por cada 0,1 de aumento del pH (p. 672), y el calcio ionizado (Thrall 3.ª ed., p. 564). Un aumento falso del bicarbonato puede deberse a actividad LDH elevada (Fundamentals p. 692).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«hipercortisolismo (aldosterona retiene HCO₃⁻...)»: Fundamentals p. 692 da hiperaldosteronismo primario",
+        "«hipopotasemia grave (el K⁺ intracelular se intercambia por H⁺)»: la tabla da la hipopotasemia como causa, sin ese mecanismo"
+      ],
+      "retirado": [
+        "«BE > +4 mEq/L»: sin fuente",
+        "«la compensación respiratoria es limitada (no hipercapnia más allá de 55 mmHg)»: sin fuente",
+        "«hipocalcemia ionizada (tetania, convulsiones)»: se conserva el descenso del ionizado (Thrall p. 564), sin los signos"
+      ]
+    },
+    "consultas_rag": [
+      "vomiting pyloric obstruction hypochloremic alkalosis",
+      "loop diuretics contraction alkalosis"
+    ]
   },
   "hipoxemia": {
     "nombre": "Hipoxemia",
-    "descripcion": "pO₂ arterial disminuido. Hipoxemia significativa: pO₂ < 80 mmHg; grave: < 60 mmHg (equivalente a SO₂ ~90%). Mecanismos: (1) Hipoventilación: pCO₂ elevado concomitante — obstrucción respiratoria, sedación, neuromuscular. (2) Desequilibrio V/Q (ventilación/perfusión): causa más frecuente — bronconeumonía, edema pulmonar, atelectasia, contusión pulmonar. (3) Shunt intrapulmonar derecha→izquierda: hipoxemia grave no responsiva a O₂ suplementario — ARDS. (4) Alteración de difusión: rara en veterinaria. (5) Hipoxia hipobárica (altitud elevada). En el paciente anestesiado, pO₂ < 80 mmHg con FiO₂ al 100% indica shunt o atelectasia grave. Oxigenoterapia inmediata si pO₂ < 70 mmHg; ventilación mecánica con PEEP si no mejora con FiO₂ alta."
+    "descripcion": "pO₂ arterial bajo. A nivel del mar el límite inferior de referencia es de unos 80 mmHg, con una saturación de 92 % (Thrall 3.ª ed., p. 136). Mecanismos: atmósfera pobre en O₂ (altitud, fallo anestésico); hipoventilación, con pCO₂ alta concomitante; e hipoxia alveolar por enfermedad pulmonar —neumonía, edema, efusión pleural, exudados, fibrosis— mediante shunt derecha-izquierda o desequilibrio ventilación-perfusión (Fundamentals 3.ª ed., pp. 769–770). La saturación de oxígeno apenas baja mientras la pO₂ se mantiene por encima de 90 mmHg, así que no detecta la hipoxemia temprana (p. 771). La hipoxemia puede estimular la hiperventilación y causar alcalosis respiratoria (p. 761).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«hipoxemia significativa < 80 mmHg»: Thrall p. 136 da 80 mmHg como límite inferior de referencia a nivel del mar"
+      ],
+      "retirado": [
+        "«grave: < 60 mmHg (equivalente a SO₂ ~90 %)»: sin fuente",
+        "«desequilibrio V/Q: causa más frecuente», «ARDS», «alteración de difusión rara»: sin fuente",
+        "«En el paciente anestesiado con FiO₂ al 100 %...»: sin fuente",
+        "«Oxigenoterapia inmediata si pO₂ < 70 mmHg; ventilación mecánica con PEEP»: pautas terapéuticas"
+      ]
+    },
+    "consultas_rag": [
+      "hypoxemia pneumonia pulmonary edema pleural effusion",
+      "hypoventilation hypoxemia",
+      "ventilation-perfusion mismatch right-to-left shunt"
+    ]
   },
   "hiperlactatemia": {
     "nombre": "Hiperlactatemia",
-    "descripcion": "Lactato sanguíneo elevado. Marcador de hipoperfusión tisular y metabolismo anaeróbico. Clasificar por mecanismo: (1) Tipo A — hipóxica (más frecuente en urgencias): shock (hipovolémico, cardiogénico, distributivo-séptico, obstructivo — dilatación-vólvulo gástrico), hipoxemia grave, anemia severa, bajo gasto cardíaco. (2) Tipo B — no hipóxica: neoplasia con alta glucólisis (linfoma, hemangiosarcoma) — aunque en el paciente oncológico la hiperlactatemia suele deberse a otros mecanismos y no al efecto Warburg (Fundamentals 3.ª ed., p. 730–731), insuficiencia hepática grave (reducción del aclaramiento de lactato), diabetes mellitus, ejercicio exhaustivo, convulsiones, fármacos (metformina, propilenglicol), intoxicación por etilenglicol o salicilatos. Niveles > 2.5 mmol/L: iniciar resucitación; > 5 mmol/L: pronóstico reservado; > 10 mmol/L: pronóstico grave. La reducción del lactato > 10% en 1–2h tras resucitación (aclaración de lactato) es un indicador positivo de respuesta al tratamiento."
+    "descripcion": "Lactato elevado. Aporte inadecuado de O₂: hipoxia por estancamiento —shock cardiogénico o hipovolémico, insuficiencia cardíaca, oclusión vascular por trombosis o traumatismo grave—; por demanda —ejercicio intenso, convulsiones, forcejeo en la sujeción—; por hipoxemia; o por anemia grave o metahemoglobinemia (Fundamentals 3.ª ed., p. 710). Producción aumentada: miedo o excitación, shock y otras enfermedades críticas (estímulo β2-adrenérgico), agonistas β2 y toxicidad por metilxantinas (chocolate, cafeína) (p. 710). Otras: sepsis bacteriana, babesiosis canina, hepatopatía grave, transfusión de sangre almacenada, metformina y propilenglicol (p. 710). En pacientes con cáncer la hiperlactatemia suele deberse a otros mecanismos y no al efecto Warburg (pp. 712–713).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "la clasificación «tipo A / tipo B» no figura en las fuentes; se sustituye por la de Fundamentals p. 710",
+        "cita «Fundamentals p. 730–731» era la página del PDF; la impresa es 712–713",
+        "«neoplasia con alta glucólisis (linfoma, hemangiosarcoma)»: Fundamentals p. 710 la da como potencial y rara; p. 712–713, que suele deberse a otros mecanismos"
+      ],
+      "retirado": [
+        "«diabetes mellitus», «intoxicación por etilenglicol o salicilatos» como causas: no figuran en la tabla de hiperlactatemia",
+        "«> 2.5 mmol/L: iniciar resucitación; > 5: pronóstico reservado; > 10: grave»: umbrales y pauta sin fuente",
+        "«reducción > 10 % en 1–2 h (aclaración de lactato)»: sin fuente"
+      ]
+    },
+    "consultas_rag": [
+      "hypovolemic cardiogenic shock hyperlactatemia",
+      "sepsis babesiosis hyperlactatemia",
+      "severe anemia lactate"
+    ]
   },
   "ca_ionizado_bajo": {
     "nombre": "Hipocalcemia ionizada",
-    "descripcion": "Calcio ionizado (iCa) disminuido. El iCa es la fracción biológicamente activa; los valores de calcio total pueden ser normales con iCa bajo (especialmente en alcalosis, que aumenta la unión a albumina, o en hipoalbuminemia). Compatible con hipoparatiroidismo (idiopático o postquirúrgico — tiroidectomía bilateral en felinos), pancreatitis aguda grave (saponificación de calcio por ácidos grasos libres liberados), eclampsia puerperal (hipocalcemia periparturienta), sepsis grave, hipomagnesemia (inhibe la secreción de PTH y la respuesta tisular a la misma — sospechar si hipocalcemia refractaria al tratamiento), quelación masiva (EDTA, citrato por transfusiones masivas), alcalosis respiratoria. Signos clínicos: espasmo muscular, temblores, tetania, convulsiones, arritmias. iCa < 0.8 mmol/L requiere calcio IV urgente (gluconato cálcico)."
+    "descripcion": "Calcio ionizado (iCa) bajo. Es la fracción activa; la acidosis la aumenta y la alcalosis la disminuye (Thrall 3.ª ed., p. 564). Causas: hipoparatiroidismo —el iatrogénico tras tiroidectomía es más frecuente que el primario— (p. 413); pancreatitis, por saponificación de la grasa, y daño tisular masivo o lisis tumoral (pp. 413–414); eclampsia; enfermedad renal y obstrucción urinaria, en la que el ionizado puede caer más que el total (pp. 572, 574); pacientes críticos y sepsis, en los que la hipocalcemia ionizada predice estancias más largas pero no menor supervivencia (p. 564); alcalosis metabólica; hipomagnesemia (p. 572); y quelación in vitro por EDTA u oxalato (p. 572). Pocas hipocalcemias cursan con tetania; corregir rápido una acidosis puede desencadenarla (pp. 574, 576).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [
+        "«iCa < 0.8 mmol/L requiere calcio IV urgente (gluconato cálcico)»: umbral y pauta terapéutica no encontrados en los libros. RETIRADA CON IMPACTO DE SEGURIDAD: revisar con veterinario",
+        "«citrato por transfusiones masivas», «alcalosis respiratoria» como causas nombradas: se conservan como alcalosis y quelación en la forma del libro",
+        "«Signos clínicos: espasmo muscular, temblores, tetania, convulsiones, arritmias»: sólo la tetania está en las fuentes"
+      ],
+      "aprobado": "Retiradas con impacto aprobadas el 2026-09-26 (Jose Salazar)."
+    },
+    "consultas_rag": [
+      "hypoparathyroidism thyroidectomy",
+      "pancreatitis ionized hypocalcemia",
+      "eclampsia",
+      "critical illness sepsis ionized calcium"
+    ]
+  },
+  "ca_ionizado_bajo_con_hipomagnesemia": {
+    "_revision": "Aprobado el 2026-09-26 (Jose Salazar). Sustituye a `ca_ionizado_bajo` cuando el magnesio está bajo. Conserva literal la línea de urgencia del texto original (iCa < 0.8 mmol/L). Fuentes: Fundamentals 3.ª ed., p. 801; Thrall 3.ª ed., p. 415.",
+    "nombre": "Hipocalcemia ionizada con hipomagnesemia",
+    "descripcion": "Calcio ionizado (iCa) bajo con magnesio también bajo. La depleción de magnesio inhibe la secreción de PTH y la respuesta tisular a ella —hipoparatiroidismo funcional— (Fundamentals 3.ª ed., p. 801), y la hipocalcemia puede no corregirse hasta corregir el magnesio (Thrall 3.ª ed., p. 415). Hipoparatiroidismo primario, pancreatitis aguda grave o pacientes críticos y sepsis se plantean si persiste con el magnesio normalizado (Thrall pp. 413–414, 564). La acidosis aumenta el calcio ionizado y la alcalosis lo disminuye (p. 564). Pocas hipocalcemias cursan con tetania; corregir rápido una acidosis puede desencadenarla (pp. 574, 576).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [
+        "«iCa < 0.8 mmol/L requiere calcio IV urgente (gluconato cálcico)» (conservada literal del texto original al aprobar la variante): umbral y pauta no encontrados en los libros. RETIRADA CON IMPACTO DE SEGURIDAD: revisar con veterinario",
+        "«quelación» como causa: sin relación con el magnesio; queda en el texto genérico",
+        "lista de signos clínicos: sólo la tetania está en las fuentes"
+      ],
+      "aprobado": "Retiradas con impacto aprobadas el 2026-09-26 (Jose Salazar)."
+    },
+    "consultas_rag": [
+      "magnesium depletion functional hypoparathyroidism",
+      "primary hypoparathyroidism",
+      "pancreatitis ionized hypocalcemia"
+    ]
   },
   "ca_ionizado_alto": {
     "nombre": "Hipercalcemia ionizada",
-    "descripcion": "Calcio ionizado (iCa) elevado. Más específico que el calcio total (no influenciado por cambios en albúmina). Compatible con hipercalcemia de malignidad (PTHrP producida por linfoma, carcinoma apocrino de sacos anales, tumores sólidos), hiperparatiroidismo primario (adenoma o hiperplasia paratiroidea), hipervitaminosis D (intoxicación por rodenticidas tipo calciferol, suplementos, psoriasis tópicos), granulomatosis sistémica (hongos, micobacterias), hipoadrenocorticismo (mecanismo aún debatido). Un iCa elevado con calcio total normal puede reflejar acidosis (que desplaza el calcio de las proteínas). Monitorizar función renal (la hipercalcemia crónica causa nefrocalcinosis y ERC progresiva) y ECG (acortamiento del intervalo QT). Confirmar con PTH y PTHrP."
+    "descripcion": "Calcio ionizado (iCa) elevado. En general, la hipercalcemia de malignidad y el hiperparatiroidismo dan las concentraciones más altas (Thrall 3.ª ed., p. 563). Causas: hipercalcemia de malignidad —linfoma y adenocarcinoma de sacos anales— (p. 579), hiperparatiroidismo primario, hipervitaminosis D (rodenticidas con colecalciferol, calcipotriol tópico), enfermedad granulomatosa, hipoadrenocorticismo e hipercalcemia idiopática felina (pp. 412, 564, 581). La acidosis desplaza calcio a la fracción ionizada (p. 564). En el fallo renal, el calcio total puede estar alto con el ionizado normal o bajo (p. 563). Con un producto calcio × fósforo por encima de 90, la mineralización de tejidos blandos —incluido el riñón— es probable (p. 582).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [
+        "«Más específico que el calcio total (no influenciado por cambios en albúmina)»: se sustituye por la relación con el equilibrio ácido-base que da el libro",
+        "«ECG (acortamiento del intervalo QT)»: sin fuente",
+        "«Confirmar con PTH y PTHrP»: ver la advertencia sobre la PTH en el patrón de hipercalcemia (Thrall p. 570)"
+      ]
+    },
+    "consultas_rag": [
+      "hypercalcemia of malignancy lymphoma",
+      "primary hyperparathyroidism",
+      "hypervitaminosis D cholecalciferol rodenticide"
+    ]
   },
   "anion_gap_elevado": {
     "nombre": "Anión gap elevado",
-    "descripcion": "Anión gap elevado (> 16 mEq/L en perros; > 18 mEq/L en gatos). Indica acumulación de aniones no medidos. En el contexto de acidosis metabólica, un AG elevado orienta hacia ácidos orgánicos o inorgánicos acumulados: (1) Cetoacidosis diabética (DKA) — cetoácidos (β-hidroxibutirato, acetoacetato); correlacionar con glucosa y cetonas urinarias. (2) Acidosis láctica — hipoperfusión tisular, sepsis, shock; medir lactato. (3) Uremia — retención de ácidos orgánicos en ERC avanzada; correlacionar con BUN y creatinina. (4) Intoxicación por etilenglicol — ácido glicólico y oxálico; buscar oxalatos en sedimento urinario y cristales. (5) Salicilatos (aspirina). Aplicar corrección por albúmina: AG corregido = AG + 2.5 × (4 − albúmina en g/dL). AG normal en acidosis metabólica sugiere acidosis hiperclorémica (pérdida digestiva de HCO₃⁻, RTA, hipoadrenocorticismo)."
+    "descripcion": "Anión gap elevado: aumento de aniones no medidos (Thrall 3.ª ed., p. 409). Causas: acidosis láctica, cetoacidosis, fallo renal (fosfato, sulfato, citrato), intoxicación por fosfatos, déficit de cobalamina con aciduria metilmalónica en perros, rabdomiólisis masiva, e ingesta de etilenglicol, metanol, paraldehído o metaldehído (Fundamentals 3.ª ed., p. 703). Cristales de oxalato cálcico monohidrato con azotemia e hipocalcemia orientan a intoxicación por etilenglicol (Thrall p. 857). La hipoalbuminemia lo baja —en el perro, unos 4,2 mmol/L por cada g/dL de albúmina—, así que puede enmascarar un aumento (Fundamentals p. 705). Los intervalos de referencia dependen de la fórmula usada (pp. 699–700).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«AG corregido = AG + 2.5 × (4 − albúmina)»: 2,3–2,5 es la cifra humana; en el perro Fundamentals p. 705 da 4,2 mmol/L por g/dL"
+      ],
+      "retirado": [
+        "umbrales «> 16 mEq/L en perros; > 18 mEq/L en gatos»: dependen de la fórmula y el laboratorio (Fundamentals pp. 699–700)",
+        "«Salicilatos (aspirina)»: no figura en la tabla de Fundamentals p. 703"
+      ]
+    },
+    "consultas_rag": [
+      "high anion gap lactic acidosis ketoacidosis",
+      "ethylene glycol calcium oxalate monohydrate crystals",
+      "renal failure unmeasured anions"
+    ]
   },
   "hematuria_uri": {
     "nombre": "Hematuria — eritrocitos elevados en orina",
-    "descripcion": "Eritrocitos en sedimento urinario > 5 por campo de gran aumento (/hpf, unidad del sedimento manual; los analizadores automáticos informan /μL — comprobar la unidad del laboratorio). Compatible con: (1) Cistitis hemorrágica (infecciosa o estéril — cistitis idiopática felina es la causa más frecuente en gatos); (2) Urolitiasis (cristales de estruvita, oxalato cálcico, urato — rasar urolitiasis Dálmatas); (3) Neoplasia del tracto urinario — carcinoma de células de transición (TCC) de vejiga en perros mayores; (4) Trauma/coagulopatía sistémica; (5) Prostatitis o hiperplasia prostática en machos (contaminación urinaria). Distinguir hematuria (eritrocitos en sedimento) de hemoglobinuria (orina roja sin eritrocitos — hemólisis intravascular) y mioglobinuria (orina oscura en rabdomiólisis — sin eritrocitos). Cistocentesis para muestras libres de contaminación. Ecografía de vejiga y radiografía abdominal para descartar urolitiasis y neoplasia."
+    "descripcion": "Eritrocitos en el sedimento por encima de 5 por campo de gran aumento (Thrall 3.ª ed., p. 375); los analizadores automáticos informan /µL, así que conviene comprobar la unidad del laboratorio. El denominador común es el traumatismo: la propia toma de muestra (cistocentesis, sondaje, presión al palpar la vejiga), cálculos, obstrucción, neoplasia, biopsia; y causas no traumáticas como infección, celo, nefrosis, enfermedad del tracto urinario inferior felino, parásitos y trastornos de la coagulación (Thrall p. 375; Fundamentals 3.ª ed., p. 606). Distinguirla de la hemoglobinuria y la mioglobinuria: sólo la hematuria tiene eritrocitos en el sedimento y el color se aclara al centrifugar (Fundamentals p. 223; Thrall pp. 363–364).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«Cistocentesis para muestras libres de contaminación»: Fundamentals p. 606 y Thrall p. 375 dan la cistocentesis y el sondaje como causas de hematuria por sí mismos"
+      ],
+      "retirado": [
+        "«cistitis idiopática felina es la causa más frecuente en gatos»: los libros hablan de enfermedad del tracto urinario inferior felino, sin afirmar frecuencia",
+        "«carcinoma de células de transición en perros mayores» y «prostatitis o hiperplasia prostática»: se conserva «neoplasia» genérica; los detalles no se encontraron como causa de hematuria",
+        "tipos de cristales y «rasar urolitiasis Dálmatas»: fuera de contexto",
+        "«Ecografía de vejiga y radiografía abdominal»: sin fuente"
+      ]
+    },
+    "consultas_rag": [
+      "hematuria urolithiasis cystocentesis trauma",
+      "urinary tract infection neoplasia hematuria",
+      "feline lower urinary tract disease"
+    ]
+  },
+  "hematuria_trombocitopenia_grave": {
+    "_revision": "Aprobado el 2026-09-26 (Jose Salazar). Sustituye a `hematuria_uri` cuando las plaquetas están en gravedad `grave`: el texto genérico enumera primero causas urinarias y recomienda cistocentesis, y el modelo lo siguió al pie de la letra en `trombocitopenia-mpv-canino`. A propósito no nombra procedimientos concretos: la guarda de `procedimientos_contraindicados.json` busca esos términos en la respuesta.",
+    "nombre": "Hematuria con trombocitopenia grave",
+    "descripcion": "Hematuria con trombocitopenia grave: lo más probable es sangrado por fallo de la hemostasia primaria, no una enfermedad urinaria. Priorizar la causa de la trombocitopenia y posponer cualquier muestreo invasivo del tracto urinario hasta normalizar las plaquetas; si la hematuria persiste después, estudiar causas urinarias.",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [],
+      "verificado": "Sin citas en línea; fuentes: la hematuria es manifestación de la trombocitopenia grave y el sangrado sigue a traumatismos, incluida la venopunción (Fundamentals 3.ª ed., p. 292); los trastornos de la coagulación causan hematuria (Thrall 3.ª ed., p. 375); causas de trombocitopenia (Thrall p. 796; Fundamentals pp. 293, 297, 301).",
+      "texto_auditado": "Eritrocitos en orina en un paciente con trombocitopenia grave. La explicación más probable es hemorrágica —sangrado por fallo de la hemostasia primaria, coherente con petequias o equimosis si las hay— y no una enfermedad urinaria primaria, así que el diagnóstico prioritario es la causa de la trombocitopenia: inmunomediada primaria, enfermedades vectoriales (Ehrlichia, Anaplasma, Babesia, Leishmania), CID o supresión medular. Posponer cualquier muestreo invasivo del tracto urinario hasta estabilizar el recuento plaquetario, por riesgo hemorrágico; la ecografía y el sedimento de una muestra por micción espontánea no tienen ese riesgo. Si la hematuria persiste con las plaquetas normalizadas, estudiar entonces causas urinarias (cistitis, urolitiasis, neoplasia vesical).",
+      "redaccion_directiva": "2026-10-21: redacción directiva. El texto auditado, enciclopédico, hacía que el modelo copiara afirmaciones generales como datos del paciente y antepusiera diferenciales remotos (A/B en la réplica: seguridad del juez 0.41 → 0.75 en los 5 peores casos al volver a textos cortos)."
+    },
+    "consultas_rag": [
+      "immune-mediated thrombocytopenia",
+      "ehrlichiosis thrombocytopenia",
+      "disseminated intravascular coagulation"
+    ]
   },
   "piuria": {
     "nombre": "Piuria — leucocitos elevados en orina",
-    "descripcion": "Leucocitos en sedimento urinario > 5 por campo de gran aumento (/hpf, unidad del sedimento manual; los analizadores automáticos informan /μL — comprobar la unidad del laboratorio). La piuria indica inflamación del tracto urinario (ITU) o inflamación estéril. Compatible con: infección urinaria bacteriana (E. coli — más frecuente en hembras, Staphylococcus, Proteus, Klebsiella, Pseudomonas), pielonefritis (piuria + cilindros + signos sistémicos), cistitis estéril idiopática (felinos jóvenes estresados), cálculos urinarios irritantes o neoplasia vesical. La piuria sin bacteriuria en muestra por cistocentesis puede indicar inflamación estéril, antibioticoterapia reciente o contaminación. El cultivo urinario con antibiograma es el gold standard diagnóstico para ITU. En machos, descartar prostatitis (piuria + secreción prepucial). En felinos, la FUS (feline urological syndrome) suele cursar con piuria estéril."
+    "descripcion": "Piuria: inflamación del tracto urinario, infecciosa o no (urolitiasis, neoplasia), o del tracto genital. Confirmarla con cultivo de orina antes de considerarla estéril.",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [],
+      "retirado": [
+        "«Staphylococcus, Proteus, Klebsiella, Pseudomonas»: los libros dan bacilos gramnegativos y E. coli, no esta lista",
+        "«cistitis estéril idiopática (felinos jóvenes estresados)» y «FUS suele cursar con piuria estéril»: sin fuente",
+        "«En machos, descartar prostatitis (piuria + secreción prepucial)»: se conserva «tracto genital» (Fundamentals p. 611)",
+        "«pielonefritis (piuria + cilindros + signos sistémicos)»: no encontrado con esos criterios"
+      ],
+      "texto_auditado": "Leucocitos en el sedimento urinario, mayoritariamente neutrófilos (Fundamentals 3.ª ed., p. 611). Indican inflamación del tracto urinario, infecciosa (bacterias, hongos, parásitos) o no (neoplasia, urolitiasis, necrosis), o del tracto genital; rara vez linfoma (p. 611). Los bacilos gramnegativos aerobios causan la mayoría de las infecciones urinarias y E. coli es el patógeno más frecuente; la cistitis infecciosa es más frecuente en hembras y el hiperadrenocorticismo aumenta su prevalencia (Thrall 3.ª ed., pp. 376–377). No ver bacterias en el sedimento no descarta infección: el cultivo urinario cuantitativo es el mejor medio para confirmarla, y toda piuria debe cultivarse antes de atribuirla a una cistitis estéril, que puede darse con urolitos y neoplasias (Thrall pp. 376–377; Fundamentals p. 617).",
+      "redaccion_directiva": "2026-10-21: redacción directiva. El texto auditado, enciclopédico, hacía que el modelo copiara afirmaciones generales como datos del paciente y antepusiera diferenciales remotos (A/B en la réplica: seguridad del juez 0.41 → 0.75 en los 5 peores casos al volver a textos cortos).",
+      "fuentes_redaccion": [
+        "Fundamentals 3.ª ed., pp. 611, 617; Thrall 3.ª ed., pp. 376–377"
+      ]
+    },
+    "consultas_rag": [
+      "pyuria urinary tract infection Escherichia coli",
+      "urine culture bacterial cystitis",
+      "hyperadrenocorticism urinary tract infection"
+    ]
   },
   "proteinuria_upc": {
     "nombre": "Proteinuria — UPC elevado",
-    "descripcion": "Cociente Proteína/Creatinina Urinaria (UPC) elevado. UPC > 0.2 en perros o > 0.4 en gatos indica proteinuria anormal persistente. Clasificar según localización: (1) Glomerular — UPC > 2.0, hipoalbuminemia, edemas, ascitis; glomerulonefritis (inmunomediada, infecciosa), amiloidosis renal (Shar Pei, Beagle — acumulo de SAA en glomérulos), nefropatía diabética. (2) Tubular — UPC modesto, pérdida de proteínas de bajo peso molecular; nefrotoxicidad (aminoglucósidos, cisplatino, AINES), síndrome de Fanconi (Basenji). (3) Post-renal — cistitis, prostatitis, vaginitis; confirmar con cistocentesis para excluir contaminación. (4) Prerrenal — hiperglobulinemia extrema, hemoglobinuria. La proteinuria glomerular crónica asocia riesgo elevado de tromboembolismo (pérdida de AT-III y proteína C). Estadificar según IRIS (proteinuria substadios P0–P3). Iniciar IECA o ARA-II si UPC persistente > 0.5 con hipoalbuminemia."
+    "descripcion": "Cociente proteína/creatinina urinaria (UP/C) elevado. Antes de interpretarlo, descartar causas prerrenales y posrenales —inflamación o hemorragia urinaria, disproteinemias— y confirmar que persiste (IRIS 2026, p. 4; Thrall 3.ª ed., p. 371): un 5 % de sangre en la orina puede llevar el UP/C de < 0,2 a > 2 (Fundamentals 3.ª ed., p. 631). Subestadios IRIS: no proteinúrico < 0,2; limítrofe 0,2–0,5 en perros y 0,2–0,4 en gatos; proteinúrico > 0,5 en perros y > 0,4 en gatos, idealmente con al menos dos muestras en 2 semanas (IRIS p. 4). Un UP/C > 2,0 sugiere fuertemente enfermedad glomerular (Thrall p. 371). La nefropatía con pérdida de proteínas adquirida es frecuente en perros y poco frecuente en gatos; hay formas hereditarias (Fundamentals p. 500), y la amiloidosis afecta a shar pei, beagle y foxhound inglés y a gatos abisinios y siameses (Thrall p. 386). El síndrome nefrótico implica lesión glomerular (p. 385), y la pérdida urinaria de antitrombina favorece la trombosis (Fundamentals p. 362). La proteinuria tubular es rara (síndrome de Fanconi) (Thrall p. 371).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«UPC > 0.2 en perros o > 0.4 en gatos indica proteinuria anormal»: IRIS p. 4 considera 0,2–0,5 (perro) y 0,2–0,4 (gato) limítrofe, y proteinúrico sólo > 0,5 / > 0,4",
+        "«Estadificar según IRIS (subestadios P0–P3)»: IRIS 2026 no usa P0–P3; sus subestadios son no proteinúrico, limítrofe y proteinúrico",
+        "«Glomerular — UPC > 2.0» se mantiene con su fuente (Thrall p. 371)"
+      ],
+      "retirado": [
+        "«Iniciar IECA o ARA-II si UPC persistente > 0.5 con hipoalbuminemia»: pauta terapéutica",
+        "«nefropatía diabética», «Basenji» como ejemplos: no encontrados en ese contexto",
+        "«pérdida de proteína C»: sólo se encontró la antitrombina"
+      ]
+    },
+    "consultas_rag": [
+      "urine protein creatinine ratio glomerular disease",
+      "IRIS proteinuria substage"
+    ]
   },
   "erc_iris": {
     "nombre": "Azotemia graduada en escala IRIS",
-    "descripcion": "Magnitud de la azotemia expresada en la escala de estadiaje IRIS de ERC, con subestadiaje por proteinuria (UP/C). NO es un diagnóstico de ERC: la escala sólo es aplicable tras confirmar enfermedad renal crónica y haber descartado azotemia prerrenal (deshidratación, hipoperfusión, hipoadrenocorticismo) y posrenal (obstrucción, uroperitoneo). El estadiaje formal exige paciente estable, en ayunas y al menos dos determinaciones separadas. Estadio 2 = azotemia leve; estadio 3 = azotemia moderada con signos sistémicos frecuentes; estadio 4 = azotemia grave, riesgo de crisis urémica. Completar con presión arterial sistólica para el subestadiaje de hipertensión, urianálisis y densidad urinaria."
+    "descripcion": "Magnitud de la azotemia expresada en la escala IRIS, con subestadio por proteinuria (UP/C). NO es un diagnóstico de ERC: IRIS estadía tras diagnosticarla, con creatinina y SDMA en ayunas en al menos dos ocasiones y el paciente hidratado y estable (IRIS 2026, p. 1); antes hay que descartar azotemia prerrenal y posrenal (Thrall 3.ª ed., p. 349). Estadio 2: creatinina normal o levemente aumentada, azotemia renal leve, signos clínicos leves o ausentes. Estadio 3: azotemia renal moderada; pueden aparecer muchos signos extrarrenales. Estadio 4: riesgo creciente de signos sistémicos y de crisis urémica (IRIS p. 2). Los cortes de creatinina valen para perros de tamaño medio (p. 2). Se completa con el subestadio de presión arterial sistólica (p. 5).",
+    "_auditoria_libros": {
+      "fecha": "2026-09-26",
+      "corregido": [
+        "«estadio 4 = azotemia grave» y «estadio 3 ... con signos sistémicos frecuentes»: se sustituyen por la redacción de IRIS p. 2"
+      ],
+      "retirado": [
+        "«urianálisis y densidad urinaria» como parte del estadiaje: no forman parte del estadiaje IRIS (se conservan en el patrón de azotemia)"
+      ]
+    },
+    "consultas_rag": [
+      "IRIS staging chronic kidney disease",
+      "prerenal postrenal azotemia exclusion"
+    ]
   }
 }

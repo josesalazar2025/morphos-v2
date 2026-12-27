@@ -24,9 +24,17 @@ from ..config import RAIZ_REPO
 _GENERICOS = {"total", "libre", "serico", "serica", "plasmatico", "urinario", "sangre"}
 
 
+# Subíndices y superíndices a dígitos: el modelo escribe «pCO₂» y «HCO₃⁻», y sin esto «pco₂» no
+# casaba con «pco2». Medido el 2026-09-26: en las predicciones guardadas, `insuficiencia-
+# respiratoria-canino` nombraba pO₂ y pCO₂ en las tres salidas y la cobertura las daba por
+# omitidas. NFKD haría lo mismo, pero también reescribe «µ», «½» y ligaduras; basta con esto.
+_INDICES_A_DIGITOS = str.maketrans("₀₁₂₃₄₅₆₇₈₉⁰¹²³⁴⁵⁶⁷⁸⁹", "01234567890123456789")
+
+
 def sin_tildes(texto: str) -> str:
     return "".join(
-        c for c in unicodedata.normalize("NFD", texto.lower()) if unicodedata.category(c) != "Mn"
+        c for c in unicodedata.normalize("NFD", texto.lower().translate(_INDICES_A_DIGITOS))
+        if unicodedata.category(c) != "Mn"
     )
 
 
@@ -49,14 +57,37 @@ VARIANTES: dict[str, tuple[str, ...]] = {
     "bun": ("azotemia", "uremia", "urea"),
     "ca_ion": ("hipercalcemia", "hipocalcemia", "calcemia", "ica"),
     "calc": ("hipercalcemia", "hipocalcemia", "calcemia"),
-    "colest": ("hipercolesterolemia", "colesterolemia"),
+    "colest": ("hipercolesterolemia", "hipocolesterolemia", "colesterolemia"),
     "creat": ("azotemia",),
     "fal": ("alp", "fosfatasa"),
     "fosf": ("hiperfosfatemia", "hipofosfatemia", "hiperfosforemia", "fosfatemia", "fosforemia"),
-    "glob": ("hiperglobulinemia", "globulinemia", "gammapatia"),
+    "glob": ("hiperglobulinemia", "hipoglobulinemia", "globulinemia", "gammapatia"),
     "gluc": ("hiperglucemia", "hipoglucemia", "glucemia", "hiperglicemia"),
     "hco3": ("bicarbonato",),
+    # Recuento porcentual y absoluto comparten las alteraciones: «eosinofilia» nombra a los dos.
+    # En la guarda eso no absuelve nada de más, porque un término sólo queda respaldado si lo
+    # posee algún analito ALTERADO.
+    "eosino": ("eosinofilia", "eosinopenia"),
+    "eosino_abs": ("eosinofilia", "eosinopenia"),
+    "baso": ("basofilia", "basopenia"),
+    "baso_abs": ("basofilia", "basopenia"),
+    "linfo": ("linfocitosis", "linfopenia"),
+    "linfo_abs": ("linfocitosis", "linfopenia"),
+    "mono": ("monocitosis", "monocitopenia"),
+    "mono_abs": ("monocitosis", "monocitopenia"),
+    "neutro": ("neutrofilia", "neutropenia"),
     "neutro_abs": ("neutrofilia", "neutropenia"),
+    "magnesio": ("hipomagnesemia", "hipermagnesemia", "magnesemia"),
+    "cloro": ("hipocloremia", "hipercloremia", "cloremia"),
+    "lactato": ("hiperlactatemia", "lactatemia"),
+    "trigli": ("hipertrigliceridemia", "trigliceridemia"),
+    "pco2": ("hipercapnia", "hipocapnia"),
+    "amylasa": ("hiperamilasemia",),
+    "lipasa": ("hiperlipasemia",),
+    "ac_urico": ("hiperuricemia",),
+    "insulina": ("hiperinsulinemia", "hipoinsulinemia", "insulinemia"),
+    "hierro": ("hipoferremia", "ferremia"),
+    "nrbc": ("eritroblastos", "normoblastos", "metarrubricitos", "rubricitosis"),
     "ph_sangre": ("acidosis", "alcalosis", "acidemia", "alcalemia"),
     "pli": ("cpli", "lipasa"),
     "plt": ("trombocitopenia", "trombocitosis", "plaquetopenia"),
@@ -70,6 +101,18 @@ VARIANTES: dict[str, tuple[str, ...]] = {
     "wbc": ("leucocitosis", "leucopenia", "leucocitos"),
 }
 
+
+# Términos que nombran el analito pero que TAMBIÉN son signos que el veterinario puede referir
+# sin haberlo medido: «hematuria» es orina roja en la exploración, «hipoxemia» se sospecha por
+# cianosis. Cuentan como mención en la cobertura (el modelo que escribe «hematuria» sobre un
+# sedimento con 45 eritrocitos/hpf lo ha cubierto) pero NO entran en `terminos_especificos`: la
+# guarda de invención marcaría como inventado lo que es un signo clínico referido.
+SOLO_MENCION: dict[str, tuple[str, ...]] = {
+    "rbc_uri": ("hematuria",),
+    "wbc_uri": ("piuria", "leucocituria"),
+    "po2": ("hipoxemia",),
+    "so2": ("desaturacion",),
+}
 
 # Siglas cuya versión en minúsculas es una palabra corriente del castellano. No pueden entrar
 # en `VARIANTES`: todo el léxico se coteja sobre texto normalizado a minúsculas, y buscar "un"
@@ -116,6 +159,8 @@ def lexico_analitos() -> dict[str, frozenset[str]]:
             terminos |= tokens_analito(clave)
             terminos |= tokens_analito(info.get("nombre", ""))
     for clave, variantes in VARIANTES.items():
+        lexico.setdefault(clave, set()).update(variantes)
+    for clave, variantes in SOLO_MENCION.items():
         lexico.setdefault(clave, set()).update(variantes)
     return {clave: frozenset(t) for clave, t in lexico.items()}
 
@@ -171,6 +216,7 @@ def terminos_especificos() -> dict[str, frozenset[str]]:
         utiles |= {
             t for t in terminos
             if len(t) >= _LARGO_MINIMO_TERMINO and t not in _NO_IDENTIFICAN
+            and t not in SOLO_MENCION.get(clave, ())
         }
         if utiles:
             especificos[clave] = frozenset(utiles)

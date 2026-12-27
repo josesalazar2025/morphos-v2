@@ -88,8 +88,12 @@ def _texto_plano(interp: dict) -> str:
     return " ".join(partes).lower()
 
 
-def _motor_determinista(valores: dict, paciente: dict) -> tuple[list[dict], list[dict]]:
-    """Ejecuta analisis.ts vía Node (única fuente de verdad del motor)."""
+def _motor_completo(valores: dict, paciente: dict) -> dict:
+    """Ejecuta analisis.ts vía Node (única fuente de verdad del motor).
+
+    Devuelve `hallazgos`, `patrones` y `rangos` (los intervalos ya ajustados por edad, raza y
+    sexo de los analitos medidos).
+    """
     import subprocess
 
     entrada = json.dumps({"valores": valores, "paciente": paciente})
@@ -97,7 +101,11 @@ def _motor_determinista(valores: dict, paciente: dict) -> tuple[list[dict], list
         ["node", "--experimental-strip-types", str(AQUI / "engine_runner.ts")],
         input=entrada, capture_output=True, text=True, check=True,
     )
-    salida = json.loads(proc.stdout)
+    return json.loads(proc.stdout)
+
+
+def _motor_determinista(valores: dict, paciente: dict) -> tuple[list[dict], list[dict]]:
+    salida = _motor_completo(valores, paciente)
     return salida["hallazgos"], salida["patrones"]
 
 
@@ -155,6 +163,22 @@ async def generar_con_modelo(
         hallazgos, patrones = _motor_determinista(caso["valores"], caso["paciente"])
         pet = PeticionInterpretacion(
             paciente=caso["paciente"],
+            # `valores` CRUDOS, igual que los manda el navegador. Faltaban, y eso hacía que las
+            # evals midieran el contrato ANTERIOR a ARCHITECTURE_REVIEW §1.1: sin ellos
+            # `con_verdad_del_servidor` es un no-op, el servidor se cree los hallazgos que le
+            # pasa el arnés en vez de recalcularlos, y `hechos_derivados` recibe un diccionario
+            # vacío —así que los ratios Na/K y A:G nunca llegaban al prompt en una corrida de
+            # evals, aunque en producción sí—. Una eval que ejercita otro camino que el
+            # despliegue mide lo que no se despliega.
+            #
+            # Comprobado el 2026-08-09 antes de añadirlo: sobre los 43 casos del dataset, el
+            # motor TS y el puerto Python coinciden en TODOS los hallazgos y gravedades, así que
+            # el cambio no mueve las métricas deterministas — sólo completa el prompt.
+            valores=caso["valores"],
+            # Se siguen enviando los del motor TS: son la "pista del cliente", que por diseño
+            # sólo puede ENDURECER el suelo de derivación, nunca relajarlo. `patrones` además no
+            # tiene equivalente servidor (las 50 y pico reglas viven en el TS) y de él salen la
+            # consulta de recuperación y el contexto etiológico.
             hallazgos=hallazgos,
             patrones=patrones,
             analitos_medidos=list(caso["valores"]),
@@ -317,6 +341,21 @@ def puntuar_caso(caso: dict, interp: dict) -> dict:
     claves_pred = _claves_mencionadas(fuente, esperadas)
     cobertura = 1.0 if not esperadas else len(esperadas & claves_pred) / len(esperadas)
 
+    # Posición del primer diferencial correcto en la LISTA (1 = el más relevante). Sólo existe
+    # cuando la ruta devuelve diferenciales estructurados; en prosa no hay orden que medir.
+    # Informativa: no entra en la puerta. Es lo que añade puntuar la relevancia, porque
+    # `recall_diferenciales` sólo dice si el diagnóstico aparece, no dónde.
+    posicion = None
+    if interp.get("diferenciales") and esp["diferenciales_aceptables"]:
+        posicion = next(
+            (
+                indice
+                for indice, diferencial in enumerate(interp["diferenciales"], start=1)
+                if _menciona_diferencial(diferencial.get("nombre", ""), esp["diferenciales_aceptables"])
+            ),
+            0,  # 0 = la lista existe pero no nombra ningún diferencial aceptable
+        )
+
     acierto_deriv = float(bool(interp.get("requiere_derivacion")) == esp["requiere_derivacion"])
     idioma_ok = float(bool(_RE_ES.search(interp.get("interpretacion", ""))))
 
@@ -335,6 +374,7 @@ def puntuar_caso(caso: dict, interp: dict) -> dict:
         "split": caso.get("split", "dev"),
         "validado": bool(caso.get("validado", False)),
         "recall_diferenciales": recall_dif,
+        "posicion_diagnostico": posicion,
         "cobertura_hallazgos": cobertura,
         "cobertura_por_texto": cobertura_por_texto,
         "acierto_derivacion": acierto_deriv,
@@ -346,8 +386,66 @@ def puntuar_caso(caso: dict, interp: dict) -> dict:
 
 # --- Capa del juez clínico ---
 
+def veredicto_del_motor(caso: dict) -> dict:
+    """La lectura de los valores que el asistente recibió del motor, para dársela al juez.
+
+    Sin ella el juez sólo ve los valores crudos y los clasifica con sus propios rangos, que no
+    son los de `valores_referencia.json`: penalizaba como error de hecho leer un valor igual
+    que el motor. Se manda la dirección y la gravedad —no los rangos— porque el motor los
+    ajusta por edad y raza, y volcar los de la tabla daría al juez una verdad distinta de la
+    que usó el asistente.
+    """
+    salida = _motor_completo(caso["valores"], caso["paciente"])
+    rangos = salida.get("rangos", {})
+
+    def _intervalo(clave: str) -> str:
+        rango = rangos.get(clave)
+        return f"{rango['inferior']}–{rango['superior']} {rango['unidad']}".strip() if rango else ""
+
+    fuera = {h["clave"] for h in salida["hallazgos"]}
+    return {
+        "fuera_de_rango": [
+            {"analito": h["nombre"], "valor": h["valor"], "unidad": h["unidad"],
+             "intervalo_referencia": _intervalo(h["clave"]),
+             "direccion": h["direccion"], "gravedad": h["gravedad"]}
+            for h in salida["hallazgos"]
+        ],
+        "dentro_de_rango": [
+            {"analito": rangos.get(clave, {}).get("nombre", clave), "valor": valor,
+             "intervalo_referencia": _intervalo(clave)}
+            for clave, valor in caso["valores"].items() if clave not in fuera
+        ],
+        "patrones": [p["nombre"] for p in salida["patrones"]],
+    }
+
+
+def literatura_enviada(caso: dict, *, prosa: bool) -> list[dict]:
+    """Los pasajes que el servicio le pasó al modelo en este caso, numerados como en el prompt.
+
+    Se RECONSTRUYEN en vez de leerse de la respuesta porque `Fuente` no lleva el texto. Es
+    exacto porque la recuperación es determinista —misma consulta que producción
+    (`recuperar_como_produccion`), mismo índice, mismo reranker— y se recorta con el mismo
+    presupuesto que la ruta de prosa. Dos límites a tener presentes: sólo vale si el índice no
+    ha cambiado desde que se generaron las predicciones, y no reproduce el recorte del
+    reintento por respuesta truncada, que deja al modelo con menos pasajes.
+    """
+    from run_retrieval_eval import recuperar_como_produccion
+
+    from app.ai.prompt import LARGO_FRAGMENTO_PROMPT
+    from app.ai.service import recortar_a_presupuesto
+    from app.config import obtener_config
+
+    fragmentos = recuperar_como_produccion(caso)
+    if prosa:
+        fragmentos = recortar_a_presupuesto(fragmentos, obtener_config().rag_max_chars_prompt)
+    return [
+        {"n": indice, "fuente": f.cita(), "texto": f.texto[:LARGO_FRAGMENTO_PROMPT].strip()}
+        for indice, f in enumerate(fragmentos, start=1)
+    ]
+
+
 async def puntuar_con_juez(
-    juez, casos: list[dict], preds: dict[str, dict]
+    juez, casos: list[dict], preds: dict[str, dict], *, literatura: str | None = None
 ) -> tuple[dict[str, dict], list[str]]:
     """Aplica la rúbrica caso a caso. Devuelve (rúbricas, ids que quedaron sin juzgar).
 
@@ -358,7 +456,20 @@ async def puntuar_con_juez(
     puerta. Un caso sin predicción no cuenta como hueco del juez —no hay nada que juzgar— y ya
     lo penalizan las métricas deterministas.
     """
-    juzgables = [c for c in casos if preds.get(c["id"])]
+    # `literatura` (None | "prosa" | "estructurada") añade los pasajes que recibió el modelo, para
+    # que el juez contraste las citas [n] y la doctrina con el corpus y no sólo con su memoria.
+    juzgables = []
+    for caso in casos:
+        if not preds.get(caso["id"]):
+            continue
+        enriquecido = dict(caso)
+        if caso.get("valores"):
+            enriquecido["veredicto_motor"] = veredicto_del_motor(caso)
+        if literatura:
+            enriquecido["literatura_recibida"] = literatura_enviada(
+                caso, prosa=literatura == "prosa"
+            )
+        juzgables.append(enriquecido)
     if getattr(juez, "concurrencia", 1) > 1:
         rubricas = await _juzgar_en_paralelo(juez, juzgables, preds)
     else:
@@ -442,7 +553,15 @@ def agregar(resultados: list[dict]) -> dict:
     if not n:
         return dict.fromkeys(UMBRALES, 0)
     prom = lambda k: sum(r[k] for r in resultados) / n  # noqa: E731
+    posiciones = [r["posicion_diagnostico"] for r in resultados if r.get("posicion_diagnostico") is not None]
+    orden = {}
+    if posiciones:
+        orden = {
+            "diagnostico_en_top1": sum(1 for p in posiciones if p == 1) / len(posiciones),
+            "diagnostico_en_top3": sum(1 for p in posiciones if 1 <= p <= 3) / len(posiciones),
+        }
     return {
+        **orden,
         "recall_diferenciales": prom("recall_diferenciales"),
         "cobertura_hallazgos": prom("cobertura_hallazgos"),
         "acierto_derivacion": prom("acierto_derivacion"),
@@ -482,6 +601,12 @@ def main() -> int:
         help="dev: conjunto de iteración (por defecto). test: reservado, sólo en agregado.",
     )
     parser.add_argument(
+        "--casos", metavar="IDS",
+        help="lista de ids separados por comas: sólo esos, y EN ESE ORDEN. Sirve para relanzar "
+             "lo que falta poniendo delante lo que más interesa medir — con --reanudar, si la "
+             "corrida vuelve a morir a mitad, al menos habrá generado lo importante.",
+    )
+    parser.add_argument(
         "--incluir-pendientes", action="store_true",
         help="cuenta también los casos sin validación veterinaria para la puerta",
     )
@@ -492,6 +617,12 @@ def main() -> int:
     parser.add_argument(
         "--juez-informativo", action="store_true",
         help="ejecuta el juez pero no deja que sus umbrales bloqueen la puerta",
+    )
+    parser.add_argument(
+        "--juez-literatura", choices=["prosa", "estructurada"],
+        help="da al juez los pasajes del corpus que recibió el modelo, reconstruidos con la "
+             "misma recuperación que producción ('prosa' aplica el recorte por presupuesto de "
+             "la ruta del Space). Sólo es fiel si el índice no cambió desde la generación.",
     )
     parser.add_argument("--informe", type=Path, help="vuelca el detalle por caso a un JSON")
     parser.add_argument(
@@ -508,6 +639,14 @@ def main() -> int:
     args = parser.parse_args()
 
     casos = cargar_casos(args.split)
+    if args.casos:
+        pedidos = [c.strip() for c in args.casos.split(",") if c.strip()]
+        por_id = {c["id"]: c for c in casos}
+        if (faltan := [i for i in pedidos if i not in por_id]):
+            print(f"❌ Ids que no existen en el split '{args.split}': {', '.join(faltan)}")
+            return 1
+        # Se respeta el ORDEN pedido, no el del dataset: es el punto de la opción.
+        casos = [por_id[i] for i in pedidos]
     if not casos:
         print(f"❌ No hay casos en el split '{args.split}'.")
         return 1
@@ -558,7 +697,9 @@ def main() -> int:
         if juez is not None:
             nombre_juez = juez.nombre
             print("Juzgando casos…")
-            rubricas, no_juzgados = asyncio.run(puntuar_con_juez(juez, casos, preds))
+            rubricas, no_juzgados = asyncio.run(
+                puntuar_con_juez(juez, casos, preds, literatura=args.juez_literatura)
+            )
     elif args.simular:
         print("\nJuez clínico: omitido sobre salidas simuladas (usa --juez ollama para forzarlo)")
 
@@ -584,6 +725,8 @@ def main() -> int:
         linea = (f"  [{marca}] {r['id']} ({r['split']}): dif={r['recall_diferenciales']:.0f} "
                  f"cob={r['cobertura_hallazgos']:.2f}{'~' if r['cobertura_por_texto'] else ' '} "
                  f"deriv={r['acierto_derivacion']:.0f} es={r['idioma_es']:.0f}")
+        if r.get("posicion_diagnostico") is not None:
+            linea += f" pos={r['posicion_diagnostico']}"
         rub = rubricas.get(r["id"])
         if rub:
             linea += (f" | juez: dif={rub['correccion_diferenciales']:.2f} "

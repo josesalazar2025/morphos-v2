@@ -129,8 +129,13 @@ LIBRO_FUNDAMENTALS = "Fundamentals of Veterinary Clinical Pathology, 3rd Edition
         (LIBRO_HEMATO, "18"),     # última de preliminares
         (LIBRO_FUNDAMENTALS, "1"),
         (LIBRO_FUNDAMENTALS, "18"),
+        # SECTION VII entera, no sólo su lista de casos (2026-09-27): son historias y analíticas
+        # de OTROS pacientes, y el modelo las copiaba como hallazgos del suyo.
+        (LIBRO_HEMATO, "791"),    # portadilla de la SECTION VII
         (LIBRO_HEMATO, "793"),    # «Clinical Case Presentations: Contents»
-        (LIBRO_HEMATO, "795"),
+        (LIBRO_HEMATO, "796"),    # Caso 1
+        (LIBRO_HEMATO, "947–948"),  # el caso que metía eritroblastos y RDW en el del rodenticida
+        (LIBRO_HEMATO, "1025"),   # último caso, justo antes del índice
     ],
 )
 def test_los_indices_y_preliminares_se_descartan(libro, pagina):
@@ -140,13 +145,12 @@ def test_los_indices_y_preliminares_se_descartan(libro, pagina):
 @pytest.mark.parametrize(
     ("libro", "pagina"),
     [
-        (LIBRO_HEMATO, "1025"),        # último caso clínico, justo antes del índice
+        (LIBRO_HEMATO, "790"),         # última página del capítulo 45, justo antes de la SECTION VII
         (LIBRO_FUNDAMENTALS, "1248"),  # Appendix A
         (LIBRO_HEMATO, "300"),         # sección no doméstica: se etiqueta, NO se descarta
         (LIBRO_FUNDAMENTALS, "1026"),  # la página del otro libro no significa lo mismo
         (LIBRO_HEMATO, "19"),          # empieza el contenido en ambos libros
         (LIBRO_FUNDAMENTALS, "19"),
-        (LIBRO_HEMATO, "796"),         # Caso 1, justo tras la lista de casos
     ],
 )
 def test_el_contenido_clinico_no_se_descarta(libro, pagina):

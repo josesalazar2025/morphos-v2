@@ -92,6 +92,28 @@ def test_el_mensaje_separa_la_entrada_del_asistente_de_la_plantilla():
     assert '"split"' in plantilla and '"validado"' in plantilla
 
 
+def test_la_auditoria_de_libros_va_en_la_plantilla_y_no_en_la_entrada():
+    # El asistente nunca la ve: presentarla como entrada suya la hace pasar por dato del caso.
+    caso = {**CASO, "_auditoria_libros": {"aprobado": ["ERC felina (Thrall p. 350)"]}}
+    entrada, plantilla = _mensaje(caso, {"interpretacion": "x"}).split("PLANTILLA DE CORRECCIÓN")
+    assert "Thrall p. 350" not in entrada
+    assert "Thrall p. 350" in plantilla
+
+
+def test_el_veredicto_del_motor_y_la_literatura_van_en_la_entrada():
+    # Los dos los recibió el asistente; el juez los necesita para no juzgar con sus rangos ni
+    # con su memoria en vez de con los de la herramienta.
+    caso = {
+        **CASO,
+        "veredicto_motor": {"fuera_de_rango": [{"analito": "Creatinina",
+                                                "intervalo_referencia": "0.8–2.4 mg/dL"}]},
+        "literatura_recibida": [{"n": 1, "fuente": "Thrall, p. 350", "texto": "CKD in cats"}],
+    }
+    entrada, _ = _mensaje(caso, {"interpretacion": "x"}).split("PLANTILLA DE CORRECCIÓN")
+    assert "0.8–2.4 mg/dL" in entrada
+    assert "CKD in cats" in entrada
+
+
 def test_el_mensaje_incluye_la_interpretacion_a_evaluar():
     assert "Azotemia leve" in _mensaje(CASO, {"interpretacion": "Azotemia leve"})
 

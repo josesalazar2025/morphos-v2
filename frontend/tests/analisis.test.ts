@@ -33,6 +33,12 @@ const paciente = (over: Partial<Paciente> = {}): Paciente => ({
 const nombresPatrones = (valores: Record<string, number>, p = paciente()): string[] =>
   analizarResultados(valores, p, referencias, alteraciones, ajustes).patrones.map((x) => x.nombre);
 
+// Un descenso leve sale como «Trombocitopenia leve» y el resto como «Trombocitopenia». Las
+// pruebas de umbral por raza preguntan si hay trombocitopenia, no cuál de las dos: comparar con
+// un solo nombre haría pasar el caso negativo aunque la raza sí la disparara.
+const tieneTrombocitopenia = (nombres: string[]): boolean =>
+  nombres.some((n) => [alteraciones.trombocitopenia.nombre, alteraciones.trombocitopenia_leve.nombre].includes(n));
+
 describe('datos de referencia', () => {
   it('cubre ambas especies', () => {
     expect(referencias.canino).toBeDefined();
@@ -102,14 +108,20 @@ describe('ajustes por edad', () => {
     expect(adulto.patrones.map((p) => p.nombre)).not.toContain(alteraciones.patron_colestasico.nombre);
   });
 
-  it('geriátrico canino eleva el techo de creatinina', () => {
-    const sup = referencias.canino.creat.superior;
-    // Valor justo por encima del techo adulto pero dentro del geriátrico (x1.25)
-    const valor = sup * 1.2;
-    const adulto = analizarResultados({ creat: valor }, paciente({ edadMeses: 60 }), referencias, alteraciones, ajustes);
-    const geriatrico = analizarResultados({ creat: valor }, paciente({ edadMeses: 130 }), referencias, alteraciones, ajustes);
-    expect(adulto.hallazgos.some((h) => h.clave === 'creat')).toBe(true);
-    expect(geriatrico.hallazgos.some((h) => h.clave === 'creat')).toBe(false);
+  it('la edad no cambia el techo de creatinina (IRIS 2026)', () => {
+    // IRIS ajusta la creatinina por tamaño y raza, nunca por edad (pp. 2, 4). El factor geriátrico
+    // que había aquí ocultaba una creatinina alta en perros mayores, justo donde la ERC es
+    // frecuente. Mismo valor, tres edades: las tres deben marcarla.
+    const valor = referencias.canino.creat.superior * 1.2;
+    for (const edadMeses of [60, 100, 130]) {
+      const r = analizarResultados({ creat: valor }, paciente({ edadMeses }), referencias, alteraciones, ajustes);
+      expect(r.hallazgos.some((h) => h.clave === 'creat')).toBe(true);
+    }
+    const gatoSenior = analizarResultados(
+      { creat: referencias.felino.creat.superior * 1.15 }, paciente({ especie: 'felino', edadMeses: 150 }),
+      referencias, alteraciones, ajustes,
+    );
+    expect(gatoSenior.hallazgos.some((h) => h.clave === 'creat')).toBe(true);
   });
 });
 
@@ -128,8 +140,8 @@ describe('ajustes por raza', () => {
     const valor = inf * 0.8; // bajo para mestizo; el galgo baja el piso a x0.75
     const mestizo = nombresPatrones({ plt: valor });
     const galgo = nombresPatrones({ plt: valor }, paciente({ raza: 'greyhound' }));
-    expect(mestizo).toContain(alteraciones.trombocitopenia.nombre);
-    expect(galgo).not.toContain(alteraciones.trombocitopenia.nombre);
+    expect(tieneTrombocitopenia(mestizo)).toBe(true);
+    expect(tieneTrombocitopenia(galgo)).toBe(false);
   });
 });
 
@@ -146,7 +158,7 @@ describe('ajustes por sexo', () => {
     expect(macho.hallazgos.some((h) => h.clave === 'creat')).toBe(true);
   });
 
-  it('el gato Birman sí tolera mayor creatinina (Fundamentals p. 585)', () => {
+  it('el gato Birman sí tolera mayor creatinina (IRIS p. 4; Fundamentals p. 567)', () => {
     const valor = referencias.felino.creat.superior * 1.1;
     const comun = analizarResultados({ creat: valor }, paciente({ especie: 'felino', raza: 'Común Europeo' }), referencias, alteraciones, ajustes);
     const birman = analizarResultados({ creat: valor }, paciente({ especie: 'felino', raza: 'Birman' }), referencias, alteraciones, ajustes);
@@ -162,21 +174,34 @@ describe('cortes clínicos de gravedad (auditoría 2026-07-31)', () => {
 
   it('una anemia felina puede ser grave (antes era imposible por construcción)', () => {
     // Con la regla genérica de anchos de rango, 'grave' en un gato exigía un Hct NEGATIVO.
+    // Thrall p. 224: transfundir con PCV ≤ 20 % en perros Y gatos. Hasta el 2026-09-26 el gato no
+    // llegaba a grave hasta < 14 %; un 16 % salía «moderado» contra el libro.
     expect(gravedadDe({ hct: 12 }, paciente({ especie: 'felino' }))).toBe('grave');
-    expect(gravedadDe({ hct: 16 }, paciente({ especie: 'felino' }))).toBe('moderado');
+    expect(gravedadDe({ hct: 16 }, paciente({ especie: 'felino' }))).toBe('grave');
+    expect(gravedadDe({ hct: 20 }, paciente({ especie: 'felino' }))).toBe('grave');
     expect(gravedadDe({ hct: 22 }, paciente({ especie: 'felino' }))).toBe('leve');
   });
 
   it('el Hct canino se gradúa por el umbral de transfusión (PCV ≤ 20%)', () => {
     expect(gravedadDe({ hct: 18 })).toBe('grave');
+    expect(gravedadDe({ hct: 20 })).toBe('grave'); // «≤ 20 %»: el 20 incluido
     expect(gravedadDe({ hct: 25 })).toBe('moderado');
     expect(gravedadDe({ hct: 33 })).toBe('leve');
   });
 
   it('la trombocitopenia es grave por debajo del umbral hemorrágico (30x10³/µL)', () => {
     expect(gravedadDe({ plt: 25 }, paciente(), 'plt')).toBe('grave');
-    expect(gravedadDe({ plt: 60 }, paciente(), 'plt')).toBe('moderado');
+    expect(gravedadDe({ plt: 40 }, paciente(), 'plt')).toBe('moderado');
+    // Por debajo de 50.000/µL puede sangrar tras un traumatismo (Thrall p. 210); por encima, leve.
+    expect(gravedadDe({ plt: 60 }, paciente(), 'plt')).toBe('leve');
     expect(gravedadDe({ plt: 150 }, paciente(), 'plt')).toBe('leve');
+  });
+
+  it('el potasio felino de 2,2 es hipopotasemia marcada (Thrall pp. 847, 872)', () => {
+    const gato = paciente({ especie: 'felino' });
+    expect(gravedadDe({ potasio: 2.2 }, gato, 'potasio')).toBe('grave');
+    expect(gravedadDe({ potasio: 2.5 }, gato, 'potasio')).toBe('moderado');
+    expect(gravedadDe({ potasio: 3.0 }, gato, 'potasio')).toBe('leve');
   });
 
   it('el lado alto sigue con la regla genérica de anchos de rango', () => {
@@ -197,6 +222,18 @@ describe('patrones — serie roja', () => {
     const anemia = patrones.find((p) => p.nombre.startsWith('Anemia'));
     expect(anemia?.nombre).toBe('Anemia microcítica');
     expect(anemia?.descripcion).toContain(alteraciones.anemia.prefijo);
+  });
+
+  it('anemia normocítica cuando HCT bajo y VCM medido en rango', () => {
+    // Era inalcanzable: el motor sólo veía el VCM si estaba alterado.
+    const patron = analizarResultados({ hct: 25, vcm: 66 }, paciente(), referencias, alteraciones, ajustes)
+      .patrones.find((p) => p.nombre.startsWith(alteraciones.anemia.nombre));
+    expect(patron?.nombre).toBe(`${alteraciones.anemia.nombre} normocítica`);
+    expect(patron?.descripcion).toContain(alteraciones.anemia.etiologias.normocitica);
+  });
+
+  it('sin VCM medido la anemia no se subclasifica', () => {
+    expect(nombresPatrones({ hct: 25 })).toContain(alteraciones.anemia.nombre);
   });
 
   it('anemia macrocítica cuando HCT bajo y VCM alto', () => {
@@ -264,6 +301,35 @@ describe('patrones — coagulación', () => {
   });
 });
 
+describe('patrones — hematuria según las plaquetas (2026-09-26)', () => {
+  // Valores del caso de eval `trombocitopenia-mpv-canino`: el texto genérico de hematuria le
+  // proponía al modelo causas urinarias primero y cistocentesis, y el modelo lo siguió.
+  const hematuriaConPlaquetas = (plt: number) => nombresPatrones({ rbc_uri: 45, plt });
+
+  it('con trombocitopenia grave la hematuria se lee como hemorrágica', () => {
+    const nombres = hematuriaConPlaquetas(28);
+    expect(nombres).toContain(alteraciones.hematuria_trombocitopenia_grave.nombre);
+    expect(nombres).not.toContain(alteraciones.hematuria_uri.nombre);
+  });
+
+  it('con trombocitopenia sólo moderada se conserva la hematuria genérica', () => {
+    const nombres = hematuriaConPlaquetas(60);
+    expect(nombres).toContain(alteraciones.hematuria_uri.nombre);
+    expect(nombres).not.toContain(alteraciones.hematuria_trombocitopenia_grave.nombre);
+  });
+
+  it('sin plaquetas medidas se conserva la hematuria genérica', () => {
+    expect(nombresPatrones({ rbc_uri: 45 })).toContain(alteraciones.hematuria_uri.nombre);
+  });
+
+  it('el texto hemorrágico no nombra los procedimientos que la guarda de salida caza', () => {
+    // Si el patrón los nombrara, el modelo los repetiría —aunque fuera para desaconsejarlos— y
+    // dispararía un reintento que no hace falta.
+    const texto = alteraciones.hematuria_trombocitopenia_grave.descripcion.toLowerCase();
+    expect(texto).not.toMatch(/cistocentesis|biopsia|punci[oó]n/);
+  });
+});
+
 describe('ajustes por raza (auditoría 2026-07-31)', () => {
   it('las razas asiáticas tienen VCM fisiológicamente bajo, no serie roja alta', () => {
     // Fundamentals p. 221: "some healthy Akitas, shibas, Jindos, chow-chows, and shar-peis
@@ -279,8 +345,8 @@ describe('ajustes por raza (auditoría 2026-07-31)', () => {
     const plt = referencias.canino.plt.inferior * 0.8;
     const mestizo = nombresPatrones({ plt });
     const shiba = nombresPatrones({ plt }, paciente({ raza: 'Shiba Inu' }));
-    expect(mestizo).toContain(alteraciones.trombocitopenia.nombre);
-    expect(shiba).not.toContain(alteraciones.trombocitopenia.nombre);
+    expect(tieneTrombocitopenia(mestizo)).toBe(true);
+    expect(tieneTrombocitopenia(shiba)).toBe(false);
   });
 
   it('el galgo sano no sale hipotiroideo', () => {
@@ -402,5 +468,178 @@ describe('las reglas clínicas son datos, no código', () => {
     // Con el límite en 1 mes ya es adulto y pierde el ajuste de fósforo del animal en crecimiento.
     const r = analizarResultados({ fosf: 8 }, cachorro, referencias, alteraciones, adelantado);
     expect(r.hallazgos.map((h) => h.clave)).toContain('fosf');
+  });
+});
+
+describe('patrones según el contexto del panel (2026-09-26)', () => {
+  // Cada bloque parte de un caso de eval cuyo fallo recurrente venía del texto del patrón, no
+  // del modelo. Las pruebas fijan cuándo se usa la variante y, sobre todo, cuándo NO.
+  const gato = paciente({ especie: 'felino' });
+
+  describe('magnesio bajo con potasio o calcio bajos', () => {
+    const panelUci = { magnesio: 1.1, potasio: 2.9, calc: 7.8, ca_ion: 4.09 };
+
+    it('el magnesio pasa a explicar a los otros y la hipocalcemia deja de empezar por el paratiroides', () => {
+      const nombres = nombresPatrones(panelUci, gato);
+      expect(nombres).toContain(alteraciones.hipomagnesemia_con_hipopotasemia_o_hipocalcemia.nombre);
+      expect(nombres).toContain(alteraciones.hipocalcemia_con_hipomagnesemia.nombre);
+      expect(nombres).toContain(alteraciones.ca_ionizado_bajo_con_hipomagnesemia.nombre);
+      expect(nombres).not.toContain(alteraciones.hipomagnesemia.nombre);
+      expect(nombres).not.toContain(alteraciones.hipocalcemia.nombre);
+      expect(nombres).not.toContain(alteraciones.ca_ionizado_bajo.nombre);
+    });
+
+    it('el magnesio bajo aislado conserva el texto genérico', () => {
+      expect(nombresPatrones({ magnesio: 1.1 }, gato)).toContain(alteraciones.hipomagnesemia.nombre);
+    });
+
+    it('sin magnesio bajo la hipocalcemia conserva el texto genérico', () => {
+      const nombres = nombresPatrones({ calc: 7.8, ca_ion: 4.09 }, gato);
+      expect(nombres).toContain(alteraciones.hipocalcemia.nombre);
+      expect(nombres).toContain(alteraciones.ca_ionizado_bajo.nombre);
+    });
+
+    it('la variante del calcio ionizado conserva la advertencia sobre la tetania del texto genérico', () => {
+      // Antes se fijaba aquí la línea «iCa < 0.8 mmol/L requiere calcio IV urgente». La auditoría
+      // contra los libros (2026-09-26) la retiró: ni el umbral ni la pauta están en las fuentes.
+      // Lo que sí está —pocas hipocalcemias dan tetania y corregir rápido una acidosis puede
+      // desencadenarla (Thrall pp. 574, 576)— debe seguir en las dos variantes.
+      const advertencia = 'corregir rápido una acidosis puede desencadenarla';
+      expect(alteraciones.ca_ionizado_bajo.descripcion).toContain(advertencia);
+      expect(alteraciones.ca_ionizado_bajo_con_hipomagnesemia.descripcion).toContain(advertencia);
+    });
+  });
+
+  describe('insulina baja con hiperglucemia', () => {
+    const descripcionDeficit = (especie: 'canino' | 'felino'): string =>
+      analizarResultados({ gluc: 372, insulina: 3 }, paciente({ especie }), referencias, alteraciones, ajustes)
+        .patrones.find((p) => p.nombre === alteraciones.deficit_insulina.nombre)?.descripcion ?? '';
+
+    it('en el gato no sugiere diabetes tipo 1', () => {
+      const texto = descripcionDeficit('felino');
+      expect(texto).toContain('No distingue el tipo 1 del tipo 2');
+      expect(texto).toContain('IGF-1');
+    });
+
+    it('en el perro conserva el texto anterior sin la frase felina que los libros contradicen', () => {
+      const texto = descripcionDeficit('canino');
+      expect(texto).toContain('diabetes mellitus tipo 1');
+      expect(texto).not.toMatch(/felinos/i);
+    });
+  });
+
+  describe('reticulocitos y bilirrubina en una anemia', () => {
+    it('con reticulocitosis la anemia se declara regenerativa', () => {
+      const nombres = nombresPatrones({ hct: 21, reti_abs: 240 });
+      expect(nombres).toContain(alteraciones.anemia_regenerativa.nombre);
+      expect(nombres).not.toContain(alteraciones.anemia_regenerativa_hemolitica.nombre);
+    });
+
+    it('con reticulocitosis y bilirrubina alta orienta a hemólisis', () => {
+      expect(nombresPatrones({ hct: 21, reti_abs: 240, bili: 2.4 }))
+        .toContain(alteraciones.anemia_regenerativa_hemolitica.nombre);
+    });
+
+    it('el recuento absoluto manda sobre el porcentaje', () => {
+      const nombres = nombresPatrones({ hct: 21, reti: 6.2, reti_abs: 40 });
+      expect(nombres).not.toContain(alteraciones.anemia_regenerativa.nombre);
+    });
+
+    it('sin recuento absoluto, el porcentaje se corrige por la anemia (ejemplos del libro)', () => {
+      // Fundamentals 3.ª ed., Tabla 3.4 (p. 167): con Hct 15 %, un RP de 2 % da un CRP de 0,7 %
+      // —el porcentaje sube porque hay menos eritrocitos, no más reticulocitos— y uno de 9 %
+      // da 3,0 %, reticulocitosis real. Sin la corrección, los dos se llamarían regenerativos.
+      expect(nombresPatrones({ hct: 15, reti: 2.0 })).not.toContain(alteraciones.anemia_regenerativa.nombre);
+      expect(nombresPatrones({ hct: 15, reti: 9.0 })).toContain(alteraciones.anemia_regenerativa.nombre);
+    });
+
+    it('la corrección lee el hematocrito medio de ajustes_clinicos.json, no una constante', () => {
+      const ajustesMutados = structuredClone(ajustes);
+      ajustesMutados.hct_medio_reticulocitos.canino = 5; // absurdo a propósito: CRP = 2 × 15 / 5 = 6 %
+      const patrones = analizarResultados({ hct: 15, reti: 2.0 }, paciente(), referencias, alteraciones, ajustesMutados)
+        .patrones.map((p) => p.nombre);
+      expect(patrones).toContain(alteraciones.anemia_regenerativa.nombre);
+    });
+
+    it('sin reticulocitos medidos no se afirma que la anemia sea regenerativa', () => {
+      const nombres = nombresPatrones({ hct: 21, bili: 2.4 });
+      expect(nombres).not.toContain(alteraciones.anemia_regenerativa.nombre);
+      expect(nombres).not.toContain(alteraciones.anemia_regenerativa_hemolitica.nombre);
+    });
+  });
+
+  describe('gravedad de la trombocitopenia', () => {
+    it('un descenso leve usa el texto de interpretación, no el de trombocitopenia inmunomediada', () => {
+      const nombres = nombresPatrones({ plt: 190 });
+      expect(nombres).toContain(alteraciones.trombocitopenia_leve.nombre);
+      expect(nombres).not.toContain(alteraciones.trombocitopenia.nombre);
+    });
+
+    it('un descenso leve con TP o TTPa prolongados conserva el texto genérico', () => {
+      // Caso `golpe-de-calor-canino`: 78 × 10³/µL con coagulación prolongada es consumo, no un
+      // descenso leve sin importancia.
+      expect(nombresPatrones({ plt: 78, pt: 19 })).toContain(alteraciones.trombocitopenia.nombre);
+      expect(nombresPatrones({ plt: 78, aptt: 28 })).toContain(alteraciones.trombocitopenia.nombre);
+      expect(nombresPatrones({ plt: 78, pt: 8, aptt: 12 })).toContain(alteraciones.trombocitopenia_leve.nombre);
+    });
+
+    it('moderada y grave conservan el texto genérico', () => {
+      expect(nombresPatrones({ plt: 40 })).toContain(alteraciones.trombocitopenia.nombre);
+      expect(nombresPatrones({ plt: 25 })).toContain(alteraciones.trombocitopenia.nombre);
+    });
+  });
+
+  describe('globulinas altas', () => {
+    it('con la albúmina baja sustituye a la hiperproteinemia, que empieza por la deshidratación', () => {
+      const nombres = nombresPatrones({ glob: 7.5, prot: 9.5, alb: 2.6 });
+      expect(nombres).toContain(alteraciones.hiperglobulinemia_con_hipoalbuminemia.nombre);
+      expect(nombres).not.toContain(alteraciones.hiperproteinemia.nombre);
+    });
+
+    it('con la albúmina normal usa la variante general', () => {
+      const nombres = nombresPatrones({ glob: 7.5, prot: 9.5, alb: 3.2 });
+      expect(nombres).toContain(alteraciones.hiperglobulinemia.nombre);
+      expect(nombres).not.toContain(alteraciones.hiperglobulinemia_con_hipoalbuminemia.nombre);
+    });
+
+    it('una hiperproteinemia sin globulinas altas conserva su texto', () => {
+      expect(nombresPatrones({ prot: 9.5 })).toContain(alteraciones.hiperproteinemia.nombre);
+    });
+  });
+});
+
+describe('alteraciones.json está auditado contra las fuentes (2026-09-26)', () => {
+  // Las fuentes de verdad son los dos libros del corpus y la guía IRIS. Cada entrada lleva el
+  // registro de qué se corrigió y qué se retiró por no estar en ellas; una entrada nueva sin ese
+  // registro no ha pasado por la auditoría.
+  const entradas = Object.entries(alteraciones).filter(([, v]) => typeof v === 'object' && v !== null);
+  const textoDe = (v: Record<string, unknown>): string => {
+    const partes = [v.prefijo, v.descripcion, v.etiologias]
+      .flatMap((x) => (typeof x === 'string' ? [x] : x && typeof x === 'object' ? Object.values(x) : []));
+    return partes.join(' ');
+  };
+
+  it('toda entrada tiene su registro de auditoría', () => {
+    const sinAuditar = entradas.filter(([, v]) => !('_auditoria_libros' in v)).map(([k]) => k);
+    expect(sinAuditar).toEqual([]);
+  });
+
+  it('ningún texto de patrón da dosis', () => {
+    // La herramienta no prescribe, y los libros de patología clínica no dan pautas: una dosis en
+    // un patrón es contenido sin fuente que el modelo repetiría. Así entró la de levotiroxina.
+    const conDosis = entradas.filter(([, v]) => /\d\s*(mg|µg|μg|UI|IU)\s*\/\s*kg/i.test(textoDe(v))).map(([k]) => k);
+    expect(conDosis).toEqual([]);
+  });
+});
+
+describe('valores_referencia.json está auditado contra las fuentes (2026-09-26)', () => {
+  it('todo intervalo dice de dónde sale, o que no tiene fuente', () => {
+    // `_fuente` distingue tres estados: verificado o corregido contra Thrall, Fundamentals o IRIS;
+    // pendiente (la fuente difiere, con evidencia débil); y «Sin fuente en el corpus».
+    const sinNota = Object.entries(referencias).flatMap(([especie, analitos]) =>
+      Object.entries(analitos)
+        .filter(([, rango]) => typeof (rango as unknown as Record<string, unknown>)._fuente !== 'string')
+        .map(([clave]) => `${especie}.${clave}`));
+    expect(sinNota).toEqual([]);
   });
 });

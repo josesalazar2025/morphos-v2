@@ -210,12 +210,17 @@ const detectarPatrones = (
   especie: Especie,
   alt: Alteraciones,
   ajustes: AjustesClinicos,
+  medidos: ReadonlySet<string> = new Set(),
+  limitesSuperiores: Readonly<Record<string, number>> = {},
 ): Patron[] => {
   const mapa = hallazgos.reduce<Record<string, Hallazgo>>((acc, h) => { acc[h.clave] = h; return acc; }, {});
 
   const esAlto = (clave: string): boolean => mapa[clave]?.direccion === 'alto';
   const esBajo = (clave: string): boolean => mapa[clave]?.direccion === 'bajo';
   const presente = (clave: string): boolean => clave in mapa;
+  // `presente` sólo ve lo ALTERADO. Esto distingue además un valor medido en rango de uno que
+  // no se midió, que para algunas reglas no es lo mismo.
+  const medido = (clave: string): boolean => medidos.has(clave) || presente(clave);
   const valor = (clave: string): number | null => mapa[clave]?.valor ?? null;
 
   const gravedadDe = (...claves: string[]): Gravedad => {
@@ -229,8 +234,11 @@ const detectarPatrones = (
   // Serie roja
 
   if (esBajo('hct') || esBajo('hgb') || esBajo('rbc')) {
-    // Clasifica el tipo de anemia segun el VCM para sugerir la etiologia mas probable
-    const tipoPorVcm = !presente('vcm') ? '' :
+    // Clasifica el tipo de anemia segun el VCM para sugerir la etiologia mas probable. `medido` y no
+    // `presente`: `presente` sólo ve lo ALTERADO, así que con él la rama normocítica era inalcanzable
+    // y una anemia con VCM normal perdía su etiología (inflamación, ERC, hemorragia o hemólisis
+    // todavía sin respuesta regenerativa).
+    const tipoPorVcm = !medido('vcm') ? '' :
       esBajo('vcm') ? 'microcítica' :
       esAlto('vcm') ? 'macrocítica' : 'normocítica';
 
@@ -245,6 +253,32 @@ const detectarPatrones = (
       gravedad: gravedadDe('hct', 'hgb', 'rbc'),
       parametros: ['hct', 'hgb', 'rbc', 'vcm'].filter(presente),
     });
+
+    // Los reticulocitos dicen si la médula responde, y sin esta regla no llegaban al modelo
+    // como patrón: una anemia con 240.000 reticulocitos/µL salía como «parámetros eritrocitarios
+    // disminuidos». El recuento absoluto manda sobre el porcentaje cuando están los dos.
+    // Sin recuento absoluto, un porcentaje alto no basta: con menos eritrocitos el porcentaje sube
+    // aunque no haya más reticulocitos. Se corrige por la anemia (CRP = RP × Hct / Hct medio de la
+    // especie) y sólo hay reticulocitosis si el CRP supera el intervalo del RP (Fundamentals
+    // pp. 165–167). Sin hematocrito no se puede corregir, y entonces no se afirma.
+    const reticulocitosisCorregida = (): boolean => {
+      const porcentaje = valor('reti');
+      const hct = valor('hct');
+      const hctMedio = ajustes.hct_medio_reticulocitos?.[especie];
+      const limite = limitesSuperiores.reti;
+      if (!esAlto('reti') || porcentaje === null || hct === null || !hctMedio || limite === undefined) return false;
+      return (porcentaje * hct) / hctMedio > limite;
+    };
+    const regenerativa = medido('reti_abs') ? esAlto('reti_abs') : reticulocitosisCorregida();
+    if (regenerativa) {
+      const entradaRegenerativa = esAlto('bili') ? alt.anemia_regenerativa_hemolitica : alt.anemia_regenerativa;
+      agregar({
+        nombre: entradaRegenerativa.nombre,
+        descripcion: entradaRegenerativa.descripcion,
+        gravedad: gravedadDe('hct', 'hgb', 'rbc'),
+        parametros: ['reti_abs', 'reti', ...(esAlto('bili') ? ['bili'] : [])].filter(presente),
+      });
+    }
   }
 
   if (esAlto('hct') || esAlto('rbc')) agregar({
@@ -313,9 +347,20 @@ const detectarPatrones = (
 
   // Plaquetas
 
+  // Un descenso leve no es la trombocitopenia del texto genérico, que propone de entrada
+  // trombocitopenia inmunomediada y enfermedades vectoriales: con 190.000/µL el modelo construía
+  // ese diferencial. El límite de referencia no cambia; cambia cómo se interpreta el descenso.
+  // Tampoco si el TP o el TTPa están prolongados: entonces el descenso leve puede ser parte de un
+  // consumo (CID, golpe de calor) y el texto «no significativo por sí solo» lo infravaloraría.
+  // Sin TP ni TTPa medidos se aplica: no hay nada que indique consumo.
+  const coagulacionProlongada = esAlto('pt') || esAlto('aptt');
+  const entradaTrombocitopenia = gravedadDe('plt') === 'leve' && !coagulacionProlongada
+    ? alt.trombocitopenia_leve
+    : alt.trombocitopenia;
+
   if (esBajo('plt')) agregar({
-    nombre: alt.trombocitopenia.nombre,
-    descripcion: alt.trombocitopenia.descripcion,
+    nombre: entradaTrombocitopenia.nombre,
+    descripcion: entradaTrombocitopenia.descripcion,
     gravedad: gravedadDe('plt'),
     parametros: ['plt'],
   });
@@ -412,12 +457,25 @@ const detectarPatrones = (
 
   // Proteínas
 
-  if (esAlto('prot')) agregar({
+  // Con las globulinas altas es la hiperglobulinemia la que explica la proteína total, y el
+  // texto de hiperproteinemia empieza por la deshidratación, que no explica unas globulinas
+  // altas con la albúmina baja. Sin regla propia para `glob`, ese texto era lo único que llegaba.
+  if (esAlto('prot') && !esAlto('glob')) agregar({
     nombre: alt.hiperproteinemia.nombre,
     descripcion: alt.hiperproteinemia.descripcion,
     gravedad: gravedadDe('prot'),
     parametros: ['prot'],
   });
+
+  if (esAlto('glob')) {
+    const entradaGlobulinas = esBajo('alb') ? alt.hiperglobulinemia_con_hipoalbuminemia : alt.hiperglobulinemia;
+    agregar({
+      nombre: entradaGlobulinas.nombre,
+      descripcion: entradaGlobulinas.descripcion,
+      gravedad: gravedadDe('glob'),
+      parametros: ['glob', 'prot', 'alb'].filter(presente),
+    });
+  }
 
   if (esBajo('alb')) {
     const hipoproteinemia = esBajo('prot');
@@ -484,11 +542,16 @@ const detectarPatrones = (
     });
   }
 
+  // Con el magnesio bajo, la hipocalcemia se explica antes por la depleción de magnesio
+  // (hipoparatiroidismo funcional) que por las causas del texto genérico, que pone primero
+  // hipoparatiroidismo primario y eclampsia. Mismo criterio en el calcio ionizado, más abajo.
+  const entradaHipocalcemia = esBajo('magnesio') ? alt.hipocalcemia_con_hipomagnesemia : alt.hipocalcemia;
+
   if (esBajo('calc')) agregar({
-    nombre: alt.hipocalcemia.nombre,
-    descripcion: alt.hipocalcemia.descripcion,
+    nombre: entradaHipocalcemia.nombre,
+    descripcion: entradaHipocalcemia.descripcion,
     gravedad: gravedadDe('calc'),
-    parametros: ['calc'],
+    parametros: ['calc', ...(esBajo('magnesio') ? ['magnesio'] : [])],
   });
 
   if (esBajo('potasio')) agregar({
@@ -575,7 +638,7 @@ const detectarPatrones = (
 
   if (esBajo('insulina') && esAlto('gluc')) agregar({
     nombre: alt.deficit_insulina.nombre,
-    descripcion: alt.deficit_insulina.descripcion,
+    descripcion: alt.deficit_insulina.descripcion[especie] ?? alt.deficit_insulina.descripcion.canino,
     gravedad: 'moderado',
     parametros: ['insulina', 'gluc'].filter(presente),
   });
@@ -655,11 +718,19 @@ const detectarPatrones = (
 
   // Magnesio
 
+  // Con potasio o calcio también bajos, el magnesio es el trastorno que sostiene a los otros:
+  // no se corrigen hasta corregirlo. Ningún texto lo decía como causa, y la fluidoterapia
+  // prolongada —una de las causas— no aparecía en ninguno.
+  const bajosPorMagnesio = ['potasio', 'calc', 'ca_ion'].filter(esBajo);
+  const entradaHipomagnesemia = bajosPorMagnesio.length > 0
+    ? alt.hipomagnesemia_con_hipopotasemia_o_hipocalcemia
+    : alt.hipomagnesemia;
+
   if (esBajo('magnesio')) agregar({
-    nombre: alt.hipomagnesemia.nombre,
-    descripcion: alt.hipomagnesemia.descripcion,
+    nombre: entradaHipomagnesemia.nombre,
+    descripcion: entradaHipomagnesemia.descripcion,
     gravedad: gravedadDe('magnesio'),
-    parametros: ['magnesio'],
+    parametros: ['magnesio', ...bajosPorMagnesio],
   });
 
   if (esAlto('magnesio')) agregar({
@@ -786,11 +857,19 @@ const detectarPatrones = (
 
   // Urianálisis — sedimento / UPC
 
+  // Con trombocitopenia grave la hematuria se explica antes por hemorragia que por enfermedad
+  // urinaria, y el texto genérico empuja a lo contrario: lista primero cistitis, urolitiasis y
+  // neoplasia, y recomienda cistocentesis a un paciente con riesgo de sangrado.
+  const hematuriaPorTrombocitopenia = esBajo('plt') && gravedadDe('plt') === 'grave';
+  const entradaHematuria = hematuriaPorTrombocitopenia
+    ? alt.hematuria_trombocitopenia_grave
+    : alt.hematuria_uri;
+
   if (esAlto('rbc_uri')) agregar({
-    nombre: alt.hematuria_uri.nombre,
-    descripcion: alt.hematuria_uri.descripcion,
+    nombre: entradaHematuria.nombre,
+    descripcion: entradaHematuria.descripcion,
     gravedad: gravedadDe('rbc_uri'),
-    parametros: ['rbc_uri'],
+    parametros: hematuriaPorTrombocitopenia ? ['rbc_uri', 'plt'] : ['rbc_uri'],
   });
 
   if (esAlto('wbc_uri')) agregar({
@@ -882,11 +961,13 @@ const detectarPatrones = (
     parametros: ['lactato'],
   });
 
+  const entradaCalcioIonizado = esBajo('magnesio') ? alt.ca_ionizado_bajo_con_hipomagnesemia : alt.ca_ionizado_bajo;
+
   if (esBajo('ca_ion')) agregar({
-    nombre: alt.ca_ionizado_bajo.nombre,
-    descripcion: alt.ca_ionizado_bajo.descripcion,
+    nombre: entradaCalcioIonizado.nombre,
+    descripcion: entradaCalcioIonizado.descripcion,
     gravedad: gravedadDe('ca_ion'),
-    parametros: ['ca_ion'],
+    parametros: ['ca_ion', ...(esBajo('magnesio') ? ['magnesio'] : [])],
   });
 
   if (esAlto('ca_ion')) agregar({
@@ -922,6 +1003,7 @@ export const analizarResultados = (
   // Ajusta los rangos segun edad, raza y sexo antes de comparar
   const refsAjustadas = ajustarReferencias(refsEspecie, paciente, ajustes);
   const hallazgos: Hallazgo[] = [];
+  const medidos = new Set<string>();
 
   for (const [clave, ref] of Object.entries(refsAjustadas)) {
     const crudo = valoresInput[clave];
@@ -929,6 +1011,7 @@ export const analizarResultados = (
 
     const valorNum = typeof crudo === 'number' ? crudo : parseFloat(crudo);
     if (isNaN(valorNum)) continue;
+    medidos.add(clave);
 
     if (valorNum > ref.superior) {
       hallazgos.push({
@@ -943,7 +1026,13 @@ export const analizarResultados = (
     }
   }
 
-  return { hallazgos, patrones: detectarPatrones(hallazgos, especie, alteraciones, ajustes) };
+  const limitesSuperiores = Object.fromEntries(
+    Object.entries(refsAjustadas).map(([clave, ref]) => [clave, ref.superior]),
+  );
+  return {
+    hallazgos,
+    patrones: detectarPatrones(hallazgos, especie, alteraciones, ajustes, medidos, limitesSuperiores),
+  };
 };
 
 // Exportado para pruebas unitarias del cálculo de gravedad de forma aislada.

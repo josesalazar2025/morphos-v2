@@ -6,9 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Morphos is a veterinary diagnostic support tool — a single-page application (SPA) that performs real-time clinical pattern detection from lab values and optionally calls an AI model (self-hosted medGemma, or Claude via the hybrid route) for clinical interpretation. It targets Canino and Felino patients.
 
-## Migration in progress (see MIGRACION.md)
+## Project Structure (status and how-to in MIGRACION.md)
 
-The project is being modernized from a static-JS + PHP-proxy app to:
 - **frontend/** — Vite + TypeScript. The vet-validated engine is ported to
   `frontend/src/analisis.ts` with a Vitest regression suite (`frontend/tests/`).
 - **backend/** — FastAPI service (managed with **uv**). Structured AI output (Pydantic),
@@ -18,13 +17,8 @@ The project is being modernized from a static-JS + PHP-proxy app to:
 - **RAG** — LlamaIndex + LanceDB; index built offline from `books/` and baked read-only
   into the image (lives in `instance/`, outside the webroot).
 
-El legacy `js/*.js` + `api/*.php` **ya se eliminó** (2026-07-26): `index.html` cargaba el bundle
-TS desde antes, así que eran código muerto. Todo el trabajo va en la estructura nueva. Ver
-`MIGRACION.md` para el estado completo y cómo ejecutar cada parte.
-
 ## Running the App
 
-### New stack (target)
 ```bash
 make frontend-install && make frontend-build   # build the SPA → dist/
 make backend-sync && make dev                  # FastAPI on http://localhost:8000
@@ -32,8 +26,6 @@ make backend-sync && make dev                  # FastAPI on http://localhost:800
 Secrets come from `backend/.env` (see `backend/.env.example`) or HF Space secrets — never
 from a file under the served root. For local AI, Ollama must run at
 `http://localhost:11434` with a medGemma model pulled.
-
-No hay stack legacy: `php -S localhost:8000` y el proxy PHP ya no existen.
 
 ## Architecture
 
@@ -49,14 +41,14 @@ User clicks "Análisis IA"
   → POST /api/interpret (FastAPI: sesión + CSRF + rate limit)
       → recuperación RAG (LanceDB, degrada a sin-RAG si no hay índice)
       → prompt endurecido (app/ai/prompt.py)
-      → [ruta medgemma] → HF Space Gradio (texto libre) u Ollama (salida estructurada)
+      → [ruta medgemma] → HF Space Gradio (texto libre por defecto) u Ollama (salida estructurada)
       → [ruta claude]   → Anthropic SDK con tool use (salida estructurada validada)
   → Render de la InterpretacionClinica en #salida-ia
 ```
 
 ### Key Files and Their Roles
 
-- **`frontend/src/analisis.ts`** — Core engine (845 lines). Compares values against species-specific reference ranges, classifies severity (mild/moderate/severe), applies age/breed/sex adjustments, and identifies 50+ clinical patterns (anemia types, hepatic, renal, endocrine, etc.). Cubierto por 27 tests dorados en `frontend/tests/analisis.test.ts` — **es la red de regresión: no tocar sin ejecutarlos**.
+- **`frontend/src/analisis.ts`** — Core engine. Compares values against species-specific reference ranges, classifies severity (mild/moderate/severe), applies age and breed adjustments, and identifies 50+ clinical patterns (anemia types, hepatic, renal, endocrine, etc.). Cubierto por los tests dorados de `frontend/tests/analisis.test.ts` — **es la red de regresión: no tocar sin ejecutarlos**.
 - **`frontend/src/ia.ts`** — Cliente tipado de `POST /api/interpret`; renderiza la salida estructurada (hallazgos, diferenciales con citas, banner de derivación). No construye el prompt (eso vive en el backend).
   - **El render se construye con nodos del DOM y `textContent`, nunca concatenando HTML.** El
     texto lo escribe un LLM alimentado con fragmentos del RAG y con los `signos_clinicos` del
@@ -68,8 +60,8 @@ User clicks "Análisis IA"
     sobre el `<span>`. `frontend/tests/ia.test.ts` lo fija con cargas útiles de etiqueta y de
     ruptura de atributo; si alguien vuelve a la plantilla, falla.
 - **`frontend/src/main.ts`** — Orquestación: carga los JSON, cablea eventos del formulario, dispara el análisis, exporta PDF.
-- **`frontend/src/ui.ts`** — Tab navigation (8 panels, 4 exam sub-tabs), swipe gestures, mobile/desktop field sync, collapsible panels.
-- **`frontend/src/pdf-parser.ts`** — Client-side PDF extraction using PDF.js. 47 regex patterns to identify analytes in Spanish/English. Runs fully in the browser. También cablea el arrastrar-y-soltar sobre los paneles de exámenes.
+- **`frontend/src/ui.ts`** — Tab navigation (10 panels, 6 of them exam sub-tabs), swipe gestures, mobile/desktop field sync, collapsible panels.
+- **`frontend/src/pdf-parser.ts`** — Client-side PDF extraction using PDF.js. Regex patterns identify analytes in Spanish/English. Runs fully in the browser. También cablea el arrastrar-y-soltar sobre los paneles de exámenes.
   - **pdf.js va vendorizado y la versión es un invariante.** Los ficheros de `assets/lib/pdfjs/`
     se copian de la devDependency `pdfjs-dist` con `npm run vendor-pdfjs`, para que la versión que
     usa el navegador y la que usan las pruebas sean la misma. **No volver a la 3.x**: leía mal los
@@ -84,7 +76,7 @@ User clicks "Análisis IA"
     cabecera. La ventana ciega anterior saltaba de sección: importaba el cociente A/G como
     albúmina y una densidad urinaria sacada de un párrafo interpretativo.
 - **`frontend/src/panel-vacio.ts`** — Estado vacío de los seis paneles de exámenes **en escritorio**: la clase `.sin-datos` del `<section>` cambia el formulario por una zona de adjuntar (arrastrar / explorar / «Insertar resultados manualmente»). En móvil no aplica: el CSS que la enciende vive dentro de `@media (min-width: 1101px)`. Los importadores llaman a `revelarPanelDeCampo()` por cada valor inyectado, así que un panel que recibe datos sale del estado vacío solo. **Sólo depende de `dom.ts`**: lo importa `form-inject.ts`, que es la base común de los dos importadores, y colgarlo de `ui.ts` —que toca el DOM al cargarse— rompería sus tests.
-- **`backend/app/ai/hf_space.py`** — Cliente del HF Space (Gradio) donde vive medGemma. El Space devuelve texto libre, así que va por la ruta de prosa: `ai/prosa.py` limpia los tokens del modelo, detecta salida defectuosa (razonamiento filtrado, bucle, frase cortada) y envuelve el resultado en el campo `interpretacion`. Es la ruta por defecto sin salida estructurada; un modelo local declarado `=prosa` usa la misma.
+- **`backend/app/ai/hf_space.py`** — Cliente del HF Space (Gradio) donde vive medGemma. Tiene tres modos: prosa (por defecto), estructurado (`MORPHOS_HF_SPACE_ESTRUCTURADO`, manda el JSON Schema de `InterpretacionClinica`) y diferenciales (`MORPHOS_HF_SPACE_DIFERENCIALES`, esquema pequeño de `ListaDiferenciales`; manda sobre el anterior). Los dos últimos están apagados hasta medirlos contra la puerta de evals. En prosa, `ai/prosa.py` limpia los tokens del modelo, detecta salida defectuosa (razonamiento filtrado, bucle, frase cortada) y envuelve el resultado en el campo `interpretacion`; un modelo local declarado `=prosa` usa la misma ruta.
 - **`backend/app/ai/claude.py`** — Ruta Claude vía tool use forzado: el `input_schema` es el JSON Schema de `InterpretacionClinica`, así que valida contra Pydantic sin regex.
 - **`data/valores_referencia.json`** — Reference ranges for 90 analytes per species.
 - **`data/ajustes_clinicos.json`** — **Fuente única de las reglas del suelo de seguridad**:
@@ -104,12 +96,16 @@ User clicks "Análisis IA"
     el caso de `upc`, que la guía IRIS no subestadia más allá de «proteinúrico»).
   - `backend/tests/test_paridad_motor.py` ejecuta el motor TS REAL contra el puerto Python sobre
     18 casos: es el guardarraíl de que las dos implementaciones sigan de acuerdo.
-- **`data/alteraciones.json`** — 78 clinical entities used to enrich AI prompts with etiologic context.
+- **`data/alteraciones.json`** — Nombre y descripción de cada patrón que emite `analisis.ts`; llegan
+  al prompt como el bloque «Patrones detectados», no como un bloque etiológico aparte. Sólo `anemia`
+  trae `etiologias` (por subtipo de VCM), y el motor ya incrusta la que corresponde en la
+  descripción del patrón: el bloque que las volcaba todas se retiró el 2026-09-26 porque le decía
+  «déficit de hierro» a una IMHA.
 
 ### AI Backend Configuration
 
 La selección de ruta se aplica **en el servidor** (`MORPHOS_IA_BACKEND_DEFECTO`: `medgemma` |
-`claude`), no en `localStorage` como en el legacy. Dentro de `medgemma`, si
+`claude`), no en `localStorage`. Dentro de `medgemma`, si
 `MORPHOS_HF_SPACE_URL` está definida se usa el HF Space; si se vacía, cae a Ollama en
 `MORPHOS_MEDGEMMA_BASE_URL`. Ambas rutas aceptan hasta 4 imágenes (validadas en servidor:
 número, mime y tamaño).
@@ -162,16 +158,16 @@ entre pruebas: es de proceso y el TestClient sale siempre de la misma IP, así q
 
 ### Pattern Detection Logic (`analisis.ts`)
 
-Severity thresholds are based on deviation from the reference range. Reference ranges are dynamically adjusted for:
-- **Age**: puppies, adults, seniors, geriatric (age in months)
-- **Breed**: Greyhounds (lower platelets normal), Akita/Shiba (different RBC ranges), etc.
-- **Sex**: Male felines have a higher creatinine tolerance
+Severity comes from explicit clinical cutoffs in `data/ajustes_clinicos.json` where the analyte has them (Hct, platelets, feline potassium, creatinine, SDMA, UPC), and otherwise from how many reference-range widths the value deviates. Reference ranges are dynamically adjusted for:
+- **Age** (in months): puppies and kittens (higher ALP, WBC and phosphorus ceilings) and geriatric dogs (ALP); the other age categories carry no adjustment
+- **Breed**: sighthounds (higher Hct/Hgb/RBC, lower platelets and T4), Akita/Shiba and other Asian breeds (lower MCV), etc.
+- **Sex**: no adjustment. `ajustes_sexo` is empty on purpose: the higher creatinine ceiling for male cats was withdrawn because neither book supports it
 
 The `analizarResultados()` function is called on every `input` event and returns flagged findings + matched clinical patterns.
 
 ### CSS Notes
 
-Do not use `!important` — use specificity or cascade ordering instead. The stylesheet is `css/styles.css` (2742 lines). The desktop grid breakpoint is `>1100px`.
+Do not use `!important` — use specificity or cascade ordering instead. The stylesheet is `css/styles.css`. The desktop grid breakpoint is `>1100px`.
 
 ### Distribución del corpus RAG
 
@@ -181,7 +177,7 @@ Los libros con licencia y el índice **nunca** entran en git (`books/*` y `insta
 
 | Artefacto | Repo | Tamaño | Para qué |
 |---|---|---|---|
-| Índice LanceDB | `blackmistcode/morphos-rag-index` | 33 MB | Lo consume la app; se hornea en la imagen |
+| Índice LanceDB | `blackmistcode/morphos-rag-index` | 30 MB | Lo consume la app; se hornea en la imagen |
 | PDFs originales | `blackmistcode/morphos-books` | 226 MB | Sólo para reingerir |
 
 ```bash
@@ -194,6 +190,12 @@ make fetch-index     # lo descarga (clon limpio, otra máquina, CI)
 make publish-books   # respalda los PDFs (no hace falta para desplegar)
 ```
 
+**Las citas llevan la página IMPRESA, no la del PDF.** El índice guarda la página del PDF (y
+`rag_alcance.json` usa esa numeración), pero la p. 1 de Thrall es la 17 del PDF y la de
+Fundamentals la 19. `app/rag/paginacion.py` traduce al construir cada `Fragmento`, con
+`data/paginacion_libros.json` generado desde los `/PageLabels` de cada PDF (`make paginacion`,
+tras añadir un libro). Fuera de un tramo numerado la cita sale sin página: nunca con una inventada.
+
 Se usa la API de Python de `huggingface_hub`, **no el CLI `hf`**: en la versión instalada
 (1.16.1) el CLI devuelve código 1 aunque la operación vaya bien, por una incompatibilidad
 typer/click, y eso aborta cualquier Makefile o build.
@@ -205,7 +207,10 @@ typer/click, y eso aborta cualquier Makefile o build.
 
 - **`descartes`** — rangos de página que no entran en el corpus: los preliminares (portada,
   créditos, índice general, colaboradores, prefacio; el contenido empieza en la p. 19 en ambos
-  libros), el índice alfabético del final y la lista de casos que abre la SECTION VII.
+  libros), el índice alfabético del final y la SECTION VII entera de Thrall (los 117 casos
+  clínicos, pp. 791–1025 del PDF). Los casos son historias y analíticas de OTROS pacientes: eran
+  el 28 % de los pasajes que llegaban al prompt y el modelo copiaba sus hallazgos como del
+  paciente (eritroblastos y RDW ajenos en el rodenticida). La doctrina está en los capítulos.
 - **`umbral_lideres_de_puntos`** — descarte por CONTENIDO: cualquier fragmento cuya fracción de
   líderes de puntos («Urine Samples . . . . . . 6») supere el umbral. Fundamentals repite un
   sumario al principio de cada capítulo, 23 bloques por todo el libro, que por rangos serían 23
@@ -214,7 +219,7 @@ typer/click, y eso aborta cualquier Makefile o build.
   equivoca por el lado de conservar.
 - **`rangos`** — restringidos a una especie (abajo).
 
-Total fuera: **571 fragmentos, 6772 → 6201 (8,4 %)**. Ninguno contiene prosa clínica.
+Total fuera: **1293 fragmentos, 6772 → 5479 (19 %)**: 571 de índices y sumarios, que no traen prosa clínica, y 722 de la SECTION VII (2026-09-27).
 
 `curar-indice` **compacta al terminar**, y no es cosmético: LanceDB versiona, así que
 sobrescribir deja los datos viejos en disco y el índice *crece* al quitarle filas (medido:
@@ -230,7 +235,7 @@ vacío**, así que el filtro estaba inerte sobre el índice real aunque sus test
 índice sintético que sí lo traía.
 
 Sólo se etiquetan **secciones declaradas por el propio libro en su índice** (488 fragmentos,
-7,2 %, como `no_domestico`). El material comparado que menciona caballo o vaca de pasada se deja
+8,9 % de los 5479, como `no_domestico`). El material comparado que menciona caballo o vaca de pasada se deja
 intacto: enseña el principio general y sirve igual para un perro. Etiquetar no es descartar —esas
 secciones siguen en el corpus, sólo quedan fuera del alcance de un paciente canino o felino.
 

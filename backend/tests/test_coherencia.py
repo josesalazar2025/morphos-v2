@@ -2,7 +2,14 @@
 
 from __future__ import annotations
 
-from app.ai.coherencia import descartar_fabricados, hallazgos_fabricados
+import pytest
+
+from app.ai.coherencia import (
+    alterados_declarados_normales,
+    analitos_fabricados_en_prosa,
+    descartar_fabricados,
+    hallazgos_fabricados,
+)
 from app.schemas import InterpretacionClinica, PeticionInterpretacion
 
 
@@ -63,7 +70,6 @@ def test_sin_hallazgos_enviados_no_se_descarta_nada():
 # las guardas de arriba no ven nada. Estos casos vienen de las predicciones reales de la corrida
 # del 2026-08-04 (evals/resultados/2026-08-04/preds_space_local_dev.jsonl).
 
-from app.ai.coherencia import analitos_fabricados_en_prosa  # noqa: E402
 
 
 def _peticion_prosa(**extra):
@@ -149,7 +155,6 @@ def test_la_sigla_ambigua_se_reconoce_por_sus_mayusculas():
 
 # --- Guarda simétrica: dar por normal lo que está alterado ---
 
-from app.ai.coherencia import alterados_declarados_normales  # noqa: E402
 
 
 def _peticion_vcm():
@@ -215,3 +220,115 @@ def test_nombrar_un_estado_fisiopatologico_no_es_inventar_una_analitica():
     texto = "La hiperglucemia y la fructosamina elevada indican una marcada deficiencia de insulina."
     pet = _peticion_prosa(hallazgos=[], analitos_medidos=["gluc", "fructosamina"])
     assert analitos_fabricados_en_prosa(texto, pet) == []
+
+
+# --- Exención por SEGMENTO, no por oración (PLAN_SEGURIDAD_IA_CLAUDE §Nivel 3) ----------------
+#
+# Las exenciones se evaluaban sobre la oración entera, así que un solo «sugieren» en cualquier
+# punto absolvía todo lo demás. Caso real (2026-08-07, `rodenticida-anticoagulante-canino`): un
+# leucograma inventado viajaba de pasajero dentro de una oración cuya conclusión iba matizada.
+#
+# El arreglo NO es trocear a secas —el comentario de `_CLAUSULAS` explica que eso dispara falsos
+# positivos— sino trocear CON el contexto de la izquierda: una modalidad que precede gobierna lo
+# que sigue, una que va detrás no gobierna un inciso ya cerrado.
+
+_FRASE_RODENTICIDA = (
+    "El leucograma inflamatorio (implícito en la descripción de neutrófilos immaturos y bandas) "
+    "junto con la disnea aguda y el acceso a un jardín tratado sugieren una posible infección o "
+    "sepsis, potencialmente relacionada con la exposición ambiental."
+)
+
+
+def _pet_coagulacion():
+    from app.motor.gravedad import evaluar
+    from app.schemas import PacienteEntrada, PeticionInterpretacion
+
+    pac = PacienteEntrada(especie="canino", raza="Mestizo", edad_meses=48, sexo="Macho")
+    valores = {"pt": 34.0, "aptt": 26.0, "act": 165, "fibrinogeno": 210, "plt": 235,
+               "hct": 27, "hgb": 9.0, "prot": 5.2}
+    return PeticionInterpretacion(
+        paciente=pac, valores=valores, hallazgos=evaluar(valores, pac),
+        analitos_medidos=sorted(valores),
+    )
+
+
+def test_el_inciso_no_hereda_la_cautela_que_va_detras():
+    """El caso real: sin esto, la guarda devolvía [] sobre un leucograma que nadie midió."""
+    pet = _pet_coagulacion()
+
+    assert analitos_fabricados_en_prosa(_FRASE_RODENTICIDA, pet) != []
+
+
+@pytest.mark.parametrize(
+    "frase",
+    [
+        # La modalidad PRECEDE al inciso: lo gobierna, y el inciso queda exento.
+        "El calcio ionico podria estar bajo (hipocalcemia) en este contexto.",
+        "Se recomienda repetir el hemograma (con recuento de reticulocitos).",
+        # Sin incisos: la oración entera se sostiene y las exenciones de siempre valen.
+        "El iCa puede estar alterado en presencia de alcalosis o hipoalbuminemia.",
+        "Aunque la ALP suele elevarse en colestasis, no se ha medido aqui.",
+    ],
+)
+def test_el_troceado_no_reabre_los_falsos_positivos_que_documenta_el_fichero(frase):
+    """La mitad que importa: trocear mal convierte prosa correcta en reintentos que cuestan GPU."""
+    assert analitos_fabricados_en_prosa(frase, _pet_coagulacion()) == []
+
+
+# --- Normalidad ADJETIVA, sin copulativo ------------------------------------------------------
+#
+# El copulativo se exigía a propósito («una creatinina normal no descarta ERC» es un principio,
+# no una afirmación sobre el paciente), pero dejaba fuera la forma corta «X normal».
+
+
+def _pet_hipercalcemia():
+    from app.motor.gravedad import evaluar
+    from app.schemas import PacienteEntrada, PeticionInterpretacion
+
+    pac = PacienteEntrada(especie="canino", raza="Golden Retriever", edad_meses=120, sexo="Macho")
+    valores = {"calc": 15.5, "fosf": 2.5, "bun": 40, "creat": 2.0}
+    return PeticionInterpretacion(
+        paciente=pac, valores=valores, hallazgos=evaluar(valores, pac),
+        analitos_medidos=sorted(valores),
+    )
+
+
+def test_declarar_normal_sin_copulativo_un_analito_alterado():
+    assert alterados_declarados_normales(
+        "El calcio normal descarta un proceso paraneoplasico.", _pet_hipercalcemia()
+    ) == ["Calcio"]
+
+
+@pytest.mark.parametrize(
+    "frase",
+    [
+        # Principio general negado: es la frase que motivó exigir el copulativo.
+        "Una creatinina normal no descarta enfermedad renal cronica.",
+        "El calcio no es normal en este paciente.",
+        # «normal» como referencia de comparación, no como juicio sobre el paciente.
+        "El calcio esta muy por encima de lo normal.",
+        "El calcio se encuentra fuera del rango normal.",
+        # Condicional y contrafactual: dicen lo contrario de lo que la guarda busca.
+        "Si el calcio normal se mantiene, el pronostico mejora.",
+        "Con calcio normal, el cuadro seria otro.",
+        # El adjetivo no alcanza: hay puntuación de por medio.
+        "El calcio, normal en el control previo, ha subido.",
+    ],
+)
+def test_la_normalidad_adjetiva_no_se_come_prosa_legitima(frase):
+    assert alterados_declarados_normales(frase, _pet_hipercalcemia()) == []
+
+
+def test_el_adjetivo_se_atribuye_al_analito_correcto():
+    """La ventana se corta en cuanto aparece otro analito.
+
+    Sin ese corte, «la azotemia con creatinina normal» acusaba al BUN de haber sido declarado
+    normal. Nombrar mal el analito en la corrección es peor que no corregir: manda al modelo a
+    arreglar una frase que no escribió.
+    """
+    frase = "La azotemia con calcio normal sugiere un origen pre-renal."
+
+    marcados = alterados_declarados_normales(frase, _pet_hipercalcemia())
+
+    assert "BUN/Urea" not in marcados
+    assert marcados == ["Calcio"]

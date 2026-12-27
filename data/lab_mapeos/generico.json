@@ -67,8 +67,8 @@
 
   "usg": { "codigos": ["USG", "SG", "DENSIDAD", "GRAVEDAD ESPECIFICA", "SPECIFIC GRAVITY", "5811-5"], "unidad_defecto": "" },
   "ph": { "codigos": ["UPH", "PH ORINA", "PH URINARIO", "URINE PH", "5803-2"], "unidad_defecto": "" },
-  "rbc_uri": { "codigos": ["URBC", "RBC ORINA", "ERITROCITOS ORINA"], "unidad_defecto": "/uL" },
-  "wbc_uri": { "codigos": ["UWBC", "WBC ORINA", "LEUCOCITOS ORINA"], "unidad_defecto": "/uL" },
+  "rbc_uri": { "codigos": ["URBC", "RBC ORINA", "ERITROCITOS ORINA"], "unidad_defecto": "/hpf" },
+  "wbc_uri": { "codigos": ["UWBC", "WBC ORINA", "LEUCOCITOS ORINA"], "unidad_defecto": "/hpf" },
   "upc": { "codigos": ["UPC", "PROTEINA CREATININA", "URINE PROTEIN CREATININE"], "unidad_defecto": "" },
   "uri-prot": { "codigos": ["UPRO", "PROTEINURIA", "PROT ORINA", "URINE PROTEIN", "5804-0"], "unidad_defecto": "" },
   "uri-gluc": { "codigos": ["UGLU", "GLUCOSURIA", "GLUCOSA ORINA", "URINE GLUCOSE", "5792-7"], "unidad_defecto": "" },

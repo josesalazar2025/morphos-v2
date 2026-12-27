@@ -50,9 +50,9 @@
     },
     {
       "libro_empieza_por": "Veterinary Hematology, Clinical Chemistry, and Cytology",
-      "desde": 793,
-      "hasta": 795,
-      "motivo": "«Clinical Case Presentations: Contents»: lista de los 117 casos con su página, al abrir la SECTION VII"
+      "desde": 791,
+      "hasta": 1025,
+      "motivo": "SECTION VII «Clinical Case Presentations» entera (portadilla, lista de casos y los 117 casos). Son historias y analíticas de OTROS pacientes: con ellas en el contexto el modelo copiaba hallazgos ajenos como del paciente (eritroblastos y RDW de la p. 947 en el caso del rodenticida, una tabla de electrolitos de la p. 824 en la AHIM) y tomaba pistas equivocadas. Medido el 2026-09-27: 3 de 9 pasajes en los prompts de rodenticida, AHIM y CID, frente al 11,6 % del índice. La doctrina que enseñan los casos está en los capítulos."
     },
     {
       "libro_empieza_por": "Fundamentals of Veterinary Clinical Pathology",

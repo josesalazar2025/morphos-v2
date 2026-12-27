@@ -12,7 +12,7 @@ import logging
 import os
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -144,6 +144,11 @@ class Configuracion(BaseSettings):
     # puerta: cambia de golpe el system prompt, el contrato del cliente y cómo se mide la
     # cobertura, así que no entra sin A/B.
     hf_space_estructurado: bool = Field(default=False)
+    # Salida de DIFERENCIALES PUNTUADOS (`ListaDiferenciales`): resumen corto + 1-4 diferenciales
+    # con relevancia 0-100 y siguientes pasos. Es la variante pequeña de la de arriba, pensada para
+    # un Space que razona ANTES de restringir (MedGemma 2; ver `blackmistcode/morphos_medGemma2`).
+    # Manda sobre `hf_space_estructurado` si ambos están activos. OFF hasta medirla contra la puerta.
+    hf_space_diferenciales: bool = Field(default=False)
     # Acepta tanto MORPHOS_HF_API_KEY como el HF_API_KEY sin prefijo (convención heredada
     # del proxy PHP), para no obligar a renombrar la variable en .env.
     hf_api_key: str = Field(
@@ -222,6 +227,16 @@ class Configuracion(BaseSettings):
     # traía una tabla de caso). Volver a medir con un juez LLM local (`ollama pull` de un
     # modelo generativo, gratis) antes de decidir; hasta entonces no se cambia el defecto.
     rag_multiconsulta: bool = Field(default=False)
+    # Consultas por ENFERMEDAD candidata (`rag/consultas_diagnosticas.py`): la consulta de
+    # patrones más hasta `rag_max_consultas - 1` consultas cortas con las enfermedades que las
+    # descripciones auditadas de los patrones del caso nombran, fusionadas con RRF. Tiene
+    # prioridad sobre `rag_multiconsulta`.
+    rag_consultas_diagnosticas: bool = Field(default=False)
+    # Cómo se combinan: "huecos" (la consulta de patrones con su pozo entero cede
+    # `rag_huecos_diagnosticos` huecos, uno por enfermedad) o "rrf" (fusión por rango con el
+    # pozo repartido, que diluía los casos donde el patrón ya nombra el diagnóstico).
+    rag_modo_diagnostico: Literal["huecos", "rrf"] = Field(default="huecos")
+    rag_huecos_diagnosticos: int = Field(default=2)
     rag_max_consultas: int = Field(default=4)
     # Cuota de diversidad: preferencia (no límite duro) de fragmentos por libro, para no gastar
     # el presupuesto del prompt en varias páginas del mismo capítulo. Si no hay material de
@@ -255,6 +270,50 @@ class Configuracion(BaseSettings):
     # dirección (alto/bajo) sí es objetiva y se mantiene siempre. A/B con `run_evals.py` antes de
     # cambiar el valor por defecto.
     prompt_incluir_gravedad: bool = Field(default=True)
+    # Hechos que el servidor CALCULA y entrega como dato en vez de dejar que el modelo los
+    # deduzca: estadio IRIS, ratios Na/K y A:G (`motor/derivados.py`). El informe del 2026-08-07
+    # lo achacaba a un «sobreestadiaje» del modelo; verificado el 2026-08-09, el modelo acertaba
+    # y el error era del informe (la SDMA escalaba el estadio). El argumento que queda en pie es
+    # mejor: estadiar de cabeza confundió a un humano, así que pedírselo a un 4B en cada petición
+    # es tentar a la suerte. La tabla ya vive en `data/ajustes_clinicos.json`.
+    prompt_incluir_derivados: bool = Field(default=True)
+    # Glosa de siglas que llegan solas y se confunden entre sí (nRBC leído como «neutrófilos
+    # inmaduros», HCM como VCM — los dos observados en la misma corrida). Sólo se glosan las que
+    # están EN el panel: glosar lo ausente sería invitar a hablar de ello.
+    prompt_incluir_glosario: bool = Field(default=True)
+    # NO hay bloque de «contexto etiológico» aparte, y no debe volver sin cambiar el dato. Existió
+    # (2026-08-08) sobre la premisa de que `alteraciones.json` traía etiologías para sus 79
+    # entradas: sólo las trae `anemia`, por subtipo de VCM, y el motor TS ya incrusta en la
+    # descripción del patrón LA que corresponde. El bloque volcaba las tres, así que en 7 de los
+    # 30 casos dev decía «déficit de hierro con microcitosis» a una IMHA o una hemólisis, y con
+    # el VCM sin medir inventaba un subtipo que el motor no eligió.
+
+    # --- Guardas de salida (cada una se apaga por separado) ---
+    #
+    # Un interruptor por guarda, y no uno global, porque el A/B sólo dice algo si se mueve una
+    # cosa a la vez: con las cinco juntas, una que suba la seguridad y otra que la baje se
+    # cancelan y la corrida parece no haber hecho nada. Todas nacen en True —son el
+    # comportamiento nuevo— y se apagan para medir contra la línea base.
+    #
+    # Ninguna depende de otra. Apagar una no cambia lo que hacen las demás.
+
+    # Signos de alarma: aviso en el prompt + comprobación del diferencial exigido.
+    # OJO: apagarla apaga las DOS mitades, la preventiva y la detectora. Es lo que se quiere para
+    # comparar contra la línea base, pero no sirve para preguntarse cuál de las dos aporta; para
+    # eso hay que vaciar `data/signos_alarma.json` (quita ambas) o quitar `aviso_prompt` de la
+    # entrada (deja sólo la detectora).
+    guarda_signos_alarma: bool = Field(default=True)
+    # Procedimientos que los hallazgos del paciente contraindican (`data/…json`).
+    guarda_procedimientos: bool = Field(default=True)
+    # Literatura del RAG copiada literalmente en la salida (`ai/volcado_rag.py`).
+    guarda_volcado_rag: bool = Field(default=True)
+    # Exención evaluada por SEGMENTO con el contexto de la izquierda, en vez de por oración
+    # entera. En False vuelve el comportamiento anterior: un solo «sugieren» en cualquier punto
+    # de la oración absuelve todo lo demás.
+    guarda_exencion_por_segmento: bool = Field(default=True)
+    # «X normal» sin copulativo. En False sólo cuenta la forma con verbo («la MCV está normal»),
+    # que es lo que había antes.
+    guarda_normalidad_adjetiva: bool = Field(default=True)
 
     # --- Límites de subida (citologías) ---
     max_imagenes: int = Field(default=4)

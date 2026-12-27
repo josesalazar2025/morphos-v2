@@ -22,7 +22,7 @@
 
 set -euo pipefail
 
-BASE="${MORPHOS_SPACE_LOCAL_DIR:-/Volumes/Extreme SSD/morphos-space}"
+BASE="${MORPHOS_SPACE_LOCAL_DIR:-/Volumes/morphos/morphos-space}"
 SPACE_REPO="${MORPHOS_SPACE_REPO:-blackmistcode/morphos_medGemma}"
 PUERTO="${GRADIO_SERVER_PORT:-7860}"
 
@@ -85,8 +85,13 @@ echo "==> Sincronizando dependencias (torch para MPS, transformers, gradio…)"
 # para no tener que tocar la firma de `analyze`.
 # `lm-format-enforcer` es la decodificación restringida: va en el requirements.txt del Space, así
 # que sin él la réplica NO es la réplica.
+# transformers acotado a la serie que corre el Space: su log de arranque avisa de un cambio
+# «en v5.11», así que está en 5.x por debajo de 5.11. El Space fijó versiones en su último build
+# (2026-08-01) y no se puede consultar cuáles sin reconstruirlo, que las cambiaría. Aun así la
+# réplica no es byte a byte el Space (MPS frente a CUDA): sirve para medir estadística, no
+# para reproducir textos concretos.
 VIRTUAL_ENV="$VENV" uv pip install --python "$VENV/bin/python" \
-  torch transformers gradio spaces pillow safetensors "lm-format-enforcer>=0.10"
+  torch "transformers>=5,<5.11" gradio spaces pillow safetensors "lm-format-enforcer>=0.10"
 
 # --- 4. app.py de upstream + parche mínimo -------------------------------------------------
 # Se descarga cada vez a propósito: si el Space cambia, la réplica cambia con él. El parche se

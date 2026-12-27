@@ -79,16 +79,18 @@ class Cortacircuitos:
         """¿Se puede llamar al modelo? Muta el estado: un True en ventana vencida es EL sondeo.
 
         No lleva lock: todas las transiciones ocurren en código síncrono, sin `await` de por
-        medio, así que dos corrutinas no pueden interleaveearse dentro de este método. El
-        `_sondeando` sí cruza un await —lo limpia quien informe del resultado— y ése es
-        precisamente su cometido: que no salgan cien sondeos a la vez al vencer la ventana.
+        medio, así que dos corrutinas no pueden interleaveearse dentro de este método.
+        `_sondeando` sólo recuerda que hay un sondeo pendiente, para que un fallo suyo reabra el
+        circuito sin acumular más.
         """
         if not self.activo or self._reapertura is None:
             return True
         if self._reloj() < self._reapertura:
             return False
-        if self._sondeando:
-            return False  # ya hay una petición comprobando si el recurso volvió
+        # La ventana se renueva al conceder el sondeo: frena a los demás mientras dura y, si acaba
+        # sin informar (500, salida malformada, petición cancelada), habrá otro al vencer. Antes
+        # sólo lo frenaba `_sondeando`, y un sondeo así dejaba la IA bloqueada hasta reiniciar.
+        self._reapertura = self._reloj() + self._espera_s
         self._sondeando = True
         log.info("Cortacircuitos IA: ventana vencida, se deja pasar una petición de sondeo.")
         return True

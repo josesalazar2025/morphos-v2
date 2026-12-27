@@ -69,6 +69,15 @@ def test_caso_con_hallazgos_sigue_pidiendo_diferenciales():
     assert "diferenciales ordenados por probabilidad" in msg
 
 
+def test_la_instruccion_final_exige_nombrar_cada_analito_alterado():
+    """2026-10-21: la prosa dejaba caer analitos alterados enteros (cobertura 0.86→0.76). La
+    lista va en la instrucción final, por nombre y sin cifra."""
+    msg = construir_mensaje_usuario(_peticion(), [])
+    instruccion = msg.rsplit("\n\n", 1)[-1]
+    assert "NOMBRAR" in instruccion and "Hematocrito" in instruccion
+    assert "25" not in instruccion
+
+
 def test_construir_consulta_combina_terminos():
     q = construir_consulta(["Anemia microcítica"], ["Hematocrito"])
     assert "Anemia microcítica" in q and "Hematocrito" in q
@@ -98,23 +107,32 @@ def test_construir_consultas_no_repite_terminos():
 
 
 @pytest.fixture
-def multiconsulta(monkeypatch, request):
-    """Fija `MORPHOS_RAG_MULTICONSULTA` invalidando la config cacheada a la ida y a la vuelta."""
+def modo_rag(monkeypatch, request):
+    """Fija el modo de recuperación por entorno, invalidando la config cacheada a la ida y a la
+    vuelta. `unica` = defecto antiguo; `multi` = una consulta por patrón; `diagnosticas` =
+    consulta de patrones + consultas por enfermedad candidata."""
     from app.config import obtener_config
 
-    monkeypatch.setenv("MORPHOS_RAG_MULTICONSULTA", request.param)
+    monkeypatch.setenv("MORPHOS_RAG_MULTICONSULTA", "1" if request.param == "multi" else "0")
+    monkeypatch.setenv(
+        "MORPHOS_RAG_CONSULTAS_DIAGNOSTICAS", "1" if request.param.startswith("diag") else "0"
+    )
+    monkeypatch.setenv(
+        "MORPHOS_RAG_MODO_DIAGNOSTICO", "rrf" if request.param == "diag_rrf" else "huecos"
+    )
     obtener_config.cache_clear()
-    yield request.param == "1"
+    yield request.param
     monkeypatch.undo()
     obtener_config.cache_clear()
 
 
-@pytest.mark.parametrize("multiconsulta", ["0", "1"], indirect=True)
-async def test_el_servicio_elige_la_ruta_de_recuperacion_segun_la_bandera(monkeypatch, multiconsulta):
-    """Con la bandera apagada (defecto) se recupera con la consulta CONCATENADA. Delegar el
-    caso en `recuperar_multi` sin más lo dejaría recuperando sólo por el primer patrón."""
-    from app.ai import service
-    from app.ai.base import ErrorModelo
+@pytest.mark.parametrize("modo_rag", ["unica", "multi", "diag_rrf", "diag_huecos"], indirect=True)
+def test_recuperar_para_caso_elige_las_consultas_segun_la_bandera(monkeypatch, modo_rag):
+    """Con las dos banderas apagadas se recupera con la consulta CONCATENADA. Delegar el caso
+    en `recuperar_multi` sin más lo dejaría recuperando sólo por el primer patrón. Con las
+    consultas diagnósticas, la concatenada va PRIMERO y detrás las enfermedades que la
+    descripción auditada del patrón nombra («Anemia microcítica» → ferropenia, …)."""
+    from app.rag import retriever
 
     vistas: dict[str, object] = {}
 
@@ -125,8 +143,39 @@ async def test_el_servicio_elige_la_ruta_de_recuperacion_segun_la_bandera(monkey
 
         return _registrar
 
-    monkeypatch.setattr(service, "recuperar", _anotar("unica"))
-    monkeypatch.setattr(service, "recuperar_multi", _anotar("multi"))
+    monkeypatch.setattr(retriever, "recuperar", _anotar("unica"))
+    monkeypatch.setattr(retriever, "recuperar_multi", _anotar("multi"))
+    monkeypatch.setattr(
+        retriever, "_recuperar_con_huecos",
+        lambda base, enfermedades, *_a: vistas.update(huecos=[base, *enfermedades]) or [],
+    )
+
+    retriever.recuperar_para_caso([("Anemia microcítica", "moderado")], ["Hematocrito"], "canino")
+
+    if modo_rag == "unica":
+        assert vistas == {"unica": "Anemia microcítica ; Hematocrito"}
+    elif modo_rag == "multi":
+        assert vistas == {"multi": ["Anemia microcítica", "Hematocrito"]}
+    else:
+        consultas = vistas["multi" if modo_rag == "diag_rrf" else "huecos"]
+        assert consultas[0] == "Anemia microcítica ; Hematocrito"
+        assert consultas[1] == "iron deficiency anemia chronic blood loss"
+        assert "unica" not in vistas
+
+
+async def test_el_servicio_recupera_con_los_patrones_y_su_gravedad(monkeypatch):
+    """El voto de las consultas diagnósticas pesa por gravedad: si el servicio no la pasara,
+    un patrón grave contaría igual que uno leve."""
+    from app.ai import service
+    from app.ai.base import ErrorModelo
+
+    vistas: dict[str, object] = {}
+
+    def _registrar(patrones, hallazgos, especie):
+        vistas.update(patrones=patrones, hallazgos=hallazgos, especie=especie)
+        return []
+
+    monkeypatch.setattr(service, "recuperar_para_caso", _registrar)
 
     class ClienteQueNoResponde:
         nombre = "medgemma"
@@ -140,12 +189,9 @@ async def test_el_servicio_elige_la_ruta_de_recuperacion_segun_la_bandera(monkey
     with pytest.raises(ErrorModelo):
         await service.interpretar(_peticion())
 
-    if multiconsulta:
-        assert vistas["multi"] == ["Anemia microcítica", "Hematocrito"]
-        assert "unica" not in vistas
-    else:
-        assert vistas["unica"] == "Anemia microcítica ; Hematocrito"
-        assert "multi" not in vistas
+    assert vistas["patrones"] == [("Anemia microcítica", "moderado")]
+    assert vistas["hallazgos"] == ["Hematocrito"]
+    assert vistas["especie"] == "canino"
 
 
 def test_recuperar_degrada_sin_indice(monkeypatch):
@@ -217,3 +263,77 @@ def test_el_panel_sin_ninguno_en_rango_conserva_el_cierre():
     msg = construir_mensaje_usuario(pet, [])
     assert "DENTRO de rango" not in msg
     assert "panel COMPLETO" in msg
+
+
+def _etiologias_de_anemia() -> dict[str, str]:
+    import json
+    from pathlib import Path
+
+    ruta = Path(__file__).resolve().parents[2] / "data" / "alteraciones.json"
+    return json.loads(ruta.read_text(encoding="utf-8"))["anemia"]["etiologias"]
+
+
+def _peticion_anemia(nombre_patron: str, descripcion: str) -> PeticionInterpretacion:
+    return PeticionInterpretacion(
+        paciente={"especie": "canino", "raza": "Cocker Spaniel", "edad_meses": 60, "sexo": "Hembra"},
+        hallazgos=[
+            {"clave": "hct", "nombre": "Hematocrito", "valor": 18, "unidad": "%", "direccion": "bajo", "gravedad": "grave"},
+        ],
+        patrones=[
+            {"nombre": nombre_patron, "descripcion": descripcion, "gravedad": "grave", "parametros": ["hct"]},
+        ],
+    )
+
+
+def test_la_etiologia_de_anemia_es_la_que_eligio_el_motor_y_ninguna_otra():
+    """Regresión del 2026-09-26: un bloque de «contexto etiológico» volcaba los TRES subtipos de
+    anemia de `alteraciones.json` a cualquier patrón «Anemia…». El motor ya elige uno por el VCM
+    y lo incrusta en la descripción del patrón, así que el bloque sólo podía repetirlo o
+    contradecirlo: le decía «déficit de hierro con microcitosis» a una IMHA macrocítica.
+    """
+    etiologias = _etiologias_de_anemia()
+    descripcion_del_motor = f"Parámetros eritrocitarios disminuidos. {etiologias['macrocitica']}"
+    msg = construir_mensaje_usuario(_peticion_anemia("Anemia macrocítica", descripcion_del_motor), [])
+    assert msg.count(etiologias["macrocitica"]) == 1
+    assert etiologias["ferropenia"] not in msg
+    assert etiologias["normocitica"] not in msg
+
+
+def test_sin_vcm_no_aparece_ningun_subtipo_de_anemia():
+    """Sin VCM medido el motor no clasifica la anemia; el prompt no debe inventar el subtipo."""
+    msg = construir_mensaje_usuario(
+        _peticion_anemia("Anemia", "Parámetros eritrocitarios disminuidos."), []
+    )
+    for texto in _etiologias_de_anemia().values():
+        assert texto not in msg
+
+
+def test_los_huecos_conservan_la_consulta_de_patrones_y_ceden_uno_por_enfermedad(monkeypatch):
+    """La consulta de patrones recupera con su pozo ENTERO y se queda con k − huecos; cada
+    enfermedad aporta su mejor fragmento que no esté ya elegido, y si no aporta nada nuevo su
+    hueco vuelve a la consulta de patrones."""
+    from app.config import obtener_config
+    from app.rag import retriever
+
+    def fila(texto):
+        return {"texto": texto, "libro": "L", "pagina": texto, "_rerank_score": 1.0}
+
+    listas = {
+        "base": [fila(f"b{i}") for i in range(8)],
+        "shunt": [fila("s0"), fila("s1")],
+        "repetida": [fila("b0")],  # sólo trae lo que ya está: no gana hueco
+    }
+    pozos: dict[str, int] = {}
+
+    def _filas(_cfg, _tabla, _modelo, consulta, _especie, pozo, _k):
+        pozos[consulta] = pozo
+        return listas[consulta]
+
+    monkeypatch.setattr(retriever, "_cargar_recursos", lambda: (object(), object()))
+    monkeypatch.setattr(retriever, "_recuperar_filas", _filas)
+    monkeypatch.setattr(retriever, "_aplicar_diversidad", lambda filas, k, _m: list(filas[:k]))
+
+    frags = retriever._recuperar_con_huecos("base", ["shunt", "repetida"], "canino", 6)
+
+    assert [f.texto for f in frags] == ["b0", "b1", "b2", "b3", "s0", "b4"]
+    assert pozos["base"] == obtener_config().rag_candidatos

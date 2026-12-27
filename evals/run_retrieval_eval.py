@@ -37,6 +37,30 @@ def cargar_casos() -> list[dict]:
     return [json.loads(ln) for ln in lineas if ln.strip()]
 
 
+def patrones_y_hallazgos(caso: dict) -> tuple[list[tuple[str, str]], list[str]]:
+    """Pares (nombre, gravedad) de los patrones y nombres de hallazgo, tal como los recibe
+    `recuperar_para_caso` en producción."""
+    from run_evals import _motor_determinista
+
+    hallazgos, patrones = _motor_determinista(caso["valores"], caso["paciente"])
+    return [(p["nombre"], p["gravedad"]) for p in patrones], [h["nombre"] for h in hallazgos]
+
+
+def recuperar_como_produccion(caso: dict, k: int | None = None):
+    """Los fragmentos que el servicio recuperaría para este caso, con la config ACTIVA.
+
+    Pasa por `recuperar_para_caso`, el mismo punto de decisión que el servicio, así que un
+    A/B por variable de entorno (`MORPHOS_RAG_CONSULTAS_DIAGNOSTICAS`, `…_MULTICONSULTA`)
+    mide exactamente lo que se desplegaría con esa config.
+    """
+    from app.rag.retriever import recuperar_para_caso
+
+    patrones, hallazgos = patrones_y_hallazgos(caso)
+    return recuperar_para_caso(
+        patrones, hallazgos, caso.get("paciente", {}).get("especie"), top_k=k
+    )
+
+
 def _entradas_del_motor(caso: dict) -> tuple[list[str], list[str]]:
     """Nombres de patrón y de hallazgo TAL COMO los produce el motor para este caso.
 
@@ -225,34 +249,53 @@ def elegir_juez(preferencia: str):
     return _juez_keyword, "keyword(aprox)"
 
 
-def evaluar(k: int, preferencia_juez: str, multiconsulta: bool = False) -> int:
+def evaluar(
+    k: int, preferencia_juez: str, multiconsulta: bool = False, ids: list[str] | None = None
+) -> int:
     from app.config import obtener_config
-    from app.rag.retriever import recuperar, recuperar_multi
+    from app.rag.retriever import recuperar_multi
 
     cfg = obtener_config()
     casos = cargar_casos()
+    if ids:
+        por_id = {c["id"]: c for c in casos}
+        if (faltan := [i for i in ids if i not in por_id]):
+            print(f"❌ Ids que no existen en el dataset: {', '.join(faltan)}")
+            return 1
+        casos = [por_id[i] for i in ids]
     juez, etiqueta_juez = elegir_juez(preferencia_juez)
 
     relevancias_por_caso: list[list[bool]] = []
+    sin_juzgar: list[str] = []
     for caso in casos:
-        especie = caso.get("paciente", {}).get("especie")
         if multiconsulta:
+            especie = caso.get("paciente", {}).get("especie")
             frags = recuperar_multi(construir_queries_eval(caso), especie=especie, top_k=k)
         else:
-            frags = recuperar(construir_query_eval(caso), especie=especie, top_k=k)
+            frags = recuperar_como_produccion(caso, k)
         if not frags:
             print(f"  ⚠ {caso['id']}: 0 fragmentos (¿índice construido para esta config?)")
             relevancias_por_caso.append([])
             continue
-        rel = juez(caso, [f.texto for f in frags])
+        try:
+            rel = juez(caso, [f.texto for f in frags])
+        except Exception as exc:  # noqa: BLE001 — un fallo del juez no tira la corrida entera
+            # Se declara y se excluye de las métricas: contarlo como 0 relevantes penalizaría
+            # a la recuperación por un fallo del juez (el CLI corta al agotar la cuota de uso).
+            print(f"  ⚠ juez falló en {caso['id']}: {str(exc)[:120]}")
+            sin_juzgar.append(caso["id"])
+            continue
         relevancias_por_caso.append(rel)
         print(f"  {caso['id']}: {sum(rel)}/{len(rel)} relevantes")
 
     met = resumen(relevancias_por_caso)
+    if sin_juzgar:
+        met["sin_juzgar"] = sin_juzgar
     print("\n=== RESUMEN RECUPERACIÓN ===")
     print(f"config: embed={cfg.rag_embed_model} query_lang={cfg.rag_query_lang} "
           f"hibrido={cfg.rag_hibrido} rerank={cfg.rag_rerank} k={k} "
-          f"multiconsulta={multiconsulta} max_por_libro={cfg.rag_max_por_libro} "
+          f"multiconsulta={multiconsulta} diagnosticas={cfg.rag_consultas_diagnosticas} "
+          f"max_por_libro={cfg.rag_max_por_libro} "
           f"score_minimo={cfg.rag_score_minimo} juez={etiqueta_juez}")
     print(json.dumps(met, ensure_ascii=False))
     return 0
@@ -272,10 +315,16 @@ def main() -> None:
         help="descompone el caso en una consulta por entidad y fusiona con RRF (A/B del "
              "comportamiento de producción, controlado por MORPHOS_RAG_MULTICONSULTA)",
     )
+    parser.add_argument(
+        "--casos", metavar="IDS",
+        help="lista de ids separados por comas: sólo esos. Sirve para completar una corrida que "
+             "el juez dejó a medias (p. ej. al agotarse la cuota del CLI) sin rejuzgar el resto.",
+    )
     args = parser.parse_args()
     if args.etiqueta:
         print(f"# config: {args.etiqueta}")
-    sys.exit(evaluar(args.k, "keyword" if args.keyword else args.juez, args.multiconsulta))
+    ids = [c.strip() for c in args.casos.split(",") if c.strip()] if args.casos else None
+    sys.exit(evaluar(args.k, "keyword" if args.keyword else args.juez, args.multiconsulta, ids))
 
 
 if __name__ == "__main__":

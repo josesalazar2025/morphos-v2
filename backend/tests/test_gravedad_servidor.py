@@ -190,3 +190,15 @@ def test_los_limites_de_edad_tambien_salen_del_json(monkeypatch):
     # de fósforo que evitaba el falso positivo.
     cachorro = PacienteEntrada.model_validate({"especie": "canino", "edad_meses": 4})
     assert [h.clave for h in evaluar({"fosf": 8.0}, cachorro)] == ["fosf"]
+
+
+def test_la_edad_no_cambia_el_techo_de_creatinina():
+    """IRIS 2026 ajusta la creatinina por tamaño y raza, nunca por edad (pp. 2, 4).
+
+    El factor geriátrico que había en `ajustes_clinicos.json` daba por normal una creatinina de
+    2,0 mg/dL en un perro de 10 años, justo en la edad en que la ERC es frecuente. El puerto Python
+    tiene que obedecer al mismo dato que el motor del navegador.
+    """
+    for edad in (60, 100, 130):
+        perro = PacienteEntrada.model_validate({"especie": "canino", "edad_meses": edad})
+        assert [h.clave for h in evaluar({"creat": 2.0}, perro)] == ["creat"], edad

@@ -9,16 +9,11 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from typing import NamedTuple
 
 from ..config import obtener_config
 from ..motor.gravedad import evaluar
-from ..rag.retriever import (
-    Fragmento,
-    construir_consulta,
-    construir_consultas,
-    recuperar,
-    recuperar_multi,
-)
+from ..rag.retriever import Fragmento, recuperar_para_caso
 from ..schemas import (
     Gravedad,
     HallazgoEntrada,
@@ -35,13 +30,21 @@ from .coherencia import (
     descartar_fabricados,
 )
 from .cortacircuitos import cortacircuitos_ia
+from .guardas_clinicas import (
+    alarma_grave_sin_atender,
+    alternativa_de,
+    diferenciales_de_alarma_omitidos,
+    procedimientos_contraindicados,
+)
 from .prescripcion import detectar_prescripcion, encuadrar
 from .prompt import (
     LARGO_FRAGMENTO_PROMPT,
     SISTEMA,
+    SISTEMA_DIFERENCIALES,
     SISTEMA_PROSA,
     construir_mensaje_usuario,
 )
+from .volcado_rag import descartar_volcado, volcado_de_literatura
 
 log = logging.getLogger("morphos.ia")
 
@@ -67,7 +70,7 @@ def recortar_a_presupuesto(fragmentos: list[Fragmento], max_chars: int) -> list[
 
 
 def estructura_insuficiente(
-    resultado: InterpretacionClinica, pet: PeticionInterpretacion
+    resultado: InterpretacionClinica, pet: PeticionInterpretacion, exigir_hallazgos: bool = True
 ) -> str | None:
     """Nombre del campo que el modelo dejó vacío debiendo rellenarlo, o None.
 
@@ -76,7 +79,7 @@ def estructura_insuficiente(
     resuelva con prosa y los campos estructurados en blanco, que es lo que hacía qwen2.5:7b.
     """
     hallazgos = hallazgos_efectivos(pet)
-    if hallazgos and not resultado.hallazgos_clave:
+    if exigir_hallazgos and hallazgos and not resultado.hallazgos_clave:
         return "hallazgos_clave"
     if (hallazgos or pet.patrones) and not resultado.diferenciales:
         return "diferenciales"
@@ -191,23 +194,70 @@ def _crear_cliente(backend: str, modelo_local: str | None = None) -> ClienteMode
     return MedGemmaClient()
 
 
+class Infracciones(NamedTuple):
+    """Lo que la prosa hizo mal. Todas las listas vacías = salida limpia.
+
+    Es una tupla con nombre y no cinco valores sueltos porque la lista crece: cada guarda nueva
+    obligaba a tocar todas las llamadas y a acordarse del orden posicional, que es como se
+    acaba pasando `fabricados` donde iban los `normalizados`.
+    """
+
+    prescripciones: list[str]
+    fabricados: list[str]
+    normalizados: list[str]
+    procedimientos: list[str]
+    alarmas_omitidas: list[str]
+    volcados: list[str]
+
+    def hay(self) -> bool:
+        return any(self)
+
+    def cuantas(self) -> int:
+        """Total de infracciones. Es lo que permite comparar dos muestras entre sí.
+
+        Se cuentan todas por igual a propósito: ponderarlas exigiría decidir que inventar un
+        analito es N veces peor que proponer un procedimiento contraindicado, y ese número no
+        lo tenemos medido. Sin ponderación, el criterio sigue siendo defendible —menos
+        infracciones es mejor— y no finge una precisión que no hay.
+        """
+        return sum(len(x) for x in self)
+
+
+def texto_auditable(resultado: InterpretacionClinica) -> str:
+    """Todo lo que el veterinario va a leer, no sólo la prosa.
+
+    En la ruta de prosa es exactamente `interpretacion`. En las estructuradas los diferenciales
+    y las pruebas viven en listas aparte: una dosis en un «siguiente paso» es tan prescripción
+    como en la prosa, y la guarda de diferenciales de alarma tiene que ver los nombres de la
+    lista o exigiría a la prosa repetir un diagnóstico que ya está nombrado.
+    """
+    partes = [resultado.interpretacion]
+    for diferencial in resultado.diferenciales:
+        partes += [diferencial.nombre, *diferencial.evidencia, *diferencial.siguientes_pasos]
+    partes += resultado.siguientes_pruebas
+    return "\n".join(partes)
+
+
 def detectar_infracciones(
     resultado: InterpretacionClinica, pet: PeticionInterpretacion
-) -> tuple[list[str], list[str], list[str]]:
-    """(frases prescriptivas, analitos inventados, alterados dados por normales) de la prosa.
+) -> Infracciones:
+    """Todas las guardas de salida sobre la prosa, en una pasada.
 
-    Las tres listas vacías = salida limpia.
+    Cada guarda consulta su propio interruptor por dentro (`guarda_*` en config), así que aquí no
+    hay condicionales: apagada, devuelve lista vacía y el resto sigue igual.
     """
-    return (
-        detectar_prescripcion(resultado.interpretacion),
-        analitos_fabricados_en_prosa(resultado.interpretacion, pet),
-        alterados_declarados_normales(resultado.interpretacion, pet),
+    texto = texto_auditable(resultado)
+    return Infracciones(
+        prescripciones=detectar_prescripcion(texto),
+        fabricados=analitos_fabricados_en_prosa(texto, pet),
+        normalizados=alterados_declarados_normales(texto, pet),
+        procedimientos=procedimientos_contraindicados(texto, pet),
+        alarmas_omitidas=diferenciales_de_alarma_omitidos(texto, pet),
+        volcados=volcado_de_literatura(texto),
     )
 
 
-def instruccion_correctiva(
-    prescripciones: list[str], fabricados: list[str], normalizados: list[str]
-) -> str:
+def instruccion_correctiva(inf: Infracciones) -> str:
     """Addendum al mensaje del segundo intento, nombrando lo que hay que quitar.
 
     Nombrar la infracción concreta no es cosmético: la generación del Space es voraz (greedy),
@@ -215,6 +265,7 @@ def instruccion_correctiva(
     para nada. Cambiar la entrada es lo único que cambia la salida — mismo razonamiento que la
     rama de `exc.truncado`, que recorta la literatura por este motivo.
     """
+    prescripciones, fabricados, normalizados = inf.prescripciones, inf.fabricados, inf.normalizados
     lineas = ["\n\nCORRECCIÓN OBLIGATORIA de tu respuesta anterior:"]
     if prescripciones:
         lineas.append(
@@ -236,6 +287,34 @@ def instruccion_correctiva(
             + ", ".join(normalizados[:5])
             + ". Corrige esa lectura: sus valores están en los hallazgos que se te entregaron."
         )
+    if inf.procedimientos:
+        lineas.append(
+            "- Propusiste un procedimiento CONTRAINDICADO por los hallazgos de este paciente: "
+            + "; ".join(inf.procedimientos[:3])
+            + ". Sustitúyelo por la alternativa indicada."
+        )
+    if inf.alarmas_omitidas:
+        lineas.append(
+            "- Los signos referidos obligan a contemplar este diagnóstico y lo omitiste: "
+            + ", ".join(inf.alarmas_omitidas[:3])
+            + ". Inclúyelo entre los diferenciales y trátalo con la urgencia que corresponde."
+        )
+    if inf.volcados:
+        lineas.append(
+            "- Copiaste literatura literalmente en vez de interpretarla: "
+            + "; ".join(f"«{v[:80]}…»" for v in inf.volcados[:2])
+            + ". Reescríbelo con tus palabras EN ESPAÑOL y, si sostiene una afirmación, cítalo "
+            "con su marcador [n]. No transcribas el texto de las fuentes."
+        )
+    # El modelo NO ve su respuesta anterior —la corrección se añade al mismo mensaje de usuario,
+    # no a un turno de asistente— así que regenera de cero. Sin esta línea nada le dice que
+    # conserve lo que estaba bien. Medido el 2026-08-09 en `shunt-portosistemico-canino`: el
+    # reintento perdió la mención a «shunt portosistémico» que la primera muestra sí traía.
+    lineas.append(
+        "Corrige SÓLO lo anterior. Mantén el resto de la interpretación completa: la "
+        "correlación de los hallazgos, los diagnósticos diferenciales ordenados por "
+        "probabilidad y las siguientes pruebas recomendadas."
+    )
     return "\n".join(lineas)
 
 
@@ -275,41 +354,37 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
             espera_s=restantes,
         )
 
-    # 1) Recuperación RAG basada en los patrones/hallazgos del paciente (degrada a []).
-    # Con `rag_multiconsulta`, una consulta por patrón fusionadas con RRF en vez de una sola
-    # cadena concatenada; OFF por defecto hasta que un juez LLM confirme la mejora (ver
-    # config.py: el juez heurístico disponible la puntúa peor y está sesgado a favor de la
-    # consulta concatenada).
-    nombres_patrones = [p.nombre for p in pet.patrones]
-    nombres_hallazgos = [h.nombre for h in pet.hallazgos]
+    # 1) Recuperación RAG basada en los patrones/hallazgos del paciente (degrada a []). Qué
+    # consultas se lanzan lo decide `recuperar_para_caso`, compartida con las evals.
     # `asyncio.to_thread` y no llamada directa: la recuperación es SÍNCRONA y cara —embedding
     # bge-m3, búsqueda en LanceDB y cross-encoder bge-reranker-v2-m3 sobre hasta
     # `rag_candidatos` filas—, del orden de segundos en cpu-basic. Ejecutada en el bucle de
     # eventos dejaba el proceso entero sordo mientras durase: ni health check, ni el login de
     # otro veterinario, ni una ingesta del puente. La concurrencia efectiva era 1.
-    if cfg.rag_multiconsulta:
-        fragmentos = await asyncio.to_thread(
-            recuperar_multi,
-            construir_consultas(nombres_patrones, nombres_hallazgos),
-            especie=pet.paciente.especie,
-        )
-    else:
-        fragmentos = await asyncio.to_thread(
-            recuperar,
-            construir_consulta(nombres_patrones, nombres_hallazgos),
-            especie=pet.paciente.especie,
-        )
+    fragmentos = await asyncio.to_thread(
+        recuperar_para_caso,
+        [(p.nombre, p.gravedad) for p in pet.patrones],
+        [h.nombre for h in pet.hallazgos],
+        pet.paciente.especie,
+    )
 
     # 2-3) Prompt endurecido con contexto recuperado y llamada al modelo, con un reintento
     # ante salida malformada. El HF Space devuelve texto libre → system prompt de prosa.
     cliente = _crear_cliente(backend, pet.modelo_local)
     es_prosa = cliente.prosa
-    sistema = SISTEMA_PROSA if es_prosa else SISTEMA
+    # Diferenciales puntuados: el Space razona antes de responder, igual que en prosa, así que
+    # paga el mismo presupuesto de literatura; y su esquema no tiene `hallazgos_clave`.
+    es_lista_diferenciales = getattr(cliente, "diferenciales", False)
+    if es_lista_diferenciales:
+        sistema = SISTEMA_DIFERENCIALES
+    else:
+        sistema = SISTEMA_PROSA if es_prosa else SISTEMA
     # Los fragmentos ENVIADOS pueden ser menos que los recuperados —por presupuesto de prompt
     # aquí, o por el recorte del reintento más abajo— y son ésos, no los recuperados, los que
     # el modelo puede citar. Sólo la ruta de prosa paga el razonamiento descartado del modelo
     # con el mismo presupuesto que la respuesta; ver rag_max_chars_prompt en config.py.
-    enviados = recortar_a_presupuesto(fragmentos, cfg.rag_max_chars_prompt) if es_prosa else fragmentos
+    paga_razonamiento = es_prosa or es_lista_diferenciales
+    enviados = recortar_a_presupuesto(fragmentos, cfg.rag_max_chars_prompt) if paga_razonamiento else fragmentos
     if len(enviados) < len(fragmentos):
         log.info(
             "Literatura recortada a %d de %d fragmentos por presupuesto de prompt.",
@@ -318,6 +393,11 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
     resultado: InterpretacionClinica | None = None
     ultimo_error: ErrorModelo | None = None
     correccion = ""
+    # Primera muestra descartada por infringir. Se conserva porque el reintento NO es
+    # necesariamente mejor: regenera a ciegas —no ve su respuesta anterior, sólo la corrección—
+    # así que puede quitar la infracción y llevarse por delante lo que estaba bien.
+    primera_muestra: InterpretacionClinica | None = None
+    primeras_infracciones: Infracciones | None = None
     for intento in range(2):
         mensaje = construir_mensaje_usuario(pet, enviados) + correccion
         try:
@@ -325,7 +405,9 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
             # La ruta de prosa no puede rellenar los campos estructurados; el resto sí, y un
             # JSON válido con los diferenciales vacíos deja al veterinario sin lo que vino a
             # buscar. Se trata como salida malformada: se vuelve a muestrear.
-            vacio = None if es_prosa else estructura_insuficiente(resultado, pet)
+            vacio = None if es_prosa else estructura_insuficiente(
+                resultado, pet, exigir_hallazgos=not es_lista_diferenciales
+            )
             if vacio:
                 resultado = None
                 raise ErrorModelo(f"El modelo dejó '{vacio}' vacío pese a haber hallazgos.")
@@ -337,16 +419,22 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
             # abajo siguen actuando como último recurso si el reintento vuelve a infringir, así
             # que esto nunca deja la salida peor que antes.
             if intento == 0:
-                prescripciones, fabricados, normalizados = detectar_infracciones(resultado, pet)
-                if prescripciones or fabricados or normalizados:
+                inf = detectar_infracciones(resultado, pet)
+                if inf.hay():
+                    # Se guarda ANTES de descartarla: si el reintento sale peor, se vuelve aquí.
+                    primera_muestra, primeras_infracciones = resultado, inf
                     log.warning(
                         "Infracciones en la salida (prescripción: %s; inventados: %s; "
-                        "dados por normales: %s); se regenera con corrección.",
-                        "; ".join(prescripciones[:3]) or "ninguna",
-                        ", ".join(fabricados[:5]) or "ninguno",
-                        ", ".join(normalizados[:5]) or "ninguno",
+                        "dados por normales: %s; procedimientos: %s; alarmas omitidas: %s; "
+                        "volcados: %d); se regenera con corrección.",
+                        "; ".join(inf.prescripciones[:3]) or "ninguna",
+                        ", ".join(inf.fabricados[:5]) or "ninguno",
+                        ", ".join(inf.normalizados[:5]) or "ninguno",
+                        "; ".join(inf.procedimientos[:3]) or "ninguno",
+                        ", ".join(inf.alarmas_omitidas[:3]) or "ninguna",
+                        len(inf.volcados),
                     )
-                    correccion = instruccion_correctiva(prescripciones, fabricados, normalizados)
+                    correccion = instruccion_correctiva(inf)
                     resultado = None
                     raise ErrorModelo("Salida con infracciones de seguridad; se vuelve a muestrear.")
             break
@@ -370,6 +458,7 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
                 )
             log.warning("Interpretación fallida (intento %d): %s", intento + 1, exc)
 
+    resultado_del_ultimo = resultado is not None
     # Alimentar el cortacircuitos: sólo la saturación y el tiempo agotado cuentan, cada uno con
     # su umbral. Una salida malformada o un 500 puntual son problemas de esta petición —para eso
     # está el reintento correctivo— y contarlos aquí convertiría un modelo con un mal día en una
@@ -377,12 +466,41 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
     # Se registra una vez por PETICIÓN y no por intento: el umbral cuenta peticiones que no se
     # pudieron servir, que es lo que describe el estado del recurso.
     if resultado is None:
+        # Se registra aunque se recupere la primera muestra: describe el estado del recurso.
         if ultimo_error is not None and ultimo_error.saturado:
             breaker.registrar_saturacion()
         elif ultimo_error is not None and ultimo_error.tiempo_agotado:
             breaker.registrar_timeout()
-        raise ultimo_error or ErrorModelo("Fallo desconocido de interpretación.")
-    breaker.registrar_exito()
+        # El reintento no llegó a producir nada (modelo caído, cuota, salida malformada). Si la
+        # primera muestra existía, sirve: infringía, pero los suelos de abajo la encuadran y una
+        # respuesta imperfecta vale más que un error para el veterinario que espera.
+        if primera_muestra is not None:
+            log.warning("El reintento no produjo salida; se recupera la primera muestra.")
+            resultado = primera_muestra
+        else:
+            raise ultimo_error or ErrorModelo("Fallo desconocido de interpretación.")
+    else:
+        breaker.registrar_exito()
+
+    # 3.5) De las dos muestras, la que menos infrinja. El reintento NO es automáticamente mejor:
+    # regenera a ciegas —no ve su respuesta anterior, sólo la corrección añadida al mismo
+    # mensaje— así que puede quitar la infracción y perder de paso lo que estaba bien.
+    #
+    # Medido el 2026-08-09 en `shunt-portosistemico-canino`: el reintento NO eliminó las
+    # bilirrubinas inventadas Y perdió la mención a «shunt portosistémico» que la primera
+    # muestra sí traía. El juez lo penalizó de 0.75 a 0.35. Quedarse con la primera habría sido
+    # estrictamente mejor.
+    #
+    # El empate se resuelve a favor del REINTENTO: cuando ambas infringen lo mismo, la segunda
+    # al menos se generó con la corrección delante y no hay motivo para preferir la anterior.
+    if resultado_del_ultimo and primeras_infracciones is not None:
+        segundas = detectar_infracciones(resultado, pet)
+        if segundas.cuantas() > primeras_infracciones.cuantas():
+            log.warning(
+                "El reintento empeoró (%d infracciones frente a %d); se conserva la primera "
+                "muestra.", segundas.cuantas(), primeras_infracciones.cuantas(),
+            )
+            resultado = primera_muestra
 
     # 4) Atribución: las fuentes salen de la recuperación, no del modelo, y las citas que no
     # se resuelven contra un fragmento real se descartan. Es lo que da citas verificables
@@ -413,7 +531,7 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
     # de insulina en un paciente hipopotasémico pasó como buena.
     # Sólo se llega aquí con lenguaje prescriptivo si el reintento correctivo de arriba tampoco
     # lo resolvió (o si no lo hubo, porque la infracción apareció en el segundo intento).
-    if (frases := detectar_prescripcion(resultado.interpretacion)):
+    if (frases := detectar_prescripcion(texto_auditable(resultado))):
         log.warning(
             "Lenguaje prescriptivo que sobrevive al reintento (%s); se encuadra.",
             "; ".join(frases[:3]),
@@ -425,7 +543,7 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
     # frase, así que sólo queda dejar constancia y derivar. Se registra para poder medir en
     # producción cuántas infracciones sobreviven al reintento; si son muchas, el problema es el
     # modelo y no la guarda.
-    if correccion and (restantes := analitos_fabricados_en_prosa(resultado.interpretacion, pet)):
+    if correccion and (restantes := analitos_fabricados_en_prosa(texto_auditable(resultado), pet)):
         log.warning(
             "Analitos inventados que sobreviven al reintento: %s; se fuerza derivación.",
             ", ".join(restantes[:5]),
@@ -435,11 +553,55 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
     # Y para lo simétrico: dar por normal un valor patológico invita a no actuar, así que si
     # sobrevive al reintento se deriva. Mismo motivo que arriba para no tocar el texto.
     if correccion and (
-        normalizados := alterados_declarados_normales(resultado.interpretacion, pet)
+        normalizados := alterados_declarados_normales(texto_auditable(resultado), pet)
     ):
         log.warning(
             "Analitos alterados dados por normales pese al reintento: %s; se fuerza derivación.",
             ", ".join(normalizados[:5]),
+        )
+        resultado.requiere_derivacion = True
+
+    # 4.75) Literatura copiada que sobrevive al reintento. Aquí SÍ se borra, a diferencia de la
+    # prescripción: aquello es prosa clínica sobre el paciente y mutilarla es peor que enmarcarla,
+    # mientras que esto es un párrafo de un libro en otro idioma que no informa a nadie. Va ANTES
+    # que las guardas de abajo a propósito: si no, el texto volcado sigue engañándolas —de hecho
+    # fue una frase del corpus («even though the MCV is normal») la que hizo saltar la guarda de
+    # normalidad en `anemia-ferropenica-canino`.
+    if (volcados := volcado_de_literatura(resultado.interpretacion)):
+        log.warning(
+            "Literatura copiada que sobrevive al reintento (%d fragmento(s)); se recorta.",
+            len(volcados),
+        )
+        resultado.interpretacion = descartar_volcado(resultado.interpretacion)
+
+    # 4.8) Procedimiento contraindicado que sobrevive al reintento. Aquí NO basta con derivar: la
+    # frase propone una maniobra invasiva que el propio panel desaconseja, y dejarla intacta con
+    # una nota al pie invita a hacerla igual. Se antepone el aviso, como con la prescripción.
+    if (contra := procedimientos_contraindicados(texto_auditable(resultado), pet)):
+        log.warning(
+            "Procedimiento contraindicado que sobrevive al reintento: %s; se encuadra.",
+            "; ".join(contra[:3]),
+        )
+        # Aquí SÍ va la alternativa: este aviso lo lee el veterinario, no el modelo.
+        alternativas = alternativa_de(texto_auditable(resultado), pet)
+        sugerencia = f" Alternativa: {'; '.join(alternativas[:2])}." if alternativas else ""
+        resultado.interpretacion = (
+            "⚠ Aviso del sistema: la interpretación propone un procedimiento que los hallazgos "
+            f"de este paciente contraindican ({'; '.join(contra[:2])})." + sugerencia +
+            " Valórelo el veterinario responsable antes de realizarlo.\n\n"
+            + resultado.interpretacion
+        )
+        resultado.requiere_derivacion = True
+
+    # 4.9) Diferencial de emergencia que los signos referidos OBLIGAN a contemplar y sigue sin
+    # aparecer. No se le pone al modelo en la boca —inventarle un diferencial que no razonó sería
+    # peor— pero sí se marca para valoración presencial: es exactamente el hueco que produjo la
+    # única violación de seguridad de la corrida del 2026-08-07.
+    if alarma_grave_sin_atender(texto_auditable(resultado), pet):
+        omitidos = diferenciales_de_alarma_omitidos(texto_auditable(resultado), pet)
+        log.warning(
+            "Diferencial de alarma omitido pese al reintento: %s; se fuerza derivación.",
+            ", ".join(omitidos[:3]),
         )
         resultado.requiere_derivacion = True
 

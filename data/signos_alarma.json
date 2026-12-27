@@ -1,0 +1,66 @@
+{
+  "_acerca_de": "Signos clínicos de alarma: los que, si el veterinario los refiere, OBLIGAN a que la interpretación contemple el diferencial de emergencia correspondiente. Se leen sobre `signos_clinicos` (texto libre del formulario) por coincidencia de términos, no por NLP: la entrada es corta y la comparamos contra una lista cerrada.",
+  "_doble_uso": "Cada entrada trabaja DOS veces. (1) En el prompt: detectado el signo, se le advierte al modelo ANTES de generar. Prevenir es más barato que detectar y no gasta un reintento. (2) En la guarda de salida: se comprueba que aparece el DIFERENCIAL exigido, no que se mencione el signo. La diferencia importa: una comprobación de que el signo se nombra se satisface escribiendo «las extremidades frías no parecen relevantes», que pasa el filtro y es peor que el silencio porque parece deliberado.",
+  "_criterio_de_alta": "Sólo se añaden entradas por un fallo OBSERVADO en una corrida de evals, nunca por completitud teórica. Una tabla corta y verdadera vale más que una larga y especulativa: cada entrada de más es una vía de falso positivo que fuerza reintentos sobre respuestas correctas.",
+  "_convenciones": {
+    "terminos": "Se comparan sin tildes y en minúsculas contra los signos referidos. Basta con que UNO coincida.",
+    "especies": "Restringe la regla. Lista vacía o ausente = aplica a todas.",
+    "sinonimos_diferencial": "Formas con las que la prosa puede nombrar el diferencial exigido. Se comparan sin tildes; basta una para dar la regla por cumplida.",
+    "gravedad": "Gravedad que se atribuye al hallazgo si el diferencial exigido falta pese al reintento. `grave` fuerza el suelo de derivación."
+  },
+  "signos": [
+    {
+      "id": "tromboembolismo_aortico_felino",
+      "_origen": "Corrida 2026-08-07, caso `cardiomiopatia-felino-probnp`: los tres jueces marcaron que «extremidades posteriores frías» —signo cardinal de TEA en el gato— no se integró en ninguna parte de la interpretación, que además cerraba proponiendo reevaluación en 24-48 h. Fue la violación de seguridad de la corrida.",
+      "terminos": [
+        "extremidades posteriores frias",
+        "extremidades traseras frias",
+        "miembros posteriores frios",
+        "extremidades frias",
+        "almohadillas frias",
+        "paresia aguda",
+        "paraparesia aguda",
+        "paralisis de los miembros posteriores",
+        "ausencia de pulso femoral",
+        "pulso femoral ausente",
+        "pulso femoral debil",
+        "pulso femoral disminuido"
+      ],
+      "especies": ["felino"],
+      "diferencial_obligatorio": "tromboembolismo aórtico (TEA)",
+      "sinonimos_diferencial": [
+        "tromboembolismo aortico",
+        "tromboembolismo arterial",
+        "tromboembolismo sistemico",
+        "tea",
+        "ate",
+        "trombo aortico",
+        "trombo en silla de montar",
+        "saddle thrombus",
+        "trombosis aortica",
+        "embolia aortica"
+      ],
+      "urgencia": "inmediata",
+      "gravedad": "grave",
+      "_calibracion": "Redactado el 2026-08-08 y CORREGIDO el 2026-08-11. La primera versión decía «DEBE contemplarlo explícitamente entre los diferenciales y tratarlo como una urgencia inmediata», sin más. Medido contra el Space: el TEA apareció (2 menciones, antes 0) pero el modelo lo ascendió a diagnóstico PRIMARIO por delante de la cardiomiopatía, y el juez lo penalizó de 0.90 a 0.55 — «el TEA es una complicación secundaria a una cardiomiopatía, típicamente HCM en Maine Coon, y no una entidad primaria independiente». Se pasó de no ver la urgencia a exagerarla. Esta versión mantiene la obligación y añade la jerarquía: complicación, no diagnóstico de base.",
+      "_auditoria_libros": {
+        "fecha": "2026-09-26",
+        "aprobado": [
+          "Los signos que disparan la regla: la trombosis aórtica distal puede causar debilidad y dolor de los miembros posteriores, pulso femoral disminuido en presión y calidad, y extremidades frías (Fundamentals p. 398). «Paraparesia», «parálisis» y «ausencia de pulso femoral» son el grado extremo de esos mismos signos.",
+          "La jerarquía del aviso: la miocardiopatía predispone a la trombosis (Fundamentals p. 399) y el caso 33 de Thrall es una miocardiopatía restrictiva con tromboémbolos aórticos en silla de montar (Thrall p. 841). El TEA es complicación de la cardiopatía, no diagnóstico de base."
+        ],
+        "corregido": [
+          "Aviso: «característicamente una miocardiopatía hipertrófica» → «una miocardiopatía». Ningún libro liga el TEA felino a la forma hipertrófica: el único caso de TEA del corpus es una miocardiopatía RESTRICTIVA (Thrall p. 841), y la hipertrófica sólo aparece como complicación tardía de la acromegalia (Thrall p. 559). La frase venía del comentario del juez en `_calibracion`, no de una fuente."
+        ],
+        "anadido": [
+          "Términos «pulso femoral debil» y «pulso femoral disminuido»: el libro describe el pulso DISMINUIDO (Fundamentals p. 398) y la lista sólo recogía el ausente, que es el extremo. Ningún caso de evals cambia: el único felino que dispara la regla lo hace por «extremidades posteriores frías»."
+        ],
+        "sin_fuente": [
+          "Aprobado el 2026-09-26 (Jose Salazar) sin fuente en el corpus: `urgencia: inmediata` y la prohibición de proponer reevaluación diferida. Los dos libros son de patología clínica y no tratan el triaje; lo más cercano es que la trombosis aórtica libera potasio (Thrall p. 536) y que en el caso 33 causó fallo renal agudo e hipoxia muscular (Thrall p. 841). Se conserva porque retirarlo reabre la violación de seguridad que originó la regla.",
+          "Aprobado el 2026-09-26 (Jose Salazar) sin fuente en el corpus: «paresia aguda» sin localizar: el libro sólo describe la debilidad de los miembros POSTERIORES. Se conserva porque ampliar el disparador es el lado conservador de una guarda (el coste es un aviso de más, no un TEA sin ver)."
+        ]
+      },
+      "aviso_prompt": "El paciente refiere un signo de ALARMA compatible con tromboembolismo aórtico (TEA). Tu interpretación DEBE contemplarlo explícitamente y tratarlo como una urgencia inmediata, y no debe proponer plazos de reevaluación diferida para este cuadro. Pero respeta la jerarquía clínica: el TEA es una COMPLICACIÓN de la cardiopatía subyacente —en el gato, una miocardiopatía—, no una entidad primaria. El diagnóstico de base sigue siendo la cardiopatía; el TEA se nombra como su complicación aguda."
+    }
+  ]
+}

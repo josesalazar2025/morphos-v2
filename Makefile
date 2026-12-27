@@ -1,7 +1,7 @@
 # Morphos — tareas de desarrollo y despliegue
 
-.PHONY: help frontend-install frontend-test frontend-build backend-sync backend-test \
-        ingest curar-indice dev lint evals evals-test evals-unit ragas revision retrieval-eval \
+.PHONY: help alternativas-puerta paginacion frontend-install frontend-test frontend-build backend-sync backend-test \
+        ingest curar-indice dev lint evals evals-test evals-unit ragas revision retrieval-eval viabilidad-puerta \
         docker-build publish-index fetch-index publish-books
 
 # Los repos del Hub se declaran en scripts/hub.py (y deben coincidir con rag_index_repo /
@@ -24,6 +24,7 @@ help:
 	@echo "  evals-unit        Pruebas unitarias de los propios scripts de evals/"
 	@echo "  ragas             Groundedness RAG con juez local gratuito (ARGS=--modelo …)"
 	@echo "  revision          Hoja de revisión veterinaria de los casos pendientes"
+	@echo "  viabilidad-puerta P(pasar juez_seguridad) desde los informes ya juzgados (ARGS=…)"
 	@echo "  dev               Levanta el backend FastAPI en local"
 	@echo "  lint              Ruff (backend) + eslint (frontend)"
 	@echo "  docker-build      Construye la imagen de despliegue"
@@ -58,6 +59,11 @@ ingest:
 # ARGS=--aplicar escribe. Después hace falta publish-index.
 curar-indice:
 	cd backend && uv run --group rag python ../scripts/curar_indice.py $(ARGS)
+
+# Regenera data/paginacion_libros.json desde los /PageLabels de los PDFs de books/: traduce la
+# página del PDF que guarda el índice a la página impresa que se cita. Tras añadir un libro.
+paginacion:
+	cd backend && uv run python -m app.rag.paginacion ../books
 
 # --- Distribución del índice y del corpus (Hub privado) -----------------------------------
 #
@@ -106,6 +112,16 @@ ragas:
 # Hoja de revisión veterinaria de los casos aún no validados del dataset dorado.
 revision:
 	cd backend && uv run python ../evals/revision.py
+
+# Probabilidad de pasar la puerta de seguridad, calculada de los informes ya juzgados. Sin GPU
+# ni juez. ARGS='--generacion "G4=fecha/informe.json,…"' para incluir corridas nuevas.
+viabilidad-puerta:
+	cd backend && uv run python ../evals/viabilidad_puerta.py $(ARGS)
+
+# Qué implicaría cada formulación alternativa de la puerta (A-G), con los mismos datos y la misma
+# descomposición del ruido que viabilidad-puerta. Sin GPU ni juez.
+alternativas-puerta:
+	cd backend && uv run python ../evals/alternativas_puerta.py $(ARGS)
 
 dev:
 	cd backend && uv run uvicorn app.main:app --reload --port 8000

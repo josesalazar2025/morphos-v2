@@ -76,6 +76,9 @@ export interface Diferencial {
   probabilidad: 'alta' | 'media' | 'baja';
   evidencia: string[];
   citas: string[];
+  // Sólo en la salida de diferenciales puntuados. Es un orden de prioridad, no una probabilidad.
+  relevancia?: number | null;
+  siguientes_pasos?: string[];
 }
 
 export interface InterpretacionClinica {
@@ -175,8 +178,18 @@ export function renderizar(resp: RespuestaInterpretacion): DocumentFragment {
       // sería el único hueco que queda para inyectar en un atributo. El esquema del servidor la
       // restringe a estas tres, pero aquí llega tras un cast sin validar.
       const prob = PROBABILIDADES.has(d.probabilidad) ? d.probabilidad : 'baja';
-      li.append(crear('span', `ia-dif-prob ia-prob-${prob}`, d.probabilidad));
+      const etiqueta = crear('span', `ia-dif-prob ia-prob-${prob}`, d.probabilidad);
+      if (d.relevancia != null) {
+        etiqueta.textContent = `relevancia ${d.relevancia}/100`;
+        etiqueta.title = 'Orden de prioridad entre estos diferenciales, no una probabilidad';
+      }
+      li.append(etiqueta);
       if (d.evidencia?.length) li.append(crear('div', 'ia-dif-evidencia', d.evidencia.join('; ')));
+      if (d.siguientes_pasos?.length) {
+        const pasos = crear('div', 'ia-dif-pasos');
+        pasos.append(crear('strong', undefined, 'Siguientes pasos:'), ` ${d.siguientes_pasos.join('; ')}`);
+        li.append(pasos);
+      }
       if (d.citas?.length) {
         const divCitas = crear('div', 'ia-dif-citas');
         d.citas.forEach((c, i) => {
@@ -190,7 +203,9 @@ export function renderizar(resp: RespuestaInterpretacion): DocumentFragment {
     frag.append(ol);
   }
 
-  if (r.siguientes_pruebas?.length) {
+  // Con pasos por diferencial, la lista global los repetiría todos debajo.
+  const pasosPorDiferencial = r.diferenciales?.some((d) => d.siguientes_pasos?.length);
+  if (r.siguientes_pruebas?.length && !pasosPorDiferencial) {
     const div = crear('div', 'ia-pruebas');
     div.append(crear('strong', undefined, 'Siguientes pruebas:'), ` ${r.siguientes_pruebas.join(', ')}`);
     frag.append(div);
