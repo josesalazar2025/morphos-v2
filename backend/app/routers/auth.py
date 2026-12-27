@@ -16,13 +16,16 @@ from pydantic import BaseModel, EmailStr, Field
 
 from ..config import TENANT_POR_DEFECTO, obtener_config
 from ..db import (
+    actualizar_password_hash,
     buscar_usuario,
     crear_usuario,
     intentos_recientes,
     limpiar_intentos,
+    necesita_rehash,
     registrar_intento,
     revocar_sesion,
     revocar_todas_las_sesiones,
+    simular_verificacion_password,
     verificar_password,
 )
 from ..security.authz import usuario_actual
@@ -93,12 +96,26 @@ async def login(request: Request, body: LoginBody, response: Response) -> dict:
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Demasiados intentos. Espera unos minutos.")
 
     usuario = await asyncio.to_thread(buscar_usuario, body.email)
-    if not usuario or not await asyncio.to_thread(verificar_password, body.password, usuario["password"]):
+    # Las dos ramas cuestan lo mismo. Antes, un email inexistente saltaba scrypt entero y
+    # respondía en sub-milisegundo frente a las decenas de ms de uno existente: el mensaje de
+    # error era genérico, pero el reloj revelaba qué cuentas hay (ver `simular_verificacion_password`).
+    if usuario:
+        correcta = await asyncio.to_thread(verificar_password, body.password, usuario["password"])
+    else:
+        correcta = await asyncio.to_thread(simular_verificacion_password, body.password)
+    if not correcta:
         await asyncio.to_thread(registrar_intento, body.email, ip)
         # Mensaje genérico: no revela si el email existe.
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Email o contraseña incorrectos.")
 
     await asyncio.to_thread(limpiar_intentos, body.email)
+    # Migración oportunista del hash. Éste es el ÚNICO momento en que el servidor tiene la
+    # contraseña en claro, así que es el único en que se puede volver a derivar con los
+    # parámetros vigentes: de un hash no se sale. Cuesta un scrypt extra, una sola vez por
+    # cuenta, y sin esto subir el coste dejaría a los usuarios antiguos en el viejo para siempre.
+    if necesita_rehash(usuario["password"]):
+        await asyncio.to_thread(actualizar_password_hash, body.email, body.password)
+
     csrf = _emitir_sesion(
         response, usuario["email"], usuario["nombre"], usuario["tenant"] or TENANT_POR_DEFECTO
     )

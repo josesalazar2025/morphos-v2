@@ -29,6 +29,7 @@ from .coherencia import (
     analitos_fabricados_en_prosa,
     descartar_fabricados,
 )
+from .cortacircuitos import cortacircuitos_ia
 from .guardas_clinicas import (
     alarma_grave_sin_atender,
     alternativa_de,
@@ -339,6 +340,20 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
     peticion_del_cliente = pet
     pet = con_verdad_del_servidor(pet)
 
+    # 0.7) Cortacircuitos. Va ANTES de la recuperación a propósito: si el modelo está saturado,
+    # embeber la consulta y pasar el reranker por hasta `rag_candidatos` filas es trabajo de
+    # segundos de CPU para una petición que ya se sabe que no va a poder llamar al modelo.
+    breaker = cortacircuitos_ia()
+    if not breaker.permitir():
+        restantes = breaker.segundos_restantes()
+        raise ErrorModelo(
+            "El modelo está saturado (cuota de GPU agotada). Inténtalo de nuevo en unos minutos, "
+            "o configura la ruta local de Ollama.",
+            reintentable=False,
+            saturado=True,
+            espera_s=restantes,
+        )
+
     # 1) Recuperación RAG basada en los patrones/hallazgos del paciente (degrada a []). Qué
     # consultas se lanzan lo decide `recuperar_para_caso`, compartida con las evals.
     # `asyncio.to_thread` y no llamada directa: la recuperación es SÍNCRONA y cara —embedding
@@ -443,7 +458,19 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
                 )
             log.warning("Interpretación fallida (intento %d): %s", intento + 1, exc)
 
+    resultado_del_ultimo = resultado is not None
+    # Alimentar el cortacircuitos: sólo la saturación y el tiempo agotado cuentan, cada uno con
+    # su umbral. Una salida malformada o un 500 puntual son problemas de esta petición —para eso
+    # está el reintento correctivo— y contarlos aquí convertiría un modelo con un mal día en una
+    # caída completa de la funcionalidad.
+    # Se registra una vez por PETICIÓN y no por intento: el umbral cuenta peticiones que no se
+    # pudieron servir, que es lo que describe el estado del recurso.
     if resultado is None:
+        # Se registra aunque se recupere la primera muestra: describe el estado del recurso.
+        if ultimo_error is not None and ultimo_error.saturado:
+            breaker.registrar_saturacion()
+        elif ultimo_error is not None and ultimo_error.tiempo_agotado:
+            breaker.registrar_timeout()
         # El reintento no llegó a producir nada (modelo caído, cuota, salida malformada). Si la
         # primera muestra existía, sirve: infringía, pero los suelos de abajo la encuadran y una
         # respuesta imperfecta vale más que un error para el veterinario que espera.
@@ -452,6 +479,8 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
             resultado = primera_muestra
         else:
             raise ultimo_error or ErrorModelo("Fallo desconocido de interpretación.")
+    else:
+        breaker.registrar_exito()
 
     # 3.5) De las dos muestras, la que menos infrinja. El reintento NO es automáticamente mejor:
     # regenera a ciegas —no ve su respuesta anterior, sólo la corrección añadida al mismo
@@ -464,7 +493,7 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
     #
     # El empate se resuelve a favor del REINTENTO: cuando ambas infringen lo mismo, la segunda
     # al menos se generó con la corrección delante y no hay motivo para preferir la anterior.
-    elif primeras_infracciones is not None:
+    if resultado_del_ultimo and primeras_infracciones is not None:
         segundas = detectar_infracciones(resultado, pet)
         if segundas.cuantas() > primeras_infracciones.cuantas():
             log.warning(
