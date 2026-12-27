@@ -125,6 +125,19 @@ def test_un_sondeo_fallido_reabre_sin_acumular_otra_vez(breaker, reloj):
     assert breaker.segundos_restantes() == 300
 
 
+def test_un_sondeo_que_no_informa_no_bloquea_para_siempre(reloj):
+    """Un sondeo puede acabar en 500 o salida malformada, que no se registran."""
+    breaker = Cortacircuitos(fallos_para_abrir=2, espera_s=300, reloj=reloj)
+    breaker.registrar_saturacion()
+    breaker.registrar_saturacion()
+    reloj.ahora += 301
+    assert breaker.permitir() is True
+    assert breaker.permitir() is False
+
+    reloj.ahora += 301
+    assert breaker.permitir() is True
+
+
 # --- Válvula de escape -----------------------------------------------------------------------
 
 def test_con_cero_fallos_el_mecanismo_queda_desconectado(reloj):
