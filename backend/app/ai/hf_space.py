@@ -15,9 +15,15 @@ import json
 import re
 
 import httpx
+from pydantic import BaseModel
 
 from ..config import obtener_config
-from ..schemas import InterpretacionClinica, esquema_estructurado
+from ..schemas import (
+    InterpretacionClinica,
+    ListaDiferenciales,
+    esquema_diferenciales,
+    esquema_estructurado,
+)
 from .base import ErrorModelo
 
 # La higiene de la prosa vive en `prosa.py` desde que también la usan los modelos locales
@@ -35,19 +41,25 @@ _DATA_URL = re.compile(r"^data:(image/[\w+]+);base64,(.+)$", re.DOTALL)
 
 
 class HFSpaceClient:
-    """Cliente del Space. Dos modos según `hf_space_estructurado`:
+    """Cliente del Space. Tres modos según `hf_space_diferenciales` / `hf_space_estructurado`:
 
     - prosa (`medgemma-hf`): el Space devuelve texto libre y se envuelve en `interpretacion`.
     - estructurado (`medgemma-hf-json`): se le manda el JSON Schema y devuelve el objeto ya
       formado. El nombre distinto NO es cosmético: el servicio decide por él si aplica el
       system prompt de prosa, si exige campos estructurados y si suple `requiere_derivacion`.
+    - diferenciales (`medgemma-hf-dif`): esquema pequeño de `ListaDiferenciales` (resumen y
+      diferenciales con relevancia 0-100), convertido después a `InterpretacionClinica`.
     """
 
     def __init__(self) -> None:
         cfg = obtener_config()
-        self.estructurado = cfg.hf_space_estructurado
-        self.prosa = not self.estructurado
-        self.nombre = "medgemma-hf-json" if self.estructurado else "medgemma-hf"
+        self.diferenciales = cfg.hf_space_diferenciales
+        self.estructurado = cfg.hf_space_estructurado and not self.diferenciales
+        self.prosa = not (self.estructurado or self.diferenciales)
+        if self.diferenciales:
+            self.nombre = "medgemma-hf-dif"
+        else:
+            self.nombre = "medgemma-hf-json" if self.estructurado else "medgemma-hf"
         self.modelo = "hf-space"
         if not cfg.hf_space_url:
             raise ErrorModelo(
@@ -102,7 +114,10 @@ class HFSpaceClient:
             data.append(prompt)
             # 6.º elemento del contrato Gradio: el esquema. Cadena vacía = modo prosa, que es
             # lo que el Space entiende como "sin restricción".
-            data.append(json.dumps(esquema_estructurado()) if self.estructurado else "")
+            if self.diferenciales:
+                data.append(json.dumps(esquema_diferenciales()))
+            else:
+                data.append(json.dumps(esquema_estructurado()) if self.estructurado else "")
 
             try:
                 r = await cliente.post(
@@ -150,13 +165,15 @@ class HFSpaceClient:
         if texto is None:
             raise ErrorModelo("Sin respuesta del modelo (HF Space).")
 
+        if self.diferenciales:
+            return self._parsear_estructurado(texto, ListaDiferenciales).a_interpretacion()
         if self.estructurado:
             return self._parsear_estructurado(texto)
 
         return interpretacion_desde_prosa(texto)
 
     @staticmethod
-    def _parsear_estructurado(texto: str) -> InterpretacionClinica:
+    def _parsear_estructurado(texto: str, modelo: type[BaseModel] = InterpretacionClinica) -> BaseModel:
         """Valida el JSON restringido del Space contra el esquema.
 
         La limpieza de prosa (`limpiar_respuesta`, `interpretacion_defectuosa`) NO se aplica
@@ -169,7 +186,7 @@ class HFSpaceClient:
         except json.JSONDecodeError as exc:
             raise ErrorModelo(f"El Space devolvió JSON inválido: {exc}") from exc
         try:
-            return InterpretacionClinica.model_validate(datos)
+            return modelo.model_validate(datos)
         except Exception as exc:  # noqa: BLE001 — ValidationError de pydantic
             raise ErrorModelo(f"JSON del Space fuera de esquema: {exc}") from exc
 

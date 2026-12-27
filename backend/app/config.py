@@ -12,7 +12,7 @@ import logging
 import os
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -144,6 +144,11 @@ class Configuracion(BaseSettings):
     # puerta: cambia de golpe el system prompt, el contrato del cliente y cómo se mide la
     # cobertura, así que no entra sin A/B.
     hf_space_estructurado: bool = Field(default=False)
+    # Salida de DIFERENCIALES PUNTUADOS (`ListaDiferenciales`): resumen corto + 1-4 diferenciales
+    # con relevancia 0-100 y siguientes pasos. Es la variante pequeña de la de arriba, pensada para
+    # un Space que razona ANTES de restringir (MedGemma 2; ver `blackmistcode/morphos_medGemma2`).
+    # Manda sobre `hf_space_estructurado` si ambos están activos. OFF hasta medirla contra la puerta.
+    hf_space_diferenciales: bool = Field(default=False)
     # Acepta tanto MORPHOS_HF_API_KEY como el HF_API_KEY sin prefijo (convención heredada
     # del proxy PHP), para no obligar a renombrar la variable en .env.
     hf_api_key: str = Field(
@@ -222,6 +227,16 @@ class Configuracion(BaseSettings):
     # traía una tabla de caso). Volver a medir con un juez LLM local (`ollama pull` de un
     # modelo generativo, gratis) antes de decidir; hasta entonces no se cambia el defecto.
     rag_multiconsulta: bool = Field(default=False)
+    # Consultas por ENFERMEDAD candidata (`rag/consultas_diagnosticas.py`): la consulta de
+    # patrones más hasta `rag_max_consultas - 1` consultas cortas con las enfermedades que las
+    # descripciones auditadas de los patrones del caso nombran, fusionadas con RRF. Tiene
+    # prioridad sobre `rag_multiconsulta`.
+    rag_consultas_diagnosticas: bool = Field(default=False)
+    # Cómo se combinan: "huecos" (la consulta de patrones con su pozo entero cede
+    # `rag_huecos_diagnosticos` huecos, uno por enfermedad) o "rrf" (fusión por rango con el
+    # pozo repartido, que diluía los casos donde el patrón ya nombra el diagnóstico).
+    rag_modo_diagnostico: Literal["huecos", "rrf"] = Field(default="huecos")
+    rag_huecos_diagnosticos: int = Field(default=2)
     rag_max_consultas: int = Field(default=4)
     # Cuota de diversidad: preferencia (no límite duro) de fragmentos por libro, para no gastar
     # el presupuesto del prompt en varias páginas del mismo capítulo. Si no hay material de

@@ -77,8 +77,7 @@ class ClientePrescriptor:
 async def test_el_servicio_encuadra_y_deriva(monkeypatch):
     import app.ai.service as S
 
-    for nombre in ("recuperar", "recuperar_multi"):
-        monkeypatch.setattr(S, nombre, lambda *_a, **_k: [])
+    monkeypatch.setattr(S, "recuperar_para_caso", lambda *_a, **_k: [])
     monkeypatch.setattr(S, "_crear_cliente", lambda *_: ClientePrescriptor())
 
     pet = PeticionInterpretacion(

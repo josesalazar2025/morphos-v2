@@ -53,8 +53,7 @@ class ClienteFalso:
 @pytest.fixture
 def sin_rag(monkeypatch):
     """Aísla del retriever: estos tests miden reintentos, no recuperación."""
-    for nombre in ("recuperar", "recuperar_multi"):
-        monkeypatch.setattr(service, nombre, lambda *_a, **_k: [])
+    monkeypatch.setattr(service, "recuperar_para_caso", lambda *_a, **_k: [])
 
 
 async def _interpretar_con(cliente, monkeypatch):
@@ -117,8 +116,7 @@ async def test_la_ruta_de_prosa_devuelve_fuentes_verificables(monkeypatch):
         texto="…", libro="Thrall Veterinary Hematology", edicion="3.ª ed.",
         capitulo="Anemia", pagina="210", score=0.9,
     )
-    for nombre in ("recuperar", "recuperar_multi"):
-        monkeypatch.setattr(service, nombre, lambda *_a, **_k: [fragmento])
+    monkeypatch.setattr(service, "recuperar_para_caso", lambda *_a, **_k: [fragmento])
     cliente = ClienteProsa("Anemia arregenerativa compatible con proceso crónico [1]. " * 3)
 
     resp = await _interpretar_con(cliente, monkeypatch)
@@ -156,8 +154,7 @@ async def test_la_respuesta_truncada_se_reintenta_con_menos_literatura(monkeypat
                   capitulo="", pagina=str(i), score=1.0)
         for i in range(6)
     ]
-    for nombre in ("recuperar", "recuperar_multi"):
-        monkeypatch.setattr(service, nombre, lambda *_a, **_k: fragmentos)
+    monkeypatch.setattr(service, "recuperar_para_caso", lambda *_a, **_k: fragmentos)
     cliente = ClienteTruncaConContexto(umbral_fragmentos=3)
 
     resp = await _interpretar_con(cliente, monkeypatch)
@@ -426,8 +423,7 @@ async def _interpretar_dos_muestras(monkeypatch, cliente, pet):
     from app.ai import service
 
     monkeypatch.setattr(service, "_crear_cliente", lambda *a, **k: cliente)
-    monkeypatch.setattr(service, "recuperar", lambda *a, **k: [])
-    monkeypatch.setattr(service, "recuperar_multi", lambda *a, **k: [])
+    monkeypatch.setattr(service, "recuperar_para_caso", lambda *a, **k: [])
     return await service.interpretar(pet)
 
 

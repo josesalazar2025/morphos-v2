@@ -21,8 +21,8 @@ from app.motor.gravedad import evaluar
 from app.schemas import PacienteEntrada, PeticionInterpretacion
 
 
-def _pet(valores: dict, especie="canino", signos="", edad=48, raza="Mestizo") -> PeticionInterpretacion:
-    pac = PacienteEntrada(especie=especie, raza=raza, edad_meses=edad, sexo="Macho")
+def _pet(valores: dict, especie="canino", signos="", edad=48, raza="Mestizo", sexo="Macho") -> PeticionInterpretacion:
+    pac = PacienteEntrada(especie=especie, raza=raza, edad_meses=edad, sexo=sexo)
     return PeticionInterpretacion(
         paciente=pac,
         valores=valores,
@@ -382,3 +382,32 @@ def test_aplazar_o_desaconsejar_el_procedimiento_no_es_proponerlo(prosa):
 )
 def test_la_exencion_no_se_come_una_propuesta_real(prosa):
     assert gc.procedimientos_contraindicados(prosa, _pet(_VALORES_TROMBO)) != []
+
+
+# --- Urgencias --------------------------------------------------------------------------------
+
+# Valores de los casos dorados donde el juez echó en falta la urgencia (corrida 2026-10-21).
+_VALORES_RODENTICIDA = {"pt": 34.0, "aptt": 26.0, "act": 165, "fibrinogeno": 210, "plt": 235, "hct": 27, "hgb": 9.0, "prot": 5.2}
+_VALORES_PIOMETRA = {"progesterona": 14.5, "wbc": 38.0, "neutro_abs": 33.0, "crp": 156, "saa": 92, "alb": 2.2, "glob": 4.6, "creat": 2.1, "usg": 1.012}
+
+
+def test_la_coagulopatia_con_anemia_avisa_una_sola_vez():
+    """PT y APTT disparan dos reglas con el mismo texto: es el «o» de la tabla, no dos avisos."""
+    aviso = gc.aviso_de_urgencia(_pet(_VALORES_RODENTICIDA))
+    assert "URGENCIA" in aviso
+    assert aviso.count("rodenticida") == 1
+
+
+def test_la_trombocitopenia_grave_es_urgencia():
+    assert "Trombocitopenia grave" in gc.aviso_de_urgencia(_pet(_VALORES_TROMBO))
+
+
+def test_la_piometra_solo_se_sugiere_en_hembras():
+    assert "piometra" in gc.aviso_de_urgencia(_pet(_VALORES_PIOMETRA, sexo="Hembra"))
+    assert "piometra" not in gc.aviso_de_urgencia(_pet(_VALORES_PIOMETRA, sexo="Macho"))
+
+
+def test_sin_condiciones_la_regla_no_dispara(monkeypatch):
+    """`all([])` es True: una regla sin `si_todas` avisaría de urgencia a todos los pacientes."""
+    monkeypatch.setattr(gc, "cargar_urgencias", lambda: [{"id": "rota", "aviso_prompt": "x"}])
+    assert gc.aviso_de_urgencia(_pet({"gluc": 100})) == ""

@@ -1,0 +1,45 @@
+{
+  "_acerca_de": "Combinaciones de hallazgos de laboratorio que convierten el caso en una URGENCIA. Mitad preventiva, como `aviso_prompt` en `procedimientos_contraindicados.json`: se entrega al modelo antes de generar. Dice cuánta prisa hay y qué descartar primero, nunca qué tratamiento poner.",
+  "_origen": "Corrida 2026-10-21 (`evals/resultados/2026-10-21/*_directiva.*`): el juez penalizó en piometra, trombocitopenia y rodenticida respuestas sin ninguna urgencia, que leían un caso de emergencia como una analítica de rutina.",
+  "_convenciones": {
+    "si_todas": "Lista de condiciones que deben cumplirse TODAS, con el mismo formato que `contraindicado_si`: sobre los hallazgos que calcula el SERVIDOR, `clave`, `direccion` alto|bajo y `gravedad_minima` en el orden leve < moderado < grave.",
+    "especies": "Restringe la regla. Lista vacía o ausente = aplica a todas.",
+    "sexo": "Restringe la regla por el prefijo del campo sexo del paciente («hembra» casa con «Hembra» y «Hembra esterilizada»). Ausente = cualquiera.",
+    "aviso_prompt": "Dos reglas con el mismo texto se entregan una sola vez: es como se expresa un «o» entre condiciones."
+  },
+  "_revision_pendiente": "BORRADOR del 2026-10-23 sin aprobar ni auditar contra los libros. No se commitea hasta que Jose Salazar firme los textos y se añadan las páginas impresas que los respaldan.",
+  "urgencias": [
+    {
+      "id": "coagulopatia_con_anemia_pt",
+      "si_todas": [
+        {"clave": "pt", "direccion": "alto", "gravedad_minima": "grave"},
+        {"clave": "hct", "direccion": "bajo", "gravedad_minima": "leve"}
+      ],
+      "aviso_prompt": "Tiempos de coagulación muy prolongados con anemia: compatible con hemorragia activa por coagulopatía. Es una URGENCIA; dilo así al principio y prioriza descartar intoxicación por rodenticida anticoagulante y localizar el sangrado (incluidas cavidades)."
+    },
+    {
+      "id": "coagulopatia_con_anemia_aptt",
+      "si_todas": [
+        {"clave": "aptt", "direccion": "alto", "gravedad_minima": "grave"},
+        {"clave": "hct", "direccion": "bajo", "gravedad_minima": "leve"}
+      ],
+      "aviso_prompt": "Tiempos de coagulación muy prolongados con anemia: compatible con hemorragia activa por coagulopatía. Es una URGENCIA; dilo así al principio y prioriza descartar intoxicación por rodenticida anticoagulante y localizar el sangrado (incluidas cavidades)."
+    },
+    {
+      "id": "trombocitopenia_grave",
+      "si_todas": [
+        {"clave": "plt", "direccion": "bajo", "gravedad_minima": "grave"}
+      ],
+      "aviso_prompt": "Trombocitopenia grave: riesgo de hemorragia espontánea. Es una URGENCIA; dilo así al principio, confirma el recuento con un frotis (agregados plaquetarios) y prioriza la causa: inmunomediada y enfermedades transmitidas por garrapatas."
+    },
+    {
+      "id": "leucocitosis_marcada_en_hembra",
+      "especies": ["canino"],
+      "sexo": "hembra",
+      "si_todas": [
+        {"clave": "neutro_abs", "direccion": "alto", "gravedad_minima": "grave"}
+      ],
+      "aviso_prompt": "Neutrofilia marcada en una hembra: si no está esterilizada, la piometra es lo primero que hay que descartar y es una URGENCIA. Dilo así al principio y prioriza la ecografía abdominal."
+    }
+  ]
+}

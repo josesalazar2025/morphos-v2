@@ -121,8 +121,7 @@ async def test_el_modelo_elegido_recibe_rag_y_se_reporta_en_la_respuesta(
         pagina="120",
         score=1.0,
     )
-    for nombre in ("recuperar", "recuperar_multi"):
-        monkeypatch.setattr(service, nombre, lambda *_a, **_k: [fragmento])
+    monkeypatch.setattr(service, "recuperar_para_caso", lambda *_a, **_k: [fragmento])
 
     visto: dict = {}
 

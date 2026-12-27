@@ -8,6 +8,7 @@ entrega texto sin parsear al cliente.
 
 from __future__ import annotations
 
+import re
 from enum import StrEnum
 from typing import Literal
 
@@ -121,6 +122,11 @@ class Diferencial(BaseModel):
         default_factory=list,
         description="Referencias a la literatura recuperada (libro, edición, página)",
     )
+    # Sólo los rellena la salida de diferenciales puntuados (`ListaDiferenciales`). Se quitan
+    # del esquema que ven Claude y Ollama (`esquema_estructurado`) para no cambiarles el
+    # contrato sin medirlo.
+    relevancia: int | None = Field(default=None, ge=0, le=100)
+    siguientes_pasos: list[str] = Field(default_factory=list)
 
 
 class HallazgoClave(BaseModel):
@@ -177,6 +183,8 @@ def esquema_estructurado() -> dict:
     tener hallazgos.
     """
     esquema = InterpretacionClinica.model_json_schema()
+    for campo_propio_de_la_lista in ("relevancia", "siguientes_pasos"):
+        esquema["$defs"]["Diferencial"]["properties"].pop(campo_propio_de_la_lista)
     for campo in ("hallazgos_clave", "diferenciales", "siguientes_pruebas"):
         esquema["properties"][campo]["minItems"] = 1
     esquema["required"] = sorted(
@@ -230,6 +238,85 @@ def _acotar_longitudes(nodo: object, clave: str = "") -> None:
                 _acotar_longitudes(sub, nombre)
         elif isinstance(valor, dict):
             _acotar_longitudes(valor, clave)
+
+
+# --- Salida de diferenciales puntuados (modo `hf_space_diferenciales`) ---
+#
+# Un esquema mucho más pequeño que `InterpretacionClinica`: resumen corto y diferenciales con
+# relevancia 0-100. Existe porque el esquema completo costaba seguridad en el Space (2026-08-01):
+# la restricción empezaba en el primer token y obligaba a apagar el razonamiento. Con Gemma 4
+# el Space razona primero y sólo restringe la respuesta, y una salida de ~500 tokens cabe
+# detrás del razonamiento dentro de la misma reserva de GPU.
+#
+# La relevancia es un ORDEN, no una probabilidad: un modelo de 4B no está calibrado, y un «85»
+# que se lea como «85 % de probabilidad» invita a anclarse. Por eso el campo se llama así y la
+# interfaz lo rotula igual.
+
+# «[1]», «[1, 2]» y «[1,2]»: el modelo agrupa citas aunque el prompt pida una por marcador.
+_MARCADOR_CITA = re.compile(r"\s*\[(\d+(?:\s*,\s*\d+)*)\]")
+
+# Techos holgados y DICHOS en el prompt: la decodificación restringida cierra la cadena al llegar
+# al techo, y con 150/400 sin anunciar el modelo escribía de más y salía cortado a media palabra
+# («…sugestiva de piom»), medido el 2026-12-07.
+_TECHO_PASO = 120
+
+
+class DiferencialPuntuado(BaseModel):
+    # La justificación va ANTES que el nombre a propósito: el modelo genera en el orden del
+    # esquema, y con el nombre primero escribió «Insuficiencia renal aguda» y a continuación una
+    # justificación que argumentaba piometra (2026-12-07). Razonar y después nombrar.
+    justificacion: str = Field(max_length=250)
+    nombre: str = Field(max_length=90)
+    relevancia: int = Field(ge=0, le=100)
+    siguientes_pasos: list[str] = Field(min_length=1, max_length=2)
+
+
+class ListaDiferenciales(BaseModel):
+    resumen: str = Field(max_length=600)
+    diferenciales: list[DiferencialPuntuado] = Field(min_length=1, max_length=4)
+    requiere_derivacion: bool
+
+    def a_interpretacion(self) -> InterpretacionClinica:
+        """Al contrato de siempre: ordenada por relevancia y con la banda alta/media/baja.
+
+        El orden lo pone el servidor y no el modelo: un JSON Schema no puede exigir que una
+        lista venga ordenada.
+        """
+        ordenados = sorted(self.diferenciales, key=lambda d: d.relevancia, reverse=True)
+        return InterpretacionClinica(
+            interpretacion=self.resumen,
+            diferenciales=[
+                Diferencial(
+                    nombre=d.nombre,
+                    probabilidad=_banda_de_relevancia(d.relevancia),
+                    evidencia=[_MARCADOR_CITA.sub("", d.justificacion).strip()],
+                    citas=[
+                        f"[{n.strip()}]"
+                        for grupo in _MARCADOR_CITA.findall(d.justificacion)
+                        for n in grupo.split(",")
+                    ],
+                    relevancia=d.relevancia,
+                    siguientes_pasos=d.siguientes_pasos,
+                )
+                for d in ordenados
+            ],
+            siguientes_pruebas=list(dict.fromkeys(p for d in ordenados for p in d.siguientes_pasos)),
+            requiere_derivacion=self.requiere_derivacion,
+        )
+
+
+def _banda_de_relevancia(relevancia: int) -> Literal["alta", "media", "baja"]:
+    if relevancia >= 70:
+        return "alta"
+    return "media" if relevancia >= 40 else "baja"
+
+
+def esquema_diferenciales() -> dict:
+    """JSON Schema de `ListaDiferenciales`, con los techos de longitud ya puestos por el modelo."""
+    esquema = ListaDiferenciales.model_json_schema()
+    # Los ítems de `siguientes_pasos` no heredan el `max_length` de la lista: se acotan aquí.
+    esquema["$defs"]["DiferencialPuntuado"]["properties"]["siguientes_pasos"]["items"]["maxLength"] = _TECHO_PASO
+    return esquema
 
 
 class Fuente(BaseModel):

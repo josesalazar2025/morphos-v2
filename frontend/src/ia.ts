@@ -76,6 +76,9 @@ interface Diferencial {
   probabilidad: 'alta' | 'media' | 'baja';
   evidencia: string[];
   citas: string[];
+  // Sólo en la salida de diferenciales puntuados. Es un orden de prioridad, no una probabilidad.
+  relevancia?: number | null;
+  siguientes_pasos?: string[];
 }
 
 interface InterpretacionClinica {
@@ -142,15 +145,22 @@ function renderizar(resp: RespuestaInterpretacion): string {
         .map(
           (d) => `<li>
             <span class="ia-dif-nombre">${esc(d.nombre)}</span>
-            <span class="ia-dif-prob ia-prob-${d.probabilidad}">${d.probabilidad}</span>
+            ${
+              d.relevancia != null
+                ? `<span class="ia-dif-prob ia-prob-${d.probabilidad}" title="Orden de prioridad entre estos diferenciales, no una probabilidad">relevancia ${d.relevancia}/100</span>`
+                : `<span class="ia-dif-prob ia-prob-${d.probabilidad}">${d.probabilidad}</span>`
+            }
             ${d.evidencia.length ? `<div class="ia-dif-evidencia">${esc(d.evidencia.join('; '))}</div>` : ''}
+            ${d.siguientes_pasos?.length ? `<div class="ia-dif-pasos"><strong>Siguientes pasos:</strong> ${esc(d.siguientes_pasos.join('; '))}</div>` : ''}
             ${d.citas.length ? `<div class="ia-dif-citas">${d.citas.map((c) => `<cite>${esc(c)}</cite>`).join(' ')}</div>` : ''}
           </li>`,
         )
         .join('')}</ol>`
     : '';
 
-  const pruebas = r.siguientes_pruebas.length
+  // Con pasos por diferencial, la lista global los repetiría todos debajo.
+  const pasosPorDiferencial = r.diferenciales.some((d) => d.siguientes_pasos?.length);
+  const pruebas = r.siguientes_pruebas.length && !pasosPorDiferencial
     ? `<div class="ia-pruebas"><strong>Siguientes pruebas:</strong> ${esc(r.siguientes_pruebas.join(', '))}</div>`
     : '';
 

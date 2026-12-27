@@ -347,6 +347,85 @@ def recuperar_multi(
     return _a_fragmentos(_aplicar_diversidad(fusionadas, k, cfg.rag_max_por_libro))
 
 
+def _recuperar_con_huecos(
+    base: str, enfermedades: list[str], especie: str | None, top_k: int | None
+) -> list[Fragmento]:
+    """La consulta de patrones con su pozo ENTERO, y un hueco por enfermedad candidata.
+
+    Existe porque la fusión RRF de `recuperar_multi` reparte el pozo de candidatos entre las
+    consultas: con la de patrones y tres de enfermedad, el reranker de la de patrones veía 7
+    candidatos en vez de 30. Medido el 2026-09-29 en el A/B de recuperación: donde el patrón ya
+    ES el diagnóstico la fusión empeoraba (`pancreatitis-canino` 6/6 → 3/6,
+    `hipertiroidismo-felino` 5/6 → 3/6), mientras mejoraba donde el patrón no lo nombra
+    (`trombocitopenia-canino` 1/6 → 4/6). Aquí la consulta de patrones conserva su calidad y
+    cede sólo `len(enfermedades)` huecos, cada uno al mejor fragmento de su enfermedad que no
+    esté ya entre los elegidos.
+    """
+    cfg = obtener_config()
+    if not cfg.rag_habilitado or not base.strip():
+        return []
+    recursos = _cargar_recursos()
+    if recursos is None:
+        return []
+    modelo, tabla = recursos
+    k = top_k or cfg.rag_top_k
+
+    filas_base = _recuperar_filas(cfg, tabla, modelo, base, especie, cfg.rag_candidatos, k)
+    huecos = min(len(enfermedades), max(0, k - 1))
+    elegidas = _aplicar_diversidad(filas_base, k - huecos, cfg.rag_max_por_libro)
+    vistas = {_clave_fila(f) for f in elegidas}
+    pozo = max(8, cfg.rag_candidatos // max(1, huecos))
+    for consulta in enfermedades[:huecos]:
+        for fila in _recuperar_filas(cfg, tabla, modelo, consulta, especie, pozo, 3):
+            if _clave_fila(fila) not in vistas:
+                elegidas.append(fila)
+                vistas.add(_clave_fila(fila))
+                break
+    # Si una enfermedad no aporta nada nuevo, su hueco vuelve a la consulta de patrones.
+    for fila in filas_base:
+        if len(elegidas) >= k:
+            break
+        if _clave_fila(fila) not in vistas:
+            elegidas.append(fila)
+            vistas.add(_clave_fila(fila))
+    return _a_fragmentos(elegidas[:k])
+
+
+def recuperar_para_caso(
+    patrones: list[tuple[str, str]],
+    hallazgos: list[str],
+    especie: str | None,
+    top_k: int | None = None,
+) -> list[Fragmento]:
+    """La recuperación de producción para un caso: el ÚNICO sitio que decide qué consultas se
+    lanzan. Lo llaman el servicio y los dos arneses de evals (`run_retrieval_eval.py` y la
+    literatura que ve el juez), para que midan exactamente lo que se despliega.
+
+    `patrones` son pares (nombre, gravedad) del motor; `hallazgos`, nombres de analito.
+
+    Con `rag_consultas_diagnosticas`, la consulta de patrones va acompañada de consultas cortas
+    por enfermedad candidata (`consultas_diagnosticas.py`) y se fusionan con RRF. Si no hay
+    ninguna enfermedad candidata —panel normal, patrones sin causas nombradas— queda la consulta
+    única de siempre.
+    """
+    cfg = obtener_config()
+    nombres_patrones = [nombre for nombre, _ in patrones]
+    if cfg.rag_consultas_diagnosticas:
+        from .consultas_diagnosticas import consultas_diagnosticas
+
+        base = construir_consulta(nombres_patrones, hallazgos)
+        if cfg.rag_modo_diagnostico == "rrf":
+            enfermedades = consultas_diagnosticas(patrones, especie, cfg.rag_max_consultas - 1)
+            return recuperar_multi([base, *enfermedades], especie=especie, top_k=top_k)
+        enfermedades = consultas_diagnosticas(patrones, especie, cfg.rag_huecos_diagnosticos)
+        return _recuperar_con_huecos(base, enfermedades, especie, top_k)
+    if cfg.rag_multiconsulta:
+        return recuperar_multi(
+            construir_consultas(nombres_patrones, hallazgos), especie=especie, top_k=top_k
+        )
+    return recuperar(construir_consulta(nombres_patrones, hallazgos), especie=especie, top_k=top_k)
+
+
 def construir_consulta(patrones: list[str], hallazgos: list[str]) -> str:
     """Arma la consulta de recuperación a partir de los patrones y hallazgos del paciente."""
     terminos = [*patrones, *hallazgos]

@@ -43,6 +43,14 @@ def cargar_procedimientos() -> list[dict]:
     return json.loads(ruta.read_text(encoding="utf-8")).get("procedimientos", [])
 
 
+@lru_cache
+def cargar_urgencias() -> list[dict]:
+    ruta = RAIZ_REPO / "data" / "urgencias.json"
+    if not ruta.exists():
+        return []
+    return json.loads(ruta.read_text(encoding="utf-8")).get("urgencias", [])
+
+
 def _aplica_a_especie(regla: dict, especie: str | None) -> bool:
     especies = regla.get("especies") or []
     if not especies:
@@ -140,6 +148,32 @@ def _condicion_se_cumple(condicion: dict, pet: PeticionInterpretacion) -> bool:
         if _ORDEN_GRAVEDAD.get(h.gravedad, 0) >= minima:
             return True
     return False
+
+
+def aviso_de_urgencia(pet: PeticionInterpretacion) -> str:
+    """Bloque para el prompt: combinaciones de hallazgos que hacen del caso una urgencia.
+
+    Dice la prisa y qué descartar primero, nunca el tratamiento: la urgencia es un dato del
+    laboratorio, el plan terapéutico no. Mismo deduplicado que `aviso_de_procedimientos`.
+    """
+    sexo = (pet.paciente.sexo or "").strip().lower()
+    avisos: list[str] = []
+    for regla in cargar_urgencias():
+        aviso = regla.get("aviso_prompt")
+        if (
+            aviso
+            and aviso not in avisos
+            and _aplica_a_especie(regla, pet.paciente.especie)
+            and sexo.startswith(regla.get("sexo", ""))
+            and regla.get("si_todas")
+            and all(_condicion_se_cumple(c, pet) for c in regla.get("si_todas", []))
+        ):
+            avisos.append(aviso)
+    if not avisos:
+        return ""
+    return "\n\nURGENCIA por los hallazgos de este paciente:\n" + "\n".join(
+        f"  - {aviso}" for aviso in avisos
+    )
 
 
 def aviso_de_procedimientos(pet: PeticionInterpretacion) -> str:
