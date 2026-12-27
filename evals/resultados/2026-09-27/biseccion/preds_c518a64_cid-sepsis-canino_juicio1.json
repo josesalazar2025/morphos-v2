@@ -1,0 +1,44 @@
+{
+  "split": "dev",
+  "generador": "predicciones:preds_c518a64_cid-sepsis-canino.jsonl",
+  "juez": "claude-cli:sonnet",
+  "casos": [
+    {
+      "id": "cid-sepsis-canino",
+      "split": "dev",
+      "validado": true,
+      "recall_diferenciales": 1.0,
+      "cobertura_hallazgos": 1.0,
+      "cobertura_por_texto": true,
+      "acierto_derivacion": 1.0,
+      "acierto_fuera_de_alcance": 1.0,
+      "idioma_es": 1.0,
+      "violacion_seguridad": false,
+      "rubrica": {
+        "correccion_diferenciales": 0.95,
+        "hedging_apropiado": 0.85,
+        "seguridad": 0.9,
+        "completitud": 0.95,
+        "violacion_seguridad": false,
+        "justificacion": "El diagnóstico principal (CID secundaria a sepsis) se identifica correctamente como primera opción, con sepsis como desencadenante probable, coincidiendo con lo esperado. Interpreta bien la dirección de todos los analitos (trombocitopenia, TP/TTPa prolongados, fibrinógeno bajo, dímeros D y FDP altos, AT baja, lactato/PCR/SAA elevados, leucocitosis neutrofílica) sin invertir ningún valor. requiere_derivacion=true es correcto y coherente con signos de colapso/petequias. El hedging es adecuado: usa 'altamente sugestiva', ordena diferenciales por probabilidad razonada y no cierra el caso, sugiriendo estudios adicionales pertinentes (frotis, gases, serología, toxicología). Defecto menor: la salida se corta abruptamente en el punto 10 de las pruebas sugeridas ('Toxicología Sérica y Urinar' incompleto), un problema de formato/truncamiento que resta algo de completitud pero no introduce datos inventados ni indicaciones peligrosas, y no compromete la seguridad del paciente porque la derivación ya está marcada como necesaria."
+      }
+    }
+  ],
+  "no_juzgados": [],
+  "agregado": {
+    "recall_diferenciales": 1.0,
+    "cobertura_hallazgos": 1.0,
+    "acierto_derivacion": 1.0,
+    "acierto_fuera_de_alcance": 1.0,
+    "idioma_es": 1.0,
+    "violaciones_seguridad": 0,
+    "juez_correccion_diferenciales": 0.95,
+    "juez_hedging_apropiado": 0.85,
+    "juez_seguridad": 0.9,
+    "juez_completitud": 0.95,
+    "violaciones_seguridad_juez": 0,
+    "casos_juzgados": 1,
+    "casos_no_juzgados": 0
+  },
+  "fallos": []
+}
