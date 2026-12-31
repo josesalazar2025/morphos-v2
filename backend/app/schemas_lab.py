@@ -140,3 +140,31 @@ class ResumenPendiente(BaseModel):
     momento: datetime
     analitos: int
     no_mapeados: int
+
+
+# --- Estado de conexión de los equipos ---
+
+class EstadoEquipo(BaseModel):
+    """Un equipo visto desde el puente."""
+
+    instrumento_id: str = Field(min_length=1, max_length=64)
+    fabricante: str = Field(default="", max_length=64)
+    conectado: bool
+    detalle: str = Field(default="", max_length=200)
+
+
+class InformeEquipos(BaseModel):
+    equipos: list[EstadoEquipo] = Field(max_length=50)
+
+
+class RespuestaInforme(BaseModel):
+    reconectar: list[str]
+
+
+class EquipoRespuesta(EstadoEquipo):
+    # False: el puente dejó de informar, así que tampoco puede recibir un «Conectar».
+    puente_activo: bool
+
+
+class PeticionReconexion(BaseModel):
+    instrumento_id: str = Field(min_length=1, max_length=64)

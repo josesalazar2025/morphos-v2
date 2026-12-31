@@ -26,3 +26,8 @@ export function qsa<T extends Element = Element>(sel: string, root: ParentNode =
 export function esGridEscritorio(): boolean {
   return window.innerWidth > 1100;
 }
+
+export function leerCookie(nombre: string): string | null {
+  const par = document.cookie.split('; ').find((c) => c.startsWith(`${nombre}=`));
+  return par ? decodeURIComponent(par.split('=')[1]) : null;
+}

@@ -8,6 +8,8 @@ import socket
 import httpx
 
 from bridge.adaptadores.hl7v2 import parsear_hl7
+from bridge.config import Instrumento
+from bridge.estado import EstadoEquipo
 from bridge.main import _procesar
 from bridge.reenviador import Reenviador
 from bridge.transporte.mllp import servir_mllp
@@ -20,7 +22,7 @@ async def _enviar(mensaje: str, al_recibir) -> str:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         puerto = s.getsockname()[1]
-    servidor = asyncio.create_task(servir_mllp("127.0.0.1", puerto, al_recibir))
+    servidor = asyncio.create_task(servir_mllp("127.0.0.1", puerto, al_recibir, EstadoEquipo(Instrumento())))
     await asyncio.sleep(0.05)
     lector, escritor = await asyncio.open_connection("127.0.0.1", puerto)
     escritor.write(b"\x0b" + mensaje.encode() + b"\x1c\r")

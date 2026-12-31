@@ -15,6 +15,8 @@ import logging
 from datetime import datetime, timezone
 from typing import Callable
 
+from ..estado import EstadoEquipo
+
 log = logging.getLogger("bridge.mllp")
 
 VT = 0x0B  # start block
@@ -35,11 +37,12 @@ def _ack(mensaje: str, codigo: str) -> bytes:
     return bytes([VT]) + cuerpo + bytes([FS, CR])
 
 
-async def servir_mllp(host: str, puerto: int, al_recibir: Callable[[str], bool]) -> None:
+async def servir_mllp(host: str, puerto: int, al_recibir: Callable[[str], bool], estado: EstadoEquipo) -> None:
     async def _cliente(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         par = writer.get_extra_info("peername")
         log.info("conexión MLLP de %s", par)
         buffer = bytearray()
+        estado.conexion_abierta(par[0])
         try:
             while True:
                 chunk = await reader.read(8192)
@@ -61,6 +64,7 @@ async def servir_mllp(host: str, puerto: int, al_recibir: Callable[[str], bool])
                     writer.write(_ack(mensaje, codigo))
                     await writer.drain()
         finally:
+            estado.conexion_cerrada()
             writer.close()
 
     server = await asyncio.start_server(_cliente, host, puerto)

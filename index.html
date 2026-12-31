@@ -51,6 +51,15 @@
         </select>
     </div>
     <div class="acciones-cabecera">
+        <!-- Se muestra cuando hay sesión y el puente de la clínica ha informado de algún equipo. -->
+        <div class="equipos" id="equipos" hidden>
+            <button class="boton boton-equipos" id="btn-equipos" type="button" aria-expanded="false" aria-controls="equipos-panel">
+                <span class="equipos-punto" aria-hidden="true"></span>
+                <span class="solo-lectores">Analizadores:</span>
+                <span id="equipos-resumen"></span>
+            </button>
+            <div class="equipos-panel" id="equipos-panel" role="group" aria-label="Estado de los analizadores"></div>
+        </div>
         <!-- Sólo escritorio: en móvil los mismos controles van en línea dentro del panel de
              paciente, que aquí está oculto (>1100px). -->
         <button class="boton boton-lab" id="btn-lab" type="button" aria-label="Conectar con el analizador" data-tooltip="Analizador de laboratorio" aria-haspopup="dialog" aria-expanded="false">

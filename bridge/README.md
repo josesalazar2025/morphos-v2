@@ -69,6 +69,10 @@ IDEXX queda fuera de alcance por ahora.
   reenviar), `AR` mensaje sin resultados utilizables.
 - **Envío:** el spool se vacía en orden de llegada y aparte de la recepción, así que una caída de
   Morphos no hace esperar al equipo.
+- **Indicador de equipos:** el puente informa a Morphos cada 5 s y recoge ahí los «Conectar» de la
+  app. En serie, «conectado» significa que el puerto está abierto: con un adaptador USB-RS232 el
+  puerto sigue ahí aunque el analizador esté apagado. En MLLP es el equipo quien llama, así que
+  «Conectar» comprueba si responde en la red; pon `ip_equipo` para detectarlo antes de su primer envío.
 - **Unidades:** un valor cuya unidad no se reconoce, o no cuadra con su magnitud (WBC 80 /µL), no se
   importa: aparece en la app como «no importado». Si es una grafía legítima del equipo, se añade a
   `_SINONIMOS` en `backend/app/lab/mapeo.py`.

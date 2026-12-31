@@ -18,6 +18,7 @@ import logging
 from typing import Callable
 
 from ..config import Instrumento
+from ..estado import EstadoEquipo
 
 log = logging.getLogger("bridge.serial")
 
@@ -129,6 +130,7 @@ class ReceptorAstm:
 async def servir_serie(
     inst: Instrumento,
     al_recibir: Callable[[str], bool],
+    estado: EstadoEquipo,
     espera_reconexion_s: float = ESPERA_RECONEXION_S,
 ) -> None:
     import serial  # import perezoso: sólo se necesita en la máquina de la clínica
@@ -155,6 +157,7 @@ async def servir_serie(
                 timeout=0.5,
             )
             log.info("serie abierta en %s @ %s", inst.serie_puerto, inst.baudios)
+            estado.marcar(True, f"Puerto {inst.serie_puerto} abierto")
             ultimo = loop.time()
             while True:
                 # `in_waiting or 1`: pedir más bytes de los que hay retrasaría cada ACK 0,5 s.
@@ -168,12 +171,16 @@ async def servir_serie(
                 if respuesta:
                     con.write(respuesta)
         except OSError as exc:  # serial.SerialException hereda de OSError
-            log.warning(
+            detalle = f"Puerto {inst.serie_puerto} no disponible. Revisa el cable y que esté encendido"
+            # Se reintenta cada pocos segundos: el motivo se anota al caer, no en cada intento.
+            log.log(
+                logging.DEBUG if estado.detalle == detalle else logging.WARNING,
                 "puerto %s no disponible (%s); se reintenta en %s s",
                 inst.serie_puerto, exc, espera_reconexion_s,
             )
+            estado.marcar(False, detalle)
             entregar(receptor.finalizar())
         finally:
             if con is not None:
                 con.close()
-        await asyncio.sleep(espera_reconexion_s)
+        await estado.esperar_reintento(espera_reconexion_s)

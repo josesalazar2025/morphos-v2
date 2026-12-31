@@ -2,6 +2,9 @@
 
 - POST /api/lab/ingesta   (puente local → backend, autenticado por API key de dispositivo)
 - GET  /api/lab/resultados (navegador → backend, autenticado por sesión) — match por muestra
+- POST /api/lab/estado    (puente → backend): informa del estado de los equipos y recoge peticiones
+- GET  /api/lab/equipos   (navegador): estado de los equipos de la clínica
+- POST /api/lab/reconectar (navegador, con CSRF): pide al puente que reintente un equipo
 
 Dos zonas de confianza: la ingesta NO usa cookie/CSRF (el puente es headless, la API key es
 la auth); la consulta usa la sesión existente. El mapeo código→analito ocurre aquí (backend),
@@ -17,16 +20,21 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from .. import db
 from ..config import obtener_config
 from ..lab.almacen import almacen
+from ..lab.equipos import equipos
 from ..lab.mapeo import mapear_resultado
 from ..schemas_lab import (
+    EquipoRespuesta,
+    InformeEquipos,
+    PeticionReconexion,
+    RespuestaInforme,
     RespuestaIngesta,
     ResultadoAnalizador,
     ResultadoMapeado,
     ResumenPendiente,
 )
-from ..security.authz import tenant_de_sesion, usuario_actual
+from ..security.authz import tenant_de_sesion, usuario_actual, verificar_csrf
 from ..security.device import verificar_dispositivo
-from ..security.rate_limit import limiter
+from ..security.rate_limit import clave_usuario, limiter
 
 router = APIRouter()
 
@@ -107,3 +115,43 @@ async def get_pendientes(
         )
         for r in almacen.pendientes(tenant_de_sesion(sesion))
     ]
+
+
+@router.post("/lab/estado", response_model=RespuestaInforme)
+@limiter.limit(obtener_config().limite_lab_ingesta)
+async def post_estado(
+    request: Request,
+    cuerpo: InformeEquipos,
+    tenant: str = Depends(verificar_dispositivo),
+) -> RespuestaInforme:
+    return RespuestaInforme(reconectar=equipos.informar(tenant, cuerpo.equipos))
+
+
+# Por usuario y no por IP: el indicador sondea, y todos los puestos de una clínica salen por la
+# misma dirección.
+@router.get("/lab/equipos", response_model=list[EquipoRespuesta])
+@limiter.limit(obtener_config().limite_lab_consulta, key_func=clave_usuario)
+async def get_equipos(
+    request: Request,
+    sesion: dict = Depends(usuario_actual),
+) -> list[EquipoRespuesta]:
+    return equipos.listar(tenant_de_sesion(sesion))
+
+
+@router.post("/lab/reconectar", status_code=status.HTTP_202_ACCEPTED)
+@limiter.limit(obtener_config().limite_lab_consulta, key_func=clave_usuario)
+async def post_reconectar(
+    request: Request,
+    cuerpo: PeticionReconexion,
+    sesion: dict = Depends(usuario_actual),
+    _csrf: None = Depends(verificar_csrf),
+) -> dict[str, bool]:
+    aceptada = equipos.pedir_reconexion(tenant_de_sesion(sesion), cuerpo.instrumento_id)
+    if aceptada is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Equipo desconocido.")
+    if not aceptada:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "El puente no responde. Revisa el ordenador de la clínica.",
+        )
+    return {"ok": True}

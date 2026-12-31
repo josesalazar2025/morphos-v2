@@ -8,6 +8,7 @@ import types
 
 from bridge.adaptadores.astm_generico import parsear_astm
 from bridge.config import Instrumento
+from bridge.estado import EstadoEquipo
 from bridge.transporte.serial_astm import ReceptorAstm, servir_serie
 
 ENQ, EOT, ACK, NAK, ETX, ETB = b"\x05", b"\x04", b"\x06", b"\x15", b"\x03", b"\x17"
@@ -119,7 +120,7 @@ async def test_reconecta_y_abre_con_los_parametros_del_equipo(monkeypatch):
     inst = Instrumento(
         transporte="serie", serie_puerto="x", baudios=19200, bits_datos=7, paridad="E", bits_parada=2
     )
-    tarea = asyncio.create_task(servir_serie(inst, al_recibir, espera_reconexion_s=0.01))
+    tarea = asyncio.create_task(servir_serie(inst, al_recibir, EstadoEquipo(inst), espera_reconexion_s=0.01))
     await asyncio.wait_for(dos_recibidos.wait(), 5)
     tarea.cancel()
     assert len(escrito) >= 1 + len(REGISTROS)

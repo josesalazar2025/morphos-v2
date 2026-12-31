@@ -4,6 +4,7 @@
 // interpretación estructurada (hallazgos, diferenciales con citas, siguientes pruebas
 // y el aviso de derivación al veterinario).
 
+import { leerCookie } from './dom.js';
 import type { Hallazgo, Paciente, Patron, ValoresFormulario } from './tipos.js';
 
 const BACKEND_KEY = 'mx-ia-backend';
@@ -110,11 +111,6 @@ export interface RespuestaInterpretacion {
   modelo: string;
   fuentes_rag: number;
   fuentes: Fuente[];
-}
-
-function leerCookie(nombre: string): string | null {
-  const par = document.cookie.split('; ').find((c) => c.startsWith(`${nombre}=`));
-  return par ? decodeURIComponent(par.split('=')[1]) : null;
 }
 
 // --- Render sin HTML como texto -----------------------------------------------------------
