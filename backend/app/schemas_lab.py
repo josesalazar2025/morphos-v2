@@ -75,7 +75,10 @@ class ResultadoAnalizador(BaseModel):
     @field_validator("muestra_id", "instrumento_id")
     @classmethod
     def _recortar(cls, v: str) -> str:
-        return v.strip()
+        v = v.strip()
+        if not v:  # `min_length` se comprueba antes de recortar: "  " lo pasaba
+            raise ValueError("No puede estar vacío.")
+        return v
 
 
 # --- Salida mapeada (lo que consume el navegador / el frontend inyecta) ---
@@ -89,6 +92,18 @@ class ValorAnalito(BaseModel):
     valor_original: str = ""  # lo que reportó el equipo, para trazabilidad
     unidad_original: str = ""
     es_semicuantitativo: bool = False
+    # "<" o ">" si el equipo informó un límite de medición y no una cifra: `valor` es ese límite.
+    calificador: Literal["", "<", ">"] = ""
+
+
+class ValorRetenido(BaseModel):
+    """Resultado reconocido que NO se importa porque su magnitud no es segura. Se muestra tal
+    como lo informó el equipo para que el veterinario lo introduzca a mano."""
+
+    codigo_prueba: str
+    valor: str
+    unidad: str
+    motivo: str
 
 
 class ResultadoMapeado(BaseModel):
@@ -104,6 +119,7 @@ class ResultadoMapeado(BaseModel):
     analitos: dict[str, ValorAnalito] = Field(default_factory=dict)
     paciente: PacientePistas | None = None
     no_mapeados: list[str] = Field(default_factory=list)  # códigos de prueba sin correspondencia
+    retenidos: list[ValorRetenido] = Field(default_factory=list)
 
 
 class RespuestaIngesta(BaseModel):
@@ -113,6 +129,7 @@ class RespuestaIngesta(BaseModel):
     muestra_id: str
     analitos_mapeados: int
     no_mapeados: list[str] = Field(default_factory=list)
+    retenidos: list[ValorRetenido] = Field(default_factory=list)
 
 
 class ResumenPendiente(BaseModel):

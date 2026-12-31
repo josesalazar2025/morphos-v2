@@ -15,11 +15,12 @@ from __future__ import annotations
 import json
 import math
 import re
+import unicodedata
 from collections.abc import Callable
 from functools import lru_cache
 
 from ..config import RAIZ_REPO
-from ..schemas_lab import ResultadoAnalizador, ResultadoMapeado, ValorAnalito
+from ..schemas_lab import ResultadoAnalizador, ResultadoMapeado, ValorAnalito, ValorRetenido
 
 DIR_MAPEOS = RAIZ_REPO / "data" / "lab_mapeos"
 
@@ -43,8 +44,11 @@ CONVERSIONES_UNIDADES: dict[str, list[tuple[re.Pattern, Callable[[float], float]
     "hct": [(_c(r"\bL/L\b"), lambda v: v * 100 if v < 1.5 else v)],
     "chcm": [
         (_c(r"\bg/L\b"), lambda v: v / 10),
-        (_c(r"\bmmol/L\b"), lambda v: v * 0.6206),
+        # Mismo factor que la hemoglobina (1 mmol/L = 1.6113 g/dL). Estuvo invertido (0.6206): una
+        # CHCM normal de 21 mmol/L salía como 13 g/dL en vez de 34.
+        (_c(r"\bmmol/L\b"), lambda v: v * 1.6113),
     ],
+    "hcm": [(_c(r"\bfmol\b"), lambda v: v * 16.113)],
     "pct": [(_c(r"\bL/L\b"), lambda v: v * 100 if v < 1.5 else v)],
     "wbc": [(_c(r"^\s*/[μµu]?[Ll]\b"), lambda v: v / 1000 if v > 100 else v)],
     "plt": [(_c(r"^\s*/[μµu]?[Ll]\b"), lambda v: v / 1000 if v > 1000 else v)],
@@ -85,6 +89,17 @@ CONVERSIONES_UNIDADES: dict[str, list[tuple[re.Pattern, Callable[[float], float]
         (_c(r"\bm[Ee]q/L\b"), lambda v: v * 2.004),
     ],
     "insulina": [(_c(r"\bpmol/L\b"), lambda v: v / 6.945)],
+    "magnesio": [
+        (_c(r"\bmmol/L\b"), lambda v: v * 2.431),
+        (_c(r"\bm[Ee]q/L\b"), lambda v: v * 1.2155),
+    ],
+    "ac_urico": [(_c(r"\b[μµu]mol/L\b"), lambda v: v / 59.48)],
+    "ddimeros": [(_c(r"\b[μµu]g/mL\b"), lambda v: v * 1000)],
+    # El VetScan VS2 permite elegir µkat/L para las enzimas (manual, § 5.9). 1 µkat/L = 60 U/L.
+    **{
+        enzima: [(_c(r"\b[μµu]kat/L\b"), lambda v: v * 60)]
+        for enzima in ("alt", "ast", "fal", "ggt", "amylasa", "ldh", "lipasa", "ck")
+    },
 }
 
 
@@ -97,21 +112,97 @@ CLAVES_POR_CAMPO = {"rbc_uri", "wbc_uri"}
 _UNIDAD_POR_VOLUMEN = _c(r"/\s*(?:[μµu]|m|n)?[Ll]\b")
 
 
+def _factor(clave: str, clave_conv: str | None, unidad: str) -> Callable[[float], float] | None:
+    reglas = CONVERSIONES_UNIDADES.get(clave_conv or clave, [])
+    return next((factor for patron, factor in reglas if patron.search(unidad)), None)
+
+
 def convertir_unidad(clave: str, clave_conv: str | None, valor: float, unidad: str) -> float:
     """Aplica la primera regla de conversión cuya unidad coincida; si no, devuelve el valor tal cual."""
-    key = clave_conv or clave
-    reglas = CONVERSIONES_UNIDADES.get(key)
-    if not reglas:
-        return valor
-    for patron, factor in reglas:
-        if patron.search(unidad):
-            return round(factor(valor), 4)
-    return valor
+    factor = _factor(clave, clave_conv, unidad)
+    return round(factor(valor), 4) if factor else valor
+
+
+# --- Reconocimiento de unidades ---
+# A diferencia del PDF, donde la «unidad» es texto suelto que sigue al número, aquí el equipo la
+# declara en su campo. Si no es la de la app, ni un sinónimo, ni tiene regla de conversión, el
+# número no significa lo que diría el formulario y se retiene.
+
+# Grafías de la misma unidad, ya pasadas por `_canonizar` (sin espacios, ^ ni x; μ→u).
+_SINONIMOS = {
+    "k/ul": "103/ul", "thou/ul": "103/ul", "109/l": "103/ul", "103/mm3": "103/ul",
+    "m/ul": "106/ul", "mill/ul": "106/ul", "1012/l": "106/ul", "106/mm3": "106/ul",
+    "/mm3": "/ul", "1/ul": "/ul", "cells/ul": "/ul", "cel/ul": "/ul", "cells/mm3": "/ul",
+    "iu/l": "u/l", "ui/l": "u/l",
+    "miu/l": "uiu/ml", "mui/l": "uiu/ml", "uui/ml": "uiu/ml", "mu/l": "uiu/ml", "uu/ml": "uiu/ml",
+    "sec": "s", "seg": "s", "um3": "fl",
+    "mmo/l": "mmol/l", "mmolurea/l": "mmol/l",  # así las escribe el VetScan VS2
+    "10-2/l": "%",  # plaquetocrito de Horiba en unidades SI: 10⁻² L/L
+}
+# Unidades distintas con el mismo valor numérico (factor 1).
+_EQUIVALENTES = {"ug/l": "ng/ml", "mg/l": "ug/ml"}
+# Giga/tera por litro, grafía europea de los recuentos. Por par con la nativa: en minúsculas
+# «G/L» es indistinguible de los g/L de la hemoglobina.
+_RECUENTOS_SI = {("103/ul", "g/l"), ("106/ul", "t/l")}
+# Iones monovalentes: 1 mmol/L = 1 mEq/L. No vale para calcio ni magnesio.
+_MONOVALENTES = {"sodio", "potasio", "cloro", "tco2", "hco3", "exceso_base", "anion_gap"}
+
+
+def _canonizar(unidad: str) -> str:
+    # NFKC convierte ⁶→6 y µ→μ; «x10⁶», «10^6», «10*6» y «10e6» acaban todos en «106».
+    texto = unicodedata.normalize("NFKC", unidad).lower().replace("μ", "u").replace("mcg", "ug").replace("−", "-")
+    texto = texto.replace("\\", "/")  # el VetScan VS2 transmite «mmo\\L» (manual, § 11.1)
+    texto = re.sub(r"[\s^*x×]", "", texto).replace("10e", "10")
+    return _SINONIMOS.get(texto, texto)
+
+
+@lru_cache(maxsize=1)
+def _unidades_nativas() -> dict[str, str]:
+    ruta = RAIZ_REPO / "data" / "valores_referencia.json"
+    rangos = json.loads(ruta.read_text(encoding="utf-8"))["canino"]
+    return {clave: rango.get("unidad", "") for clave, rango in rangos.items()}
+
+
+def _es_unidad_nativa(clave: str, canonica: str) -> bool:
+    nativa = _canonizar(_unidades_nativas().get(clave, ""))
+    if not nativa or not canonica:
+        return True  # adimensional (pH, densidad, UPC) o sin unidad que contrastar
+    if (canonica == "mmol/l" and clave in _MONOVALENTES) or (nativa, canonica) in _RECUENTOS_SI:
+        return True
+    return _EQUIVALENTES.get(canonica, canonica) == _EQUIVALENTES.get(nativa, nativa)
+
+
+def normalizar_a_nativa(
+    clave: str, clave_conv: str | None, valor: float, unidad: str
+) -> tuple[float, str]:
+    """Devuelve (valor en la unidad de la app, motivo para retenerlo o "")."""
+    if clave in CLAVES_POR_CAMPO:
+        return valor, ""
+    canonica = _canonizar(unidad)
+    factor = _factor(clave, clave_conv, canonica)
+    if factor is None:
+        return valor, "" if _es_unidad_nativa(clave, canonica) else "unidad no reconocida"
+    convertido = round(factor(valor), 4)
+    if valor and convertido == valor:
+        # Las reglas heredadas del PDF dejan el valor igual si «no parece» estar en esa unidad
+        # (WBC 80 /μL, Hct 45 L/L). Con unidad declarada eso es una contradicción: 80/μL es una
+        # leucopenia extrema, e importarla como 80 x10³/μL la convertiría en leucocitosis.
+        return valor, "valor incoherente con su unidad"
+    return convertido, ""
 
 
 # --- Parseo de valores ---
 
-_NUMERO = re.compile(r"[<>≤≥]?\s*(-?\d+(?:[.,]\d+)?)")
+# La cola impide leer sólo el principio de «1:128», «10-20» o «1,234.5».
+_NUMERO = re.compile(r"(?:[<>]=?|[≤≥])?\s*(-?\d+(?:[.,]\d+)?)(?![\d.,:/-])")
+_LIMITE = re.compile(r"\s*([<>≤≥])")
+
+
+def extraer_calificador(valor: str, bandera: str | None = None) -> str:
+    """"<" o ">" si el resultado es un límite de medición, venga en el valor («>700») o en la
+    bandera (ASTM R-7 y HL7 OBX-8 usan «<» y «>» para «fuera de la escala del instrumento»)."""
+    m = _LIMITE.match(valor) or _LIMITE.fullmatch(bandera or "")
+    return {"≤": "<", "≥": ">"}.get(m.group(1), m.group(1)) if m else ""
 
 
 def parsear_valor_numerico(valor: str) -> float | None:
@@ -200,8 +291,9 @@ def _indice(fabricante: str | None) -> dict[str, dict]:
 
 # --- Mapeo ---
 
-def mapear_observacion(obs, indice: dict[str, dict]) -> ValorAnalito | None:
-    """Mapea una observación cruda a un ValorAnalito canónico, o None si no se reconoce."""
+def mapear_observacion(obs, indice: dict[str, dict]) -> ValorAnalito | ValorRetenido | None:
+    """Mapea una observación cruda a un ValorAnalito canónico; None si no se reconoce, o un
+    ValorRetenido si se reconoce pero su magnitud no es segura."""
     entrada = indice.get(obs.codigo_prueba.strip().upper())
     if not entrada:
         return None
@@ -225,12 +317,17 @@ def mapear_observacion(obs, indice: dict[str, dict]) -> ValorAnalito | None:
     unidad = obs.unidad or entrada.get("unidad_defecto", "")
     if clave in CLAVES_POR_CAMPO and _UNIDAD_POR_VOLUMEN.search(unidad):
         return None
-    convertido = convertir_unidad(clave, entrada.get("clave_conv"), num, unidad)
+    convertido, motivo = normalizar_a_nativa(clave, entrada.get("clave_conv"), num, unidad)
+    if motivo:
+        return ValorRetenido(
+            codigo_prueba=obs.codigo_prueba, valor=obs.valor, unidad=obs.unidad, motivo=motivo
+        )
     return ValorAnalito(
         clave=clave,
         valor=convertido,
         valor_original=obs.valor,
         unidad_original=obs.unidad,
+        calificador=extraer_calificador(obs.valor, obs.bandera),
     )
 
 
@@ -241,7 +338,9 @@ def _derivar_porcentajes(analitos: dict[str, ValorAnalito]) -> None:
     """
     def _num(clave: str) -> float | None:
         va = analitos.get(clave)
-        return va.valor if va and isinstance(va.valor, (int, float)) else None
+        if va is None or va.calificador:  # un límite (">200") no da un porcentaje real
+            return None
+        return va.valor if isinstance(va.valor, (int, float)) else None
 
     wbc = _num("wbc")
     if wbc and wbc > 0:
@@ -265,11 +364,15 @@ def mapear_resultado(res: ResultadoAnalizador) -> ResultadoMapeado:
     indice = _indice(res.fabricante)
     analitos: dict[str, ValorAnalito] = {}
     no_mapeados: list[str] = []
+    retenidos: list[ValorRetenido] = []
 
     for obs in res.observaciones:
         va = mapear_observacion(obs, indice)
         if va is None:
             no_mapeados.append(obs.codigo_prueba)
+            continue
+        if isinstance(va, ValorRetenido):
+            retenidos.append(va)
             continue
         if va.clave not in analitos:  # primer match gana, como en el PDF
             analitos[va.clave] = va
@@ -283,4 +386,5 @@ def mapear_resultado(res: ResultadoAnalizador) -> ResultadoMapeado:
         analitos=analitos,
         paciente=res.pistas_paciente,
         no_mapeados=no_mapeados,
+        retenidos=retenidos,
     )

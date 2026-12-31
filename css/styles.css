@@ -1161,6 +1161,20 @@ footer {
     opacity: 0.7;
 }
 
+.lab-retenidos {
+    margin: var(--space-2) 0 0;
+    padding-left: var(--space-4);
+    font-size: var(--fs-xs);
+    color: var(--text-3);
+}
+
+.fila-campo .aviso-limite {
+    display: block;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--text-accent);
+}
+
 /* Destello transitorio de los campos rellenados por importación */
 .campo-importado {
     animation: destello-importado 2.5s ease-out;

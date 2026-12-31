@@ -26,6 +26,9 @@ class Instrumento(BaseModel):
     # Serie (ASTM, Abaxis/Horiba)
     serie_puerto: str = "/dev/ttyUSB0"
     baudios: int = 9600
+    bits_datos: int = Field(default=8, ge=7, le=8)
+    paridad: Literal["N", "E", "O"] = "N"  # ninguna | par (even) | impar (odd)
+    bits_parada: int = Field(default=1, ge=1, le=2)
 
 
 class BridgeConfig(BaseSettings):
@@ -50,6 +53,9 @@ class BridgeConfig(BaseSettings):
     serie_habilitado: bool = Field(default=False)
     serie_puerto: str = Field(default="/dev/ttyUSB0")
     serie_baudios: int = Field(default=9600)
+    serie_bits_datos: int = Field(default=8, ge=7, le=8)
+    serie_paridad: Literal["N", "E", "O"] = Field(default="N")
+    serie_bits_parada: int = Field(default=1, ge=1, le=2)
 
     def resolver_instrumentos(self) -> list[Instrumento]:
         """Lista efectiva de equipos: `instrumentos` si se declaró, o los construidos desde los
@@ -75,6 +81,9 @@ class BridgeConfig(BaseSettings):
                     instrumento_id=self.instrumento_id,
                     serie_puerto=self.serie_puerto,
                     baudios=self.serie_baudios,
+                    bits_datos=self.serie_bits_datos,
+                    paridad=self.serie_paridad,
+                    bits_parada=self.serie_bits_parada,
                 )
             )
         return lista

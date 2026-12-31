@@ -16,6 +16,26 @@ export interface PacienteInyectable {
 
 interface OpcionesInyeccion {
   resaltar?: boolean; // marca los campos rellenados con un destello transitorio
+  limites?: Record<string, string>; // clave → lo informado, si fue un límite («>700 mg/dL»)
+}
+
+const CLASE_AVISO_LIMITE = 'aviso-limite';
+
+export function quitarAvisoLimite(el: Element): void {
+  el.closest('.fila-campo')?.querySelector(`.${CLASE_AVISO_LIMITE}`)?.remove();
+}
+
+// Un <input type="number"> no admite «>700»: el campo lleva el límite y este aviso dice que no es
+// una cifra medida. Va dentro del <label> para que un lector de pantalla lo lea con el campo, y
+// dura hasta que alguien edita el valor.
+function avisarLimite(el: Element, informado: string): void {
+  const etiqueta = el.closest('.fila-campo')?.querySelector('label');
+  if (!etiqueta) return;
+  const aviso = document.createElement('span');
+  aviso.className = CLASE_AVISO_LIMITE;
+  aviso.textContent = `Equipo: ${informado}`;
+  etiqueta.appendChild(aviso);
+  el.addEventListener('input', () => aviso.remove(), { once: true });
 }
 
 function resaltarCampo(el: HTMLElement): void {
@@ -36,6 +56,7 @@ export function aplicarValoresAFormulario(
     if (!el) continue;
     // Un valor importado a un panel en estado vacío quedaría escondido tras la zona de arrastre.
     revelarPanelDeCampo(el);
+    quitarAvisoLimite(el);
     const valorCadena = String(value);
     if (el.tagName === 'SELECT') {
       const select = el as HTMLSelectElement;
@@ -47,6 +68,8 @@ export function aplicarValoresAFormulario(
     } else {
       el.value = valorCadena;
       contador++;
+      const informado = opciones.limites?.[campo];
+      if (informado) avisarLimite(el, informado);
       if (opciones.resaltar) resaltarCampo(el);
     }
   }

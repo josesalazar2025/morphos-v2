@@ -1,5 +1,5 @@
 {
-  "_comentario": "Abaxis VetScan VS2 (química). Códigos de rotor tal como los imprime el equipo. Verifica con una corrida real (revisa los no_mapeados de la ingesta) y ajusta aquí. Sobrescribe/confirma generico.json.",
+  "_comentario": "Abaxis VetScan VS2 (química). Códigos de rotor y unidades «Common Units» (las de fábrica) según el manual del VS2, tablas C-1 y C-2; el equipo permite cambiar la unidad de cada analito. Verifica con una corrida real (revisa los no_mapeados de la ingesta) y ajusta aquí. Sobrescribe/confirma generico.json.",
 
   "alb": { "codigos": ["ALB"], "unidad_defecto": "g/dL" },
   "fal": { "codigos": ["ALP", "ALKP"], "unidad_defecto": "U/L" },
@@ -12,10 +12,10 @@
   "fosf": { "codigos": ["PHOS"], "unidad_defecto": "mg/dL" },
   "creat": { "codigos": ["CRE"], "unidad_defecto": "mg/dL" },
   "gluc": { "codigos": ["GLU"], "unidad_defecto": "mg/dL" },
-  "potasio": { "codigos": ["K+", "K"], "unidad_defecto": "mEq/L" },
-  "sodio": { "codigos": ["NA+", "NA"], "unidad_defecto": "mEq/L" },
-  "cloro": { "codigos": ["CL-", "CL"], "unidad_defecto": "mEq/L" },
-  "tco2": { "codigos": ["TCO2"], "unidad_defecto": "mEq/L" },
+  "potasio": { "codigos": ["K+", "K"], "unidad_defecto": "mmol/L" },
+  "sodio": { "codigos": ["NA+", "NA"], "unidad_defecto": "mmol/L" },
+  "cloro": { "codigos": ["CL-", "CL"], "unidad_defecto": "mmol/L" },
+  "tco2": { "codigos": ["TCO2"], "unidad_defecto": "mmol/L" },
   "prot": { "codigos": ["TP"], "unidad_defecto": "g/dL" },
   "glob": { "codigos": ["GLOB"], "unidad_defecto": "g/dL" },
   "ggt": { "codigos": ["GGT"], "unidad_defecto": "U/L" },
@@ -24,5 +24,7 @@
   "magnesio": { "codigos": ["MG"], "unidad_defecto": "mg/dL" },
   "ac_urico": { "codigos": ["UA"], "unidad_defecto": "mg/dL" },
   "ck": { "codigos": ["CK"], "unidad_defecto": "U/L" },
-  "lipasa": { "codigos": ["LIPA", "LIP"], "unidad_defecto": "U/L" }
+  "lipasa": { "codigos": ["LIPA", "LIP"], "unidad_defecto": "U/L" },
+  "acidos_bil": { "codigos": ["BA"], "unidad_defecto": "umol/L" },
+  "t4_total": { "codigos": ["T4"], "unidad_defecto": "ug/dL" }
 }

@@ -30,6 +30,10 @@ from ..security.rate_limit import limiter
 
 router = APIRouter()
 
+# Serializa «leer lo fusionado + escribirlo»: dos ingestas simultáneas de la misma muestra podrían
+# acabar guardando la versión que aún no tenía la otra.
+_candado_persistencia = asyncio.Lock()
+
 
 @router.post("/lab/ingesta", response_model=RespuestaIngesta)
 @limiter.limit(obtener_config().limite_lab_ingesta)
@@ -44,16 +48,20 @@ async def post_ingesta(
     if obtener_config().lab_persistir:
         # A un hilo como el resto de SQLite: el analizador manda en ráfaga
         # (`limite_lab_ingesta` = 120/minute) y esto corre por cada muestra.
-        await asyncio.to_thread(
-            db.guardar_resultado_lab,
-            mapeado.muestra_id.strip().lower(),
-            mapeado.momento.isoformat(),
-            mapeado.model_dump_json(),
-        )
+        async with _candado_persistencia:
+            fusionado = almacen.obtener(mapeado.muestra_id, tenant) or mapeado
+            await asyncio.to_thread(
+                db.guardar_resultado_lab,
+                tenant,
+                fusionado.muestra_id,
+                fusionado.momento.isoformat(),
+                fusionado.model_dump_json(),
+            )
     return RespuestaIngesta(
         muestra_id=mapeado.muestra_id,
         analitos_mapeados=len(mapeado.analitos),
         no_mapeados=mapeado.no_mapeados,
+        retenidos=mapeado.retenidos,
     )
 
 

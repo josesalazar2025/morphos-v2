@@ -1,6 +1,7 @@
 """Supervisor del puente: arranca los transportes configurados y reenvía lo que llega.
 
-Flujo por trama:  transporte → parser (HL7/ASTM) → normalizador → reenviador (HTTPS).
+Flujo por trama:  transporte → parser (HL7/ASTM) → normalizador → spool en disco. El reenviador
+vacía el spool hacia Morphos (HTTPS) por su cuenta, sin hacer esperar al equipo.
 """
 
 from __future__ import annotations
@@ -10,6 +11,7 @@ import logging
 
 from .adaptadores.registro import obtener_parser
 from .config import BridgeConfig, Instrumento
+from .modelo import Resultado
 from .normalizador import normalizar
 from .reenviador import Reenviador
 from .transporte.mllp import servir_mllp
@@ -19,37 +21,34 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname
 log = logging.getLogger("bridge")
 
 
-async def _redrenar_periodico(reenviador: Reenviador, intervalo: int) -> None:
-    """Reintenta el spool pendiente cada `intervalo` s (por si Morphos estuvo caído)."""
-    while True:
-        await asyncio.sleep(intervalo)
-        try:
-            await reenviador.drenar_spool()
-        except Exception:  # noqa: BLE001
-            log.exception("fallo re-drenando spool")
-
-
-async def _procesar(resultados, reenviador: Reenviador) -> None:
+def _procesar(resultados: list[Resultado], reenviador: Reenviador) -> bool:
+    """Deja los resultados a salvo en disco; el envío va aparte. True si se guardó alguno."""
+    guardados = 0
     for res in resultados:
         limpio = normalizar(res)
         if limpio is None:
             log.warning("resultado descartado (sin datos útiles)")
             continue
-        await reenviador.enviar(limpio)
+        if limpio.muestra_id:
+            reenviador.encolar(limpio)
+        else:
+            reenviador.apartar_sin_muestra(limpio)
+        guardados += 1
+    return guardados > 0
 
 
 def _tarea_instrumento(inst: Instrumento, reenviador: Reenviador):
     """Construye la corrutina de transporte para un equipo, con su parser por fabricante."""
     parser = obtener_parser(inst.fabricante, inst.transporte)
 
-    async def _al_recibir(trama: str) -> None:
-        await _procesar(parser(trama, inst.instrumento_id), reenviador)
+    def _al_recibir(trama: str) -> bool:
+        return _procesar(parser(trama, inst.instrumento_id), reenviador)
 
     if inst.transporte == "mllp":
         log.info("equipo %s (%s) → MLLP %s:%s", inst.instrumento_id, inst.fabricante or "genérico", inst.host, inst.puerto)
         return servir_mllp(inst.host, inst.puerto, _al_recibir)
     log.info("equipo %s (%s) → serie %s @ %s", inst.instrumento_id, inst.fabricante or "genérico", inst.serie_puerto, inst.baudios)
-    return servir_serie(inst.serie_puerto, inst.baudios, _al_recibir)
+    return servir_serie(inst, _al_recibir)
 
 
 async def ejecutar(cfg: BridgeConfig | None = None) -> None:
@@ -65,10 +64,9 @@ async def ejecutar(cfg: BridgeConfig | None = None) -> None:
         )
 
     reenviador = Reenviador(cfg.morphos_url, cfg.api_key, cfg.spool_dir, cfg.verify_tls)
-    await reenviador.drenar_spool()  # reintenta lo que quedó pendiente de una ejecución previa
 
     tareas = [_tarea_instrumento(inst, reenviador) for inst in instrumentos]
-    tareas.append(_redrenar_periodico(reenviador, cfg.spool_reintento_s))
+    tareas.append(reenviador.servir(cfg.spool_reintento_s))
     log.info("puente en marcha con %d equipo(s) → %s", len(instrumentos), cfg.morphos_url)
     try:
         await asyncio.gather(*tareas)

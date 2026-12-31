@@ -183,3 +183,151 @@ def test_la_regla_de_volumen_no_toca_otros_recuentos():
     res = mapeo.mapear_resultado(_resultado([_obs("PLT", "250000", "/uL")]))
 
     assert res.analitos["plt"].valor == 250
+
+
+# --- Unidades declaradas por el equipo ---
+
+@pytest.mark.parametrize(
+    "codigo, valor, unidad, clave, esperado",
+    [
+        ("WBC", "8.5", "10*3/uL", "wbc", 8.5),  # UCUM, la grafía de HL7
+        ("WBC", "8.5", "x10³/µL", "wbc", 8.5),
+        ("WBC", "8.5", "10^9/L", "wbc", 8.5),
+        ("WBC", "8.5", "G/L", "wbc", 8.5),
+        ("WBC", "8500", "cells/uL", "wbc", 8.5),
+        ("RBC", "6.1", "10E6/uL", "rbc", 6.1),
+        ("HGB", "150", "G/L", "hgb", 15.0),
+        ("NA", "145", "mmol/L", "sodio", 145.0),
+        ("ALT", "50", "IU/L", "alt", 50.0),
+        ("CRP", "12", "ug/mL", "crp", 12.0),
+    ],
+)
+def test_reconoce_las_grafias_de_la_misma_unidad(codigo, valor, unidad, clave, esperado):
+    m = mapeo.mapear_resultado(_resultado([_obs(codigo, valor, unidad)]))
+    assert m.retenidos == []
+    assert m.analitos[clave].valor == esperado
+
+
+@pytest.mark.parametrize(
+    "codigo, valor, unidad",
+    [
+        ("CREA", "1.2", "banana"),
+        ("CRP", "1.2", "mg/dL"),  # 12 mg/L
+        ("WBC", "80", "/uL"),  # leucopenia extrema: como 80 x10³/μL sería leucocitosis
+        ("HCT", "45", "L/L"),
+    ],
+)
+def test_una_magnitud_dudosa_se_retiene_y_no_se_importa(codigo, valor, unidad):
+    m = mapeo.mapear_resultado(_resultado([_obs(codigo, valor, unidad)]))
+    assert m.analitos == {} and m.no_mapeados == []
+    assert [(r.codigo_prueba, r.valor, r.unidad) for r in m.retenidos] == [(codigo, valor, unidad)]
+
+
+def test_toda_unidad_por_defecto_es_utilizable():
+    """Una `unidad_defecto` mal escrita en las tablas retendría siempre ese analito."""
+    for fabricante in (None, "abaxis", "horiba", "bionote"):
+        for codigo, e in mapeo._indice(fabricante).items():
+            if e["clave"] in mapeo.CLAVES_SEMICUANTITATIVAS:
+                continue
+            _, motivo = mapeo.normalizar_a_nativa(e["clave"], e["clave_conv"], 5000.0, e["unidad_defecto"])
+            assert motivo == "", (fabricante, codigo, e)
+
+
+# --- Límites de medición ---
+
+@pytest.mark.parametrize(
+    "valor, bandera, esperado",
+    [(">700", None, ">"), ("<= 5", None, "<"), ("≥5", None, ">"), ("700", ">", ">"), ("90", "H", ""), ("90", None, "")],
+)
+def test_calificador(valor, bandera, esperado):
+    assert mapeo.extraer_calificador(valor, bandera) == esperado
+
+
+def test_un_limite_conserva_el_signo_y_no_deriva_porcentajes():
+    m = mapeo.mapear_resultado(_resultado([_obs("WBC", ">200", "10^3/uL"), _obs("NEU#", "150", "10^3/uL")]))
+    assert (m.analitos["wbc"].valor, m.analitos["wbc"].calificador) == (200.0, ">")
+    assert "neutro" not in m.analitos
+
+
+@pytest.mark.parametrize("valor", ["1:128", "10-20", "1,234.5"])
+def test_no_lee_solo_el_principio_de_un_valor_compuesto(valor):
+    assert mapeo.parsear_valor_numerico(valor) is None
+
+
+# --- Equipos piloto: unidades de su documentación ---
+
+@pytest.mark.parametrize(
+    "codigo, clave, comun, si, unidad_si",
+    [
+        ("ALB", "alb", 6.5, "65", "g/L"),
+        ("TP", "prot", 14.0, "140", "g/L"),
+        ("GLOB", "glob", 11.0, "110", "g/L"),
+        ("BUN", "bun", 180.0, "64.3", "mmol urea/L"),
+        ("CA", "calc", 16.0, "4.0", "mmo\\L"),  # la barra invertida es del propio equipo
+        ("CHOL", "colest", 520.0, "13.5", "mmol/L"),
+        ("CRE", "creat", 20.0, "1768", "umol/L"),
+        ("GLU", "gluc", 700.0, "38.9", "mmol/L"),
+        ("MG", "magnesio", 8.0, "3.29", "mmol/L"),
+        ("PHOS", "fosf", 20.0, "6.46", "mmol/L"),
+        ("T4", "t4_total", 8.0, "103", "nmol/L"),
+        ("TBIL", "bili", 30.0, "513", "umol/L"),
+        ("UA", "ac_urico", 25.0, "1488", "umol/L"),
+    ],
+)
+def test_vetscan_vs2_tabla_c2(codigo, clave, comun, si, unidad_si):
+    """Manual del VS2, tabla C-2: el mismo límite superior en unidades comunes y SI. Comprueba los
+    factores contra el fabricante. Sin unidad se asumen las comunes, que son las de fábrica."""
+    en_si = mapeo.mapear_resultado(_resultado([_obs(codigo, si, unidad_si)], fabricante="abaxis"))
+    assert en_si.analitos[clave].valor == pytest.approx(comun, rel=0.01)
+    sin_unidad = mapeo.mapear_resultado(_resultado([_obs(codigo, str(comun))], fabricante="abaxis"))
+    assert sin_unidad.analitos[clave].valor == comun
+
+
+@pytest.mark.parametrize(
+    "codigo, clave, estandar, mmol, internacional, esperado",
+    [
+        # Manual ABX Micros ES60, tabla 6-1 («Standard» es el de fábrica).
+        ("WBC", "wbc", ("8.5", "10³/mm³"), ("8.5", "10⁹/L"), ("8.5", "10⁹/L"), 8.5),
+        ("GRA#", "neutro_abs", ("5", "10³/mm³"), ("5", "10⁹/L"), ("5", "10⁹/L"), 5.0),
+        ("RBC", "rbc", ("7", "10⁶/mm³"), ("7", "10¹²/L"), ("7", "10¹²/L"), 7.0),
+        ("HGB", "hgb", ("15", "g/dL"), ("9.31", "mmol/L"), ("150", "g/L"), 15.0),
+        ("HCT", "hct", ("45", "%"), ("0.45", "l/L"), ("0.45", "l/L"), 45.0),
+        ("MCV", "vcm", ("66", "µm³"), ("66", "fl"), ("66", "fl"), 66.0),
+        ("MCH", "hcm", ("24", "pg"), ("1.49", "fmol"), ("24", "pg"), 24.0),
+        ("MCHC", "chcm", ("34", "g/dL"), ("21.1", "mmol/L"), ("340", "g/L"), 34.0),
+        ("PLT", "plt", ("300", "10³/mm³"), ("300", "10⁹/L"), ("300", "10⁹/L"), 300.0),
+        ("PCT", "pct", ("0.3", "%"), ("0.3", "10⁻²/L"), ("0.3", "10⁻²/L"), 0.3),
+    ],
+)
+def test_horiba_sistemas_de_unidades(codigo, clave, estandar, mmol, internacional, esperado):
+    for valor, unidad in (estandar, mmol, internacional):
+        m = mapeo.mapear_resultado(_resultado([_obs(codigo, valor, unidad)], fabricante="horiba"))
+        assert m.analitos[clave].valor == pytest.approx(esperado, rel=0.01), unidad
+
+
+@pytest.mark.parametrize(
+    "codigo, clave, valor, unidad, esperado",
+    [
+        ("D-DIMER", "ddimeros", "0.3", "ug/ml", 300.0),
+        ("SAA", "saa", "10", "ug/ml", 10.0),
+        ("CRP", "crp", "20", "mg/L", 20.0),
+        ("CPL", "pli", "200", "ng/ml", 200.0),
+        ("CORTISOL", "cortisol_bas", "3", "ug/dl", 3.0),
+        ("T4", "t4_total", "2", "ug/dl", 2.0),
+        ("CTSH", "tsh", "0.5", "ng/ml", 0.5),
+        ("P4", "progesterona", "5", "ng/mL", 5.0),
+        ("NT-PROBNP", "nt_probnp", "900", "pmol/L", 900.0),
+        ("TNI", "ctni", "0.1", "ng/ml", 0.1),
+        ("SDMA", "sdma", "14", "ug/dL", 14.0),
+    ],
+)
+def test_vcheck_unidades_del_catalogo(codigo, clave, valor, unidad, esperado):
+    """Catálogo Vcheck EN rev. 9.1. Con la unidad escrita y sin ella tiene que dar lo mismo."""
+    for u in (unidad, ""):
+        m = mapeo.mapear_resultado(_resultado([_obs(codigo, valor, u)], fabricante="bionote"))
+        assert m.analitos[clave].valor == pytest.approx(esperado)
+
+
+def test_enzimas_en_microkatal():
+    m = mapeo.mapear_resultado(_resultado([_obs("ALT", "1.5", "ukat/L")], fabricante="abaxis"))
+    assert m.analitos["alt"].valor == 90.0

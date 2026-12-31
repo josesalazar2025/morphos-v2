@@ -5,6 +5,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { aplicarValoresAFormulario, aplicarPacienteAFormulario } from '../src/form-inject.js';
+import { inicializarImportLab } from '../src/lab-import.js';
 
 function montarFormulario(): void {
   document.body.innerHTML = `
@@ -65,5 +66,52 @@ describe('aplicarPacienteAFormulario', () => {
     expect((document.getElementById('pt-raza') as HTMLInputElement).value).toBe('Labrador');
     expect((document.getElementById('pt-sexo') as HTMLSelectElement).value).toBe('Macho');
     expect((document.getElementById('pt-edad') as HTMLInputElement).value).toBe('3');
+  });
+});
+
+describe('importación desde el analizador', () => {
+  const importar = async (respuesta: object): Promise<void> => {
+    document.body.innerHTML = `
+      <div class="fila-campo"><label for="g">Glucosa</label><input id="g" name="gluc" type="number"></div>
+      <input id="lab-muestra-id" value="S-1"><button id="btn-importar-lab"></button>
+      <ul id="lab-retenidos" hidden></ul>`;
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ status: 200, json: () => Promise.resolve(respuesta) }));
+    inicializarImportLab(() => {});
+    document.getElementById('btn-importar-lab')!.click();
+    await vi.waitFor(() => expect(document.getElementById('pdf-toast')).not.toBeNull());
+    vi.unstubAllGlobals();
+  };
+  const base = { muestra_id: 'S-1', instrumento_id: 'q', momento: '', no_mapeados: [] };
+  const aviso = (): string | undefined => document.querySelector('.aviso-limite')?.textContent ?? undefined;
+
+  it('un límite se avisa junto al campo hasta que se edita', async () => {
+    await importar({
+      ...base,
+      analitos: { gluc: { clave: 'gluc', valor: 700, calificador: '>', valor_original: '700', unidad_original: 'mg/dL' } },
+    });
+    const campo = document.querySelector<HTMLInputElement>('[name="gluc"]')!;
+    expect(campo.value).toBe('700');
+    expect(aviso()).toBe('Equipo: >700 mg/dL');
+    campo.dispatchEvent(new Event('input'));
+    expect(aviso()).toBeUndefined();
+  });
+
+  it('otra importación retira el aviso anterior', async () => {
+    await importar({ ...base, analitos: { gluc: { clave: 'gluc', valor: 700, calificador: '>', valor_original: '>700' } } });
+    expect(aviso()).toBe('Equipo: >700');
+    aplicarValoresAFormulario({ gluc: 90 }, () => {});
+    expect(aviso()).toBeUndefined();
+  });
+
+  it('lista lo retenido como texto, sin interpretar HTML', async () => {
+    await importar({
+      ...base,
+      analitos: {},
+      retenidos: [{ codigo_prueba: 'MG', valor: '0.8', unidad: '<img src=x>', motivo: 'unidad no reconocida' }],
+    });
+    const lista = document.getElementById('lab-retenidos')!;
+    expect(lista.hidden).toBe(false);
+    expect(lista.textContent).toContain('MG: 0.8 <img src=x> — no importado');
+    expect(lista.querySelector('img')).toBeNull();
   });
 });

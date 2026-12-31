@@ -8,6 +8,7 @@ import { llamarIA, inicializarConfigBackend } from './ia.js';
 import { inicializarParserPdf } from './pdf-parser.js';
 import { inicializarPanelesVacios } from './panel-vacio.js';
 import { inicializarImportLab } from './lab-import.js';
+import { quitarAvisoLimite } from './form-inject.js';
 import { verificarAuth, abrirModalAuth } from './auth.js';
 import { abrirModalPapers, inicializarModalPapers } from './papers.js';
 import { elId } from './dom.js';
@@ -211,6 +212,7 @@ document.addEventListener('click', (e) => {
     } else {
       el.value = '';
       el.classList.remove('alto', 'bajo', 'max-chars');
+      quitarAvisoLimite(el);
       const span = el.previousElementSibling;
       if (span?.classList.contains('estado-campo')) {
         span.textContent = '';

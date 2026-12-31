@@ -1,8 +1,11 @@
 """Transporte MLLP (Minimal Lower Layer Protocol) para HL7 v2 sobre TCP.
 
 Enmarcado: <VT> mensaje <FS><CR>. Escucha en un puerto (el analizador Bionote se configura
-para enviar aquí) y entrega cada mensaje HL7 como str. Responde un ACK (MSH+MSA) porque
-muchos analizadores esperan confirmación antes de enviar el siguiente mensaje.
+para enviar aquí) y entrega cada mensaje HL7 como str. Contesta con el código real:
+
+  AA = guardado en disco (llegará a Morphos aunque ahora no haya red)
+  AE = no se pudo guardar: el equipo debe conservarlo y reenviar
+  AR = el mensaje no contiene resultados utilizables: reenviarlo no serviría
 """
 
 from __future__ import annotations
@@ -10,7 +13,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from datetime import datetime, timezone
-from typing import Awaitable, Callable
+from typing import Callable
 
 log = logging.getLogger("bridge.mllp")
 
@@ -19,7 +22,7 @@ FS = 0x1C  # end block
 CR = 0x0D
 
 
-def _ack(mensaje: str) -> bytes:
+def _ack(mensaje: str, codigo: str) -> bytes:
     """Construye un ACK HL7 mínimo a partir de la cabecera MSH del mensaje recibido."""
     control = ""
     campos_msh = mensaje.split("\r", 1)[0].split("|")
@@ -27,12 +30,12 @@ def _ack(mensaje: str) -> bytes:
         control = campos_msh[9]
     ts = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     msh = f"MSH|^~\\&|Morphos|Bridge|||{ts}||ACK|{control}|P|2.6"
-    msa = f"MSA|AA|{control}"
+    msa = f"MSA|{codigo}|{control}"
     cuerpo = (msh + "\r" + msa + "\r").encode("utf-8")
     return bytes([VT]) + cuerpo + bytes([FS, CR])
 
 
-async def servir_mllp(host: str, puerto: int, al_recibir: Callable[[str], Awaitable[None]]) -> None:
+async def servir_mllp(host: str, puerto: int, al_recibir: Callable[[str], bool]) -> None:
     async def _cliente(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         par = writer.get_extra_info("peername")
         log.info("conexión MLLP de %s", par)
@@ -51,10 +54,11 @@ async def servir_mllp(host: str, puerto: int, al_recibir: Callable[[str], Awaita
                     mensaje = bytes(buffer[inicio + 1 : fin]).decode("utf-8", "replace")
                     del buffer[: fin + 2]  # descarta hasta FS+CR
                     try:
-                        await al_recibir(mensaje)
+                        codigo = "AA" if al_recibir(mensaje) else "AR"
                     except Exception:  # noqa: BLE001 — no tumbar la conexión por un mensaje malo
                         log.exception("fallo procesando mensaje MLLP")
-                    writer.write(_ack(mensaje))
+                        codigo = "AE"
+                    writer.write(_ack(mensaje, codigo))
                     await writer.drain()
         finally:
             writer.close()
