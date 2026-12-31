@@ -2,7 +2,8 @@
 
 Acota longitudes al contrato del backend (muestra_id ≤128, codigo_prueba ≤64, valor ≤128),
 recorta espacios y descarta observaciones sin código o sin valor. Devuelve el Resultado
-saneado o None si no queda nada útil.
+saneado o None si no queda nada útil. No juzga el ID de muestra: un resultado sin él tiene datos
+válidos y lo aparta `main._procesar`.
 """
 
 from __future__ import annotations
@@ -15,8 +16,6 @@ from .modelo import Resultado
 def normalizar(res: Resultado) -> Optional[Resultado]:
     res.muestra_id = res.muestra_id.strip()[:128]
     res.instrumento_id = res.instrumento_id.strip()[:64] or "desconocido"
-    if not res.muestra_id:
-        return None
 
     limpias = []
     for o in res.observaciones:

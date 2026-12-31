@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import logging
 import secrets
 import sqlite3
@@ -52,7 +53,8 @@ CREATE TABLE IF NOT EXISTS intentos_login (
     momento DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 -- Persistencia OPCIONAL de resultados de analizador (sólo con lab_persistir=true; útil sólo
--- con volumen persistente). Clave = muestra_id normalizada; último gana (INSERT OR REPLACE).
+-- con volumen persistente). Clave = JSON [clínica, muestra]; cada fila es la
+-- muestra ya fusionada, así que la última escritura contiene a las anteriores.
 CREATE TABLE IF NOT EXISTS resultados_lab (
     muestra_id TEXT PRIMARY KEY,
     momento DATETIME,
@@ -368,19 +370,24 @@ def limpiar_intentos(email: str) -> None:
 
 # --- Persistencia opcional de resultados de laboratorio ---
 
-def guardar_resultado_lab(muestra_id: str, momento: str, payload_json: str) -> None:
+def guardar_resultado_lab(tenant: str, muestra_id: str, momento: str, payload_json: str) -> None:
+    # La clínica va dentro de la PRIMARY KEY (JSON, sin ambigüedad de separador) para que dos
+    # clínicas con el mismo ID no se pisen, sin migrar la tabla.
+    clave = json.dumps([tenant, muestra_id.strip().lower()], ensure_ascii=False)
     with _conexion() as con:
         con.execute(
             "INSERT OR REPLACE INTO resultados_lab (muestra_id, momento, payload_json) VALUES (?, ?, ?)",
-            (muestra_id, momento, payload_json),
+            (clave, momento, payload_json),
         )
 
 
 def cargar_resultados_lab(limite: int = 500) -> list[str]:
-    """Devuelve los payloads JSON más recientes, para recargar el almacén en proceso al arrancar."""
+    """Payloads JSON de las últimas 24 h (el TTL del almacén), del más antiguo al más nuevo: el
+    almacén se recarga en orden de llegada, igual que se llenó."""
     with _conexion() as con:
         cur = con.execute(
-            "SELECT payload_json FROM resultados_lab ORDER BY recibido_en DESC LIMIT ?",
+            "SELECT payload_json FROM resultados_lab WHERE recibido_en > datetime('now', '-1 day') "
+            "ORDER BY recibido_en DESC, rowid DESC LIMIT ?",
             (limite,),
         )
-        return [row["payload_json"] for row in cur.fetchall()]
+        return [row["payload_json"] for row in reversed(cur.fetchall())]

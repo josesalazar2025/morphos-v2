@@ -217,3 +217,9 @@ describe('parsearTextoPaciente', () => {
     expect(p).toMatchObject({ especie: 'Felino', sexo: 'Macho' });
   });
 });
+
+describe('conversión de unidades', () => {
+  it('CHCM en mmol/L usa el factor de la hemoglobina y no su inverso', () => {
+    expect(parsearTextoLab('CHCM....... 21,1 mmol/L').chcm).toBeCloseTo(34, 0);
+  });
+});

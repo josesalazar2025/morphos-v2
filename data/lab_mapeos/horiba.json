@@ -1,5 +1,5 @@
 {
-  "_comentario": "Scil/Horiba hematología (ABX Micros / scil Vet abc). Diferencial de 3 partes: GRA (granulocitos) ≈ neutrófilos; MID (células medias) se aproxima a monocitos. Verifica con una corrida real y ajusta.",
+  "_comentario": "Scil/Horiba hematología (ABX Micros / scil Vet abc). Diferencial de 3 partes: GRA (granulocitos) ≈ neutrófilos; MID (células medias) se aproxima a monocitos. Unidades del sistema «Standard», el de fábrica (manual ABX Micros ES60, tabla 6-1). Verifica con una corrida real y ajusta.",
 
   "wbc": { "codigos": ["WBC"], "unidad_defecto": "x10^3/uL" },
   "rbc": { "codigos": ["RBC"], "unidad_defecto": "x10^6/uL" },

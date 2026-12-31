@@ -1161,6 +1161,20 @@ footer {
     opacity: 0.7;
 }
 
+.lab-retenidos {
+    margin: var(--space-2) 0 0;
+    padding-left: var(--space-4);
+    font-size: var(--fs-xs);
+    color: var(--text-3);
+}
+
+.fila-campo .aviso-limite {
+    display: block;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--text-accent);
+}
+
 /* Destello transitorio de los campos rellenados por importación */
 .campo-importado {
     animation: destello-importado 2.5s ease-out;
@@ -1730,6 +1744,141 @@ footer {
     border-color: var(--border-2);
 }
 
+/*  INDICADOR DE ANALIZADORES  */
+.equipos {
+    position: relative;
+}
+
+.equipos[hidden] {
+    display: none;
+}
+
+.solo-lectores {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Con el texto, la cabecera saltaría a dos líneas por debajo de ~1700px: queda sólo el punto. */
+@media (max-width: 1699px) {
+    #equipos-resumen {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+.boton-equipos {
+    min-height: 32px;
+    padding: 5px 12px;
+    gap: var(--space-2);
+    background: transparent;
+    color: var(--header-text-action);
+    border-color: var(--border-1);
+}
+
+.equipos-punto {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #35B37E;
+}
+
+.equipos[data-estado="parcial"] .equipos-punto {
+    background: #E5A23B;
+}
+
+/* Hueco además de rojo: el estado no puede depender sólo del color. */
+.equipos[data-estado="caido"] .equipos-punto {
+    background: transparent;
+    border: 2px solid #E5574A;
+}
+
+.equipos-panel {
+    visibility: hidden;
+    opacity: 0;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 99;
+    width: min(340px, calc(100vw - 2 * var(--space-4)));
+    padding: var(--space-4);
+    background: var(--surface-1);
+    color: var(--text-2);
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius-md);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    transition: opacity var(--dur-fast), visibility var(--dur-fast);
+}
+
+.equipos.hacia-derecha .equipos-panel {
+    right: auto;
+    left: 0;
+}
+
+.equipos:hover .equipos-panel,
+.equipos:focus-within .equipos-panel,
+.equipos.abierto .equipos-panel {
+    visibility: visible;
+    opacity: 1;
+}
+
+.equipos-panel h3 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--fs-xs);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--text-accent);
+}
+
+.equipos-panel ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.equipos-panel ul + h3 {
+    margin-top: var(--space-4);
+}
+
+.equipos-panel li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-1) 0;
+}
+
+.equipos-panel strong,
+.equipos-panel li span {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.equipos-panel strong {
+    font-size: var(--fs-sm);
+    color: var(--text-1);
+}
+
+.equipos-panel li span {
+    font-size: var(--fs-xs);
+    color: var(--text-4);
+}
+
+.equipos-conectar {
+    flex-shrink: 0;
+    padding: 5px 12px;
+    font-size: var(--fs-sm);
+    background: var(--accent);
+    color: var(--text-on-accent);
+}
+
 .boton-lab svg {
     width: 14px;
     height: 14px;
@@ -2210,6 +2359,21 @@ main {
     .acciones-cabecera {
         margin-left: 0;
         align-self: center;
+    }
+
+    /* Anclado a la cabecera y no al botón, para que no se salga por la izquierda. */
+    header {
+        position: relative;
+    }
+
+    .equipos {
+        position: static;
+    }
+
+    .equipos .equipos-panel,
+    .equipos.hacia-derecha .equipos-panel {
+        left: auto;
+        right: var(--space-4);
     }
 
     /* En móvil los controles del analizador están en línea dentro del panel de paciente: el

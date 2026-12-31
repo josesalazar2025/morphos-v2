@@ -250,8 +250,8 @@ bridge/
   Abaxis/Horiba/Bionote reusen `transporte/serial.py` y difieran sólo en el parseo. Cada
   adaptador es un generador async que emite `ResultadoAnalizador`.
 - `reenviador.py` es el núcleo de fiabilidad: spool local para no perder nada cuando HF esté
-  brevemente inalcanzable; reintentos idempotentes vía `mensaje_id` de cliente (el almacén es
-  último-gana por `muestra_id` de todos modos).
+  brevemente inalcanzable; reintentos idempotentes vía `mensaje_id` de cliente (el almacén descarta
+  corridas idénticas y fusiona por clínica + `muestra_id`; por analito gana el `momento` más nuevo).
 - **Cada uno de Abaxis / Horiba / Bionote necesita su propio adaptador + validación en sitio
   contra el instrumento físico**, pero el esfuerzo difiere: Abaxis y Horiba (ASTM sobre
   serie) requieren confirmar parámetros serie — baud/paridad/framing — y el layout de

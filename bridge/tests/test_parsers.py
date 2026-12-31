@@ -64,3 +64,40 @@ def test_payload_serializable():
 
 def test_mensaje_no_hl7_devuelve_vacio():
     assert parsear_hl7("esto no es HL7") == []
+
+
+def test_dos_pacientes_en_un_mensaje_no_comparten_pistas():
+    astm = "\r".join([
+        "H|x", "P|1||1||Fido", "O|1|S-1", "R|1|^^^GLU|90", "P|2||2||Michi", "O|1|S-2", "R|1|^^^GLU|300",
+    ])
+    hl7 = "\r".join([
+        r"MSH|^~\&|V", "PID|1||1||Fido", "OBR|1||S-1", "OBX|1|NM|GLU||90",
+        "PID|2||2||Michi", "OBR|1||S-2", "OBX|1|NM|GLU||300",
+    ])
+    for resultados in (parsear_astm(astm), parsear_hl7(hl7)):
+        assert [(r.muestra_id, r.pistas_paciente.nombre_mascota) for r in resultados] == [
+            ("S-1", "Fido"), ("S-2", "Michi"),
+        ]
+
+
+def test_resultado_sin_orden_no_cuelga_del_paciente_anterior():
+    trama = "H|x\rP|1\rO|1|S-1\rR|1|^^^GLU|90\rP|2\rR|1|^^^ALT|500"
+    assert [o.codigo_prueba for r in parsear_astm(trama) for o in r.observaciones] == ["GLU"]
+
+
+def test_id_de_muestra_no_es_la_posicion_ni_el_nombre():
+    con_posicion = parsear_astm("P|1||1||Luna\rO|1|S-1^2^14\rR|1|^^^GLU|90")
+    sin_id = parsear_astm("P|1||1||Luna\rO|1|^^\rR|1|^^^GLU|90")
+    assert con_posicion[0].muestra_id == "S-1"
+    assert sin_id[0].muestra_id == ""
+
+
+def test_hl7_numerico_estructurado_conserva_el_comparador():
+    hl7 = "MSH|^~\\&|V\rOBR|1||S-1\rOBX|1|SN|GLU||>^700|mg/dL"
+    assert parsear_hl7(hl7)[0].observaciones[0].valor == ">700"
+
+
+def test_astm_usa_el_codigo_del_fabricante_y_no_el_loinc():
+    for campo in ("^^^WBC", "^^^WBC^6690-2", "6690-2^^^WBC", "WBC"):
+        r = parsear_astm(f"O|1|S-1\rR|1|{campo}|8.5|10^3/mm3")[0].observaciones[0]
+        assert (r.codigo_prueba, r.unidad) == ("WBC", "10^3/mm3")

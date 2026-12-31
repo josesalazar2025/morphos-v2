@@ -122,7 +122,7 @@ const CONVERSIONES_UNIDADES: Record<string, ConversionRegla[]> = {
   hct: [{ re: /\bL\/L\b/i, factor: (v) => (v < 1.5 ? v * 100 : v) }],
   chcm: [
     { re: /\bg\/L\b/i, factor: (v) => v / 10 },
-    { re: /\bmmol\/L\b/i, factor: (v) => v * 0.6206 },
+    { re: /\bmmol\/L\b/i, factor: (v) => v * 1.6113 }, // el de la hemoglobina; estuvo invertido
   ],
   pct: [{ re: /\bL\/L\b/i, factor: (v) => (v < 1.5 ? v * 100 : v) }],
   wbc: [{ re: /^[\s]*\/[μuµ]?[Ll]\b/, factor: (v) => (v > 100 ? v / 1000 : v) }],

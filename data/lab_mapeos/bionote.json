@@ -1,15 +1,17 @@
 {
-  "_comentario": "Bionote Vcheck V200 (inmunoensayos). Códigos OBX-3 del perfil PCD-01. unidad_defecto = unidad típica del equipo, para que la conversión a unidad nativa de la app se dispare aunque el mensaje omita la unidad (p. ej. T4 en ug/dL → nmol/L). Verifica con captura real.",
+  "_comentario": "Bionote Vcheck V200 (inmunoensayos). Códigos OBX-3 sin confirmar: se admiten también los nombres de producto del catálogo. Unidades según el catálogo Vcheck EN rev. 9.1. unidad_defecto = unidad típica del equipo, para que la conversión a unidad nativa de la app se dispare aunque el mensaje omita la unidad (p. ej. D-dímero en ug/mL → ng/mL). Verifica con captura real.",
 
-  "cortisol_bas": { "codigos": ["CORTISOL", "CORT"], "unidad_defecto": "ug/dL" },
+  "cortisol_bas": { "codigos": ["CORTISOL", "CORT", "CCORTISOL", "CANINE CORTISOL"], "unidad_defecto": "ug/dL" },
   "t4_total": { "codigos": ["T4", "TT4", "TOTAL T4"], "unidad_defecto": "ug/dL" },
-  "crp": { "codigos": ["CRP", "CCRP", "C-RP"], "unidad_defecto": "mg/L" },
-  "pli": { "codigos": ["CPL", "FPL", "PL", "VPL"], "unidad_defecto": "ug/L" },
-  "progesterona": { "codigos": ["PROG", "P4", "PROGESTERONE"], "unidad_defecto": "ng/mL" },
-  "nt_probnp": { "codigos": ["NT-PROBNP", "PROBNP", "BNP"], "unidad_defecto": "pmol/L" },
-  "tsh": { "codigos": ["TSH", "CTSH"], "unidad_defecto": "ng/mL" },
+  "crp": { "codigos": ["CRP", "CCRP", "C-RP", "CANINE CRP"], "unidad_defecto": "mg/L" },
+  "pli": { "codigos": ["CPL", "FPL", "PL", "VPL"], "unidad_defecto": "ng/mL" },
+  "progesterona": { "codigos": ["PROG", "P4", "PROGESTERONE", "CPROGESTERONE"], "unidad_defecto": "ng/mL" },
+  "nt_probnp": { "codigos": ["NT-PROBNP", "PROBNP", "BNP", "CANINE NT-PROBNP", "FELINE NT-PROBNP"], "unidad_defecto": "pmol/L" },
+  "tsh": { "codigos": ["TSH", "CTSH", "CANINE TSH"], "unidad_defecto": "ng/mL" },
   "fruc": { "codigos": ["FRUCTOSAMINE", "FRU"], "unidad_defecto": "umol/L" },
-  "saa": { "codigos": ["SAA"], "unidad_defecto": "mg/L" },
-  "ddimeros": { "codigos": ["D-DIMER", "DDIMER"], "unidad_defecto": "ng/mL" },
+  "saa": { "codigos": ["SAA", "FSAA", "FELINE SAA"], "unidad_defecto": "ug/mL" },
+  "ddimeros": { "codigos": ["D-DIMER", "DDIMER"], "unidad_defecto": "ug/mL" },
+  "sdma": { "codigos": ["SDMA"], "unidad_defecto": "ug/dL" },
+  "ctni": { "codigos": ["TNI", "CTNI", "CANINE TNI", "FELINE TNI"], "unidad_defecto": "ng/mL" },
   "acidos_bil": { "codigos": ["TBA", "BILE ACIDS"], "unidad_defecto": "umol/L" }
 }

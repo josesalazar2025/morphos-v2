@@ -32,6 +32,12 @@ def _parsear_fecha(cadena: str) -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _valor(campos: list[str]) -> str:
+    # OBX-5. En tipo SN (numérico estructurado) el comparador es un componente: `>^700`.
+    componentes = [c.strip() for c in campos[5].split("^")] if len(campos) > 5 else [""]
+    return "".join(componentes) if campos[2].strip().upper() == "SN" else componentes[0]
+
+
 def parsear_hl7(mensaje: str, instrumento_id: str = "hl7", fabricante: Optional[str] = None) -> list[Resultado]:
     segmentos = [s for s in mensaje.replace("\r\n", "\r").replace("\n", "\r").split("\r") if s.strip()]
     if not segmentos or not segmentos[0].startswith("MSH"):
@@ -48,25 +54,27 @@ def parsear_hl7(mensaje: str, instrumento_id: str = "hl7", fabricante: Optional[
         tipo = campos[0][:3].upper()
 
         if tipo == "MSH":
+            pistas, actual = PistasPaciente(), None
             # OJO: en MSH el campo 1 es el separador, así que MSH-3 = campos[2] y MSH-7 = campos[6].
             modelo = campos[2].split("^", 1)[0].strip() if len(campos) > 2 else None
             if len(campos) > 6 and campos[6].strip():
                 momento = _parsear_fecha(campos[6])
 
         elif tipo == "PID":
+            # Paciente nuevo: ni hereda pistas ni sus OBX pueden colgar de la petición anterior.
+            pistas, actual = PistasPaciente(), None
             if len(campos) > 5 and campos[5].strip():
                 pistas.nombre_mascota = campos[5].replace("^", " ").strip() or None
             if len(campos) > 8 and campos[8].strip():
                 pistas.sexo = campos[8].strip()
 
         elif tipo == "OBR":
-            muestra = ""
-            if len(campos) > 3 and campos[3].strip():
-                muestra = campos[3].split("^", 1)[0].strip()
-            elif len(campos) > 2 and campos[2].strip():
-                muestra = campos[2].split("^", 1)[0].strip()
+            # OBR-3, con OBR-2 de respaldo. Sin ID se deja vacío: el nombre de la mascota no
+            # identifica (dos «Luna» se mezclarían).
+            candidatos = (c.split("^", 1)[0].strip() for c in (*campos[3:4], *campos[2:3]))
+            muestra = next((c for c in candidatos if c), "")
             actual = Resultado(
-                muestra_id=muestra or (pistas.nombre_mascota or "SIN-ID"),
+                muestra_id=muestra,
                 instrumento_id=instrumento_id,
                 observaciones=[],
                 momento=momento,
@@ -79,7 +87,7 @@ def parsear_hl7(mensaje: str, instrumento_id: str = "hl7", fabricante: Optional[
 
         elif tipo == "OBX" and actual is not None:
             codigo = campos[3].split("^", 1)[0].strip() if len(campos) > 3 else ""
-            valor = campos[5].split("^", 1)[0].strip() if len(campos) > 5 else ""
+            valor = _valor(campos) if len(campos) > 5 else ""
             unidad = campos[6].split("^", 1)[0].strip() if len(campos) > 6 else ""
             crudo_bandera = campos[8].strip().upper() if len(campos) > 8 else ""
             bandera = crudo_bandera if crudo_bandera and crudo_bandera != "N" else None  # 'N'=normal → None

@@ -19,6 +19,16 @@ interface ValorAnalitoResp {
   clave: string;
   valor: number | string;
   es_semicuantitativo?: boolean;
+  calificador?: '' | '<' | '>';
+  valor_original?: string;
+  unidad_original?: string;
+}
+
+interface ValorRetenidoResp {
+  codigo_prueba: string;
+  valor: string;
+  unidad: string;
+  motivo: string;
 }
 
 interface PacientePistasResp {
@@ -36,6 +46,7 @@ interface ResultadoMapeadoResp {
   analitos: Record<string, ValorAnalitoResp>;
   paciente?: PacientePistasResp | null;
   no_mapeados: string[];
+  retenidos?: ValorRetenidoResp[];
 }
 
 interface ResumenPendiente {
@@ -70,11 +81,36 @@ function pistasAPaciente(p?: PacientePistasResp | null): PacienteInyectable {
   return out;
 }
 
+// Lista persistente de lo que NO se importó: el toast dura 3,5 s y un valor que falta sin
+// explicación parece una prueba que no se hizo.
+function mostrarRetenidos(retenidos: ValorRetenidoResp[]): void {
+  const lista = document.getElementById('lab-retenidos');
+  if (!lista) return;
+  lista.replaceChildren(
+    ...retenidos.map((r) => {
+      const li = document.createElement('li');
+      li.textContent = `${r.codigo_prueba}: ${r.valor} ${r.unidad} — no importado, ${r.motivo}. Introdúcelo a mano.`;
+      return li;
+    }),
+  );
+  lista.hidden = retenidos.length === 0;
+}
+
 // Aplica un resultado ya mapeado al formulario y avisa (incluyendo códigos sin reconocer).
 function aplicarResultado(data: ResultadoMapeadoResp, evaluar: () => void): void {
   const resultados: ValoresInyectables = {};
-  for (const [clave, va] of Object.entries(data.analitos)) resultados[clave] = va.valor;
-  const n = aplicarValoresAFormulario(resultados, evaluar, { resaltar: true });
+  const limites: Record<string, string> = {};
+  for (const [clave, va] of Object.entries(data.analitos)) {
+    resultados[clave] = va.valor;
+    if (!va.calificador) continue;
+    const original = va.valor_original ?? '';
+    // El «>» puede venir en la bandera del equipo y no en el propio valor.
+    const conSigno = /^\s*[<>≤≥]/.test(original) ? original : `${va.calificador}${original}`;
+    limites[clave] = `${conSigno} ${va.unidad_original ?? ''}`.trim();
+  }
+  const n = aplicarValoresAFormulario(resultados, evaluar, { resaltar: true, limites });
+  const retenidos = data.retenidos ?? [];
+  mostrarRetenidos(retenidos);
   aplicarPacienteAFormulario(pistasAPaciente(data.paciente));
 
   let extra = '';
@@ -83,10 +119,11 @@ function aplicarResultado(data: ResultadoMapeadoResp, evaluar: () => void): void
     const mas = data.no_mapeados.length > 3 ? '…' : '';
     extra = ` (${data.no_mapeados.length} sin reconocer: ${muestra}${mas})`;
   }
+  if (retenidos.length) extra += ` (${retenidos.length} sin importar por su unidad)`;
   mostrarToast(
     n > 0
       ? `${n} valor${n !== 1 ? 'es' : ''} importado${n !== 1 ? 's' : ''} del analizador${extra}. Verifica antes de interpretar.`
-      : 'El resultado no contenía valores reconocibles.',
+      : `El resultado no contenía valores importables${extra}.`,
     n === 0,
   );
 }

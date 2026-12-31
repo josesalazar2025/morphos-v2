@@ -48,7 +48,38 @@ destino: los de MLLP apuntan a `IP-del-puente:puerto`; los de serie se cablean a
 | Abaxis VetScan (VS2) | ASTM E1394 (configurar salida **ASTM**, no ASCII/XML) | serie | `adaptadores/astm_generico.py` |
 | Scil / Horiba | ASTM E1394 | serie | `adaptadores/astm_generico.py` |
 
+Lo que dice la documentación de cada equipo (consultada el 2026-12-31), pendiente de confirmar con
+una captura:
+
+- **Abaxis VS2:** 9600 8N1 por USB. De fábrica **no** emite ASTM sino ASCII, que el puente no lee; el
+  manual (§ 5.13) remite a soporte de Abaxis/Zoetis para activarlo. Conviene pedirlo antes del piloto.
+- **Scil/Horiba:** la familia Micros parece usar 38400 8N1 y no 9600 (fuente secundaria): míralo en el equipo. El protocolo ASTM se
+  elige en el equipo. Sistema de unidades «Standard» de fábrica; no usar «Japan», que cuenta en
+  10²/mm³ y 10⁴/mm³ y se retendría.
+- **Bionote V200:** actúa de cliente TCP. En Supervisor > Setting > General settings > Network > LIS
+  Parameters: IP y puerto del puente, `Client`, protocolo `HL7(B)`, `Auto Send: On`.
+
 IDEXX queda fuera de alcance por ahora.
+
+## Fiabilidad del enlace
+
+- **Serie:** ACK/NAK por marco con checksum. Si el puerto falta o se desconecta, se reintenta cada 5 s
+  sin afectar a los demás equipos.
+- **HL7:** el ACK dice lo que pasó: `AA` guardado en disco, `AE` no se pudo guardar (el equipo debe
+  reenviar), `AR` mensaje sin resultados utilizables.
+- **Envío:** el spool se vacía en orden de llegada y aparte de la recepción, así que una caída de
+  Morphos no hace esperar al equipo.
+- **Indicador de equipos:** el puente informa a Morphos cada 5 s y recoge ahí los «Conectar» de la
+  app. En serie, «conectado» significa que el puerto está abierto: con un adaptador USB-RS232 el
+  puerto sigue ahí aunque el analizador esté apagado. En MLLP es el equipo quien llama, así que
+  «Conectar» comprueba si responde en la red; pon `ip_equipo` para detectarlo antes de su primer envío.
+- **Unidades:** un valor cuya unidad no se reconoce, o no cuadra con su magnitud (WBC 80 /µL), no se
+  importa: aparece en la app como «no importado». Si es una grafía legítima del equipo, se añade a
+  `_SINONIMOS` en `backend/app/lab/mapeo.py`.
+- **Varios equipos, misma muestra:** el backend fusiona sus resultados, salvo que el nombre de la
+  mascota difiera o lleguen con más de 12 h de diferencia (ID reutilizado): ahí queda sólo lo último.
+- **Resultado sin ID de muestra:** no se envía. Queda en el spool como `<id>.sin_muestra`; para
+  recuperarlo, rellena `muestra_id` dentro del fichero y renómbralo a `.json`.
 
 ## Checklist de validación con el equipo real (por analizador)
 
@@ -56,7 +87,7 @@ El parseo genérico y las tablas de mapeo se **finalizan con capturas reales** �
 cerrar sólo desde código:
 
 1. Capturar 3–5 corridas reales (log del puerto serie, o pcap del MLLP).
-2. Confirmar los parámetros: **serie** → baudios/paridad/bits; **MLLP** → IP/puerto y que el
+2. Confirmar los parámetros: **serie** → baudios/paridad/bits (`SERIE_*` en `.env`); **MLLP** → IP/puerto y que el
    equipo espera ACK.
 3. Confirmar **qué campo lleva el ID de muestra** (OBR-3 en HL7; O-3 en ASTM) y que coincide
    con lo que el veterinario teclea/escanea en Morphos.

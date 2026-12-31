@@ -42,3 +42,10 @@ def test_resolver_instrumentos_desde_conveniencia():
     ins = cfg.resolver_instrumentos()
     assert {i.transporte for i in ins} == {"mllp", "serie"}
     assert all(i.fabricante == "abaxis" for i in ins)
+
+
+def test_parametros_serie_desde_el_entorno(monkeypatch):
+    for nombre, valor in (("HABILITADO", "true"), ("BITS_DATOS", "7"), ("PARIDAD", "E"), ("BITS_PARADA", "2")):
+        monkeypatch.setenv(f"MORPHOS_BRIDGE_SERIE_{nombre}", valor)
+    [inst] = BridgeConfig(_env_file=None).resolver_instrumentos()
+    assert (inst.bits_datos, inst.paridad, inst.bits_parada) == (7, "E", 2)
