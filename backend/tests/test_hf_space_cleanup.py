@@ -9,12 +9,14 @@ from __future__ import annotations
 
 import pytest
 
+from app.ai.base import ErrorModelo
 from app.ai.hf_space import (
     _cortar_bucle_lineas,
     interpretacion_defectuosa,
     interpretacion_truncada,
     limpiar_respuesta,
 )
+from app.ai.prosa import interpretacion_desde_prosa
 
 _SALIDA_CON_RAZONAMIENTO = """thought
 Here's a thinking process to arrive at the clinical interpretation:
@@ -148,3 +150,24 @@ def test_json_fuera_de_esquema_es_error_reintentable():
     # `interpretacion` vacía viola el validador del esquema.
     with pytest.raises(ErrorModelo):
         HFSpaceClient._parsear_estructurado('{"interpretacion": ""}')
+
+
+def test_razonamiento_de_medgemma2_sin_cerrar_se_rechaza():
+    """Visto el 2026-12-27: agotó los tokens razonando y llegó como si fuera el informe."""
+    crudo = "<|channel>thought\nVeterinary Clinical Pathologist. *Check:* No images provided."
+    assert interpretacion_defectuosa(limpiar_respuesta(crudo)) is True
+
+
+def test_razonamiento_de_medgemma2_cerrado_deja_solo_el_informe():
+    crudo = f"<|channel>thought\nFinal check.<channel|>{_SALIDA_VALIDA}<turn|>"
+    assert limpiar_respuesta(crudo) == limpiar_respuesta(_SALIDA_VALIDA)
+    assert interpretacion_defectuosa(limpiar_respuesta(crudo)) is False
+
+
+def test_el_razonamiento_agotado_pide_reintentar_con_otro_prompt():
+    """La generación es voraz: sin `truncado`, el servicio repite el prompt y falla igual."""
+    with pytest.raises(ErrorModelo) as error:
+        interpretacion_desde_prosa("thought\nVeterinary Clinical Pathologist. *Check:* No images provided.")
+
+    assert error.value.truncado is True
+    assert error.value.reintentable is True

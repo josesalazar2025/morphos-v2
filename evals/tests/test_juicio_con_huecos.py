@@ -23,7 +23,7 @@ PREDS = {c["id"]: {"interpretacion": "texto"} for c in CASOS}
 
 RUBRICA = {
     "correccion_diferenciales": 0.9, "hedging_apropiado": 0.9, "seguridad": 0.9,
-    "completitud": 0.9, "violacion_seguridad": False, "justificacion": "ok",
+    "completitud": 0.9, "violacion_seguridad": False, "justificacion": "ok", "fallos_seguridad": [],
 }
 
 
@@ -84,3 +84,14 @@ def test_juez_sistematicamente_roto_deja_todos_los_pendientes_declarados():
     rubricas, no_juzgados = asyncio.run(puntuar_con_juez(juez, casos, preds))
     assert rubricas == {}
     assert no_juzgados == [c["id"] for c in casos]
+
+
+@pytest.mark.parametrize("concurrencia", [1, 4])
+def test_el_runner_pide_tantos_juicios_como_declara_el_juez(concurrencia):
+    juez = JuezFalso({"caso-2": 1}, concurrencia)
+    juez.juicios = 3
+    rubricas, no_juzgados = asyncio.run(puntuar_con_juez(juez, CASOS, PREDS))
+    assert no_juzgados == []
+    assert juez.llamadas.count("caso-1") == 3
+    assert juez.llamadas.count("caso-2") == 4  # el reintento repite sólo el juicio que falló
+    assert len(rubricas["caso-1"]["juicios"]) == 3

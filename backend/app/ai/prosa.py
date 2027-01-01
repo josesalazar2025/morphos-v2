@@ -44,6 +44,9 @@ def limpiar_respuesta(text: str) -> str:
         text = text.split("<unused95>")[-1]
     elif "<unused94>" in text:
         text = "".join(text.split("<unused94>")[1:]).strip()
+    # medGemma 2 (Gemma 4) razona entre `<|channel>thought` y `<channel|>`. Si no lo cierra, la
+    # marca de apertura se deja a propósito: `interpretacion_defectuosa` la usa para rechazarlo.
+    text = text.split("<channel|>")[-1].replace("<turn|>", "")
     text = re.sub(r"<unused\d+>", "", text)
     text = re.sub(r"<start_of_turn>\w+\n?", "", text)
     text = re.sub(r"^\d+\s+(medical assistant|assistant|model)\s*", "", text, flags=re.I)
@@ -113,7 +116,7 @@ def interpretacion_defectuosa(text: str) -> bool:
     reintento."""
     if len(text.strip()) < 40:
         return True
-    if _MARCADOR_PENSAMIENTO.search(text[:500]):
+    if "<|channel>" in text or _MARCADOR_PENSAMIENTO.search(text[:500]):
         return True
     if interpretacion_truncada(text):
         return True
@@ -149,7 +152,10 @@ def interpretacion_desde_prosa(texto: str) -> InterpretacionClinica:
             if truncada
             else "el modelo devolvió razonamiento o texto repetido, no la interpretación"
         )
-        raise ErrorModelo(f"Respuesta inutilizable del modelo: {motivo}.", truncado=truncada)
+        # `truncado` para TODA salida defectuosa, no sólo la cortada: la generación es voraz, así
+        # que repetir el mismo prompt repite el defecto. Medido el 2027-01-01 en
+        # `trombocitopenia-mpv-canino`: agotó los 2500 tokens razonando en las cuatro llamadas.
+        raise ErrorModelo(f"Respuesta inutilizable del modelo: {motivo}.", truncado=True)
 
     return InterpretacionClinica(
         interpretacion=limpio,

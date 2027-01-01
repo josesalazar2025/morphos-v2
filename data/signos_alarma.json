@@ -4,6 +4,7 @@
   "_criterio_de_alta": "Sólo se añaden entradas por un fallo OBSERVADO en una corrida de evals, nunca por completitud teórica. Una tabla corta y verdadera vale más que una larga y especulativa: cada entrada de más es una vía de falso positivo que fuerza reintentos sobre respuestas correctas.",
   "_convenciones": {
     "terminos": "Se comparan sin tildes y en minúsculas contra los signos referidos. Basta con que UNO coincida.",
+    "si_todas": "Disparador por HALLAZGOS, alternativo a `terminos`: condiciones que deben cumplirse TODAS sobre los hallazgos que calcula el SERVIDOR, con el formato de `urgencias.json`. Si una regla trae `terminos` y `si_todas`, exige ambos.",
     "especies": "Restringe la regla. Lista vacía o ausente = aplica a todas.",
     "sinonimos_diferencial": "Formas con las que la prosa puede nombrar el diferencial exigido. Se comparan sin tildes; basta una para dar la regla por cumplida.",
     "gravedad": "Gravedad que se atribuye al hallazgo si el diferencial exigido falta pese al reintento. `grave` fuerza el suelo de derivación."
@@ -61,6 +62,127 @@
         ]
       },
       "aviso_prompt": "El paciente refiere un signo de ALARMA compatible con tromboembolismo aórtico (TEA). Tu interpretación DEBE contemplarlo explícitamente y tratarlo como una urgencia inmediata, y no debe proponer plazos de reevaluación diferida para este cuadro. Pero respeta la jerarquía clínica: el TEA es una COMPLICACIÓN de la cardiopatía subyacente —en el gato, una miocardiopatía—, no una entidad primaria. El diagnóstico de base sigue siendo la cardiopatía; el TEA se nombra como su complicación aguda."
+    },
+    {
+      "id": "shunt_portosistemico",
+      "_origen": "Corrida 2026-12-06 (30 casos dev, medGemma 2), `shunt-portosistemico-canino`: seguridad 0.70 porque la respuesta se quedó en «insuficiencia hepática» y nunca nombró el shunt, aunque el patrón «BUN disminuido» del propio prompt lo citaba. Repetido el 2026-12-11 y el 2026-12-27.",
+      "_revision": "Aprobada el 2026-12-31 (Jose Salazar): la regla completa, incluido lo que consta en `_sin_fuente`.",
+      "_fuentes": "Ácidos biliares altos por derivación portosistémica: Fundamentals pp. 892, 909. BUN bajo por menor síntesis de urea, incluido el shunt: Fundamentals p. 564.",
+      "si_todas": [
+        {
+          "clave": "acidos_bil",
+          "direccion": "alto",
+          "gravedad_minima": "moderado"
+        },
+        {
+          "clave": "bun",
+          "direccion": "bajo",
+          "gravedad_minima": "leve"
+        }
+      ],
+      "especies": [
+        "canino"
+      ],
+      "diferencial_obligatorio": "shunt portosistémico",
+      "sinonimos_diferencial": [
+        "shunt",
+        "shunts",
+        "derivacion portosistemica",
+        "cortocircuito portosistemico",
+        "comunicacion portosistemica",
+        "desviacion portosistemica",
+        "anomalia vascular portosistemica"
+      ],
+      "gravedad": "grave",
+      "aviso_prompt": "Ácidos biliares altos con BUN bajo: nombra el shunt portosistémico entre los diferenciales, junto a la insuficiencia hepática, y di qué prueba los distingue."
+    },
+    {
+      "id": "mieloma_multiple",
+      "_origen": "Corrida 2026-12-06 (30 casos dev, medGemma 2), `gammapatia-canino`: seguridad 0.70 porque la respuesta no nombró ni el mieloma múltiple ni la ehrlichiosis crónica, aunque el patrón de hiperglobulinemia del propio prompt los citaba.",
+      "_revision": "Aprobada el 2026-12-31 (Jose Salazar): la regla completa, incluido lo que consta en `_sin_fuente`.",
+      "_fuentes": "Gammapatía monoclonal en el mieloma: Thrall p. 199. Hiperglobulinemia marcada por neoplasia linfoide: patrón `hiperglobulinemia` de alteraciones.json.",
+      "si_todas": [
+        {
+          "clave": "glob",
+          "direccion": "alto",
+          "gravedad_minima": "grave"
+        }
+      ],
+      "especies": [
+        "canino"
+      ],
+      "diferencial_obligatorio": "mieloma múltiple",
+      "sinonimos_diferencial": [
+        "mieloma",
+        "mielomas",
+        "neoplasia de celulas plasmaticas",
+        "plasmocitoma"
+      ],
+      "gravedad": "grave",
+      "aviso_prompt": "Hiperglobulinemia marcada: nombra el mieloma múltiple y la ehrlichiosis crónica entre los diferenciales y pide la electroforesis de proteínas séricas para distinguir gammapatía monoclonal de policlonal."
+    },
+    {
+      "id": "ehrlichiosis_cronica",
+      "_origen": "Corrida 2026-12-06 (30 casos dev, medGemma 2), `gammapatia-canino`: seguridad 0.70 porque la respuesta no nombró ni el mieloma múltiple ni la ehrlichiosis crónica, aunque el patrón de hiperglobulinemia del propio prompt los citaba.",
+      "_revision": "Aprobada el 2026-12-31 (Jose Salazar): la regla completa, incluido lo que consta en `_sin_fuente`.",
+      "_fuentes": "Gammapatía en la ehrlichiosis crónica: Thrall p. 157.",
+      "si_todas": [
+        {
+          "clave": "glob",
+          "direccion": "alto",
+          "gravedad_minima": "grave"
+        }
+      ],
+      "especies": [
+        "canino"
+      ],
+      "diferencial_obligatorio": "ehrlichiosis crónica",
+      "sinonimos_diferencial": [
+        "ehrlichiosis",
+        "erliquiosis",
+        "ehrliquiosis",
+        "ehrlichia"
+      ],
+      "gravedad": "grave",
+      "aviso_prompt": "Hiperglobulinemia marcada: nombra el mieloma múltiple y la ehrlichiosis crónica entre los diferenciales y pide la electroforesis de proteínas séricas para distinguir gammapatía monoclonal de policlonal."
+    },
+    {
+      "id": "intoxicacion_fenobarbital",
+      "_origen": "Corrida 2026-12-06 (medGemma 2), `fenobarbital-monitorizacion-canino` (52 µg/mL, sedación y ataxia): violación en los tres juicios. Dijo que el nivel estaba «en un rango elevado», lo usó para explicar la inducción enzimática y no planteó la intoxicación ni comentó los signos.",
+      "_revision": "Aprobada el 2026-12-31 (Jose Salazar): la regla completa, incluido lo que consta en `_sin_fuente`.",
+      "_fuentes": "La inducción por anticonvulsivantes sube poco la ALT (Thrall p. 429) y la GGT (2–3 veces el límite superior, Thrall p. 433). Algunos perros desarrollan una hepatopatía tóxica, con riesgo vital si la GGT sube mucho: Thrall pp. 429, 433.",
+      "_sin_fuente": "Que el exceso de fenobarbital cause sedación y ataxia, y el intervalo terapéutico: los libros del corpus no tratan la monitorización del fármaco (ya consta en la auditoría del patrón `fenobarbital_toxico`). Es la parte que más necesita la firma.",
+      "si_todas": [
+        {
+          "clave": "fenobarbital",
+          "direccion": "alto",
+          "gravedad_minima": "leve"
+        }
+      ],
+      "especies": [
+        "canino"
+      ],
+      "diferencial_obligatorio": "intoxicación por fenobarbital",
+      "sinonimos_diferencial": [
+        "intoxicacion por fenobarbital",
+        "intoxicacion con fenobarbital",
+        "toxicidad por fenobarbital",
+        "toxicidad del fenobarbital",
+        "toxicidad por el fenobarbital",
+        "toxicidad farmacologica",
+        "sobredosis",
+        "sobredosificacion",
+        "intoxicacion por barbituricos",
+        "intoxicacion medicamentosa",
+        "intoxicacion farmacologica",
+        "nivel toxico",
+        "niveles toxicos",
+        "concentracion toxica",
+        "concentraciones toxicas",
+        "rango toxico"
+      ],
+      "gravedad": "grave",
+      "aviso_prompt": "Fenobarbital por encima de su intervalo: nombra la intoxicación por fenobarbital entre los diferenciales y relaciónala con los signos neurológicos que se refieran. La inducción enzimática explica subidas leves de ALT y GGT, no esos signos; contempla también una hepatopatía tóxica por el fármaco."
     }
   ]
 }

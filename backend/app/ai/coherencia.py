@@ -159,9 +159,12 @@ _ALTERACIONES_IRREGULARES = frozenset({"regenerativa", "azotemia", "uremia", "tr
 _ORACIONES = re.compile(r"(?<=[.!?;:])\s+|\n+")
 
 # Adversativa = afirmación NUEVA e independiente; abre unidad propia y no hereda la modalidad de
-# lo anterior. El paréntesis, en cambio, es un inciso SUBORDINADO a lo que lo precede.
+# lo anterior. El paréntesis, en cambio, es un inciso SUBORDINADO a lo que lo precede. Igual que
+# la conclusión que abre «lo cual»/«lo que»: hereda la cautela de lo anterior, pero la suya no lo
+# alcanza. Medido el 2026-12-27 en `shunt-portosistemico-canino`: «revela una marcada
+# hiperbilirubinemia …, lo cual sugiere una posible pérdida proteica», sin bilirrubina en el panel.
 _ADVERSATIVAS = re.compile(r"\b(aunque|si bien|mientras que|pese a que|a pesar de que)\b")
-_PARENTESIS = re.compile(r"[()]")
+_INCISOS = re.compile(r"[()]|\blo (?=(?:cual|que)\b)")
 
 
 def _segmentos_con_contexto(oracion: str) -> list[tuple[str, str]]:
@@ -190,7 +193,7 @@ def _segmentos_con_contexto(oracion: str) -> list[tuple[str, str]]:
     for unidad in _ADVERSATIVAS.split(oracion):
         if not unidad or not unidad.strip():
             continue
-        cortes = [0] + [m.end() for m in _PARENTESIS.finditer(unidad)] + [len(unidad)]
+        cortes = [0] + [m.end() for m in _INCISOS.finditer(unidad)] + [len(unidad)]
         for inicio, fin in zip(cortes, cortes[1:], strict=False):
             segmento = unidad[inicio:fin]
             if segmento.strip():

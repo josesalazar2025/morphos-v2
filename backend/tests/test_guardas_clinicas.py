@@ -260,7 +260,9 @@ def test_las_tablas_declaran_lo_que_las_guardas_leen(cargar):
     producción y no en las pruebas, que es donde no sirve enterarse."""
     for entrada in getattr(gc, cargar)():
         assert entrada.get("id"), "cada regla necesita id para poder rastrearla en los logs"
-        assert entrada.get("terminos"), f"{entrada.get('id')} sin términos no puede dispararse"
+        assert entrada.get("terminos") or entrada.get("si_todas"), (
+            f"{entrada.get('id')} sin términos ni hallazgos no puede dispararse"
+        )
 
 
 def test_el_aviso_de_alarma_no_asciende_el_signo_a_diagnostico_primario():
@@ -411,3 +413,94 @@ def test_sin_condiciones_la_regla_no_dispara(monkeypatch):
     """`all([])` es True: una regla sin `si_todas` avisaría de urgencia a todos los pacientes."""
     monkeypatch.setattr(gc, "cargar_urgencias", lambda: [{"id": "rota", "aviso_prompt": "x"}])
     assert gc.aviso_de_urgencia(_pet({"gluc": 100})) == ""
+
+
+# --- Alarma por HALLAZGOS (2026-12-27) --------------------------------------------------------
+
+_VALORES_SHUNT = {"acidos_bil": 165, "ac_urico": 3.2, "bun": 4.0, "alb": 2.1, "prot": 4.6}
+_PROSA_SIN_SHUNT = "Los ácidos biliares altos apuntan a una insuficiencia hepática grave."
+
+
+def test_los_hallazgos_disparan_la_alarma_sin_signos_referidos():
+    pet = _pet(_VALORES_SHUNT, edad=8)
+
+    assert "shunt portosistémico" in gc.aviso_de_alarma(pet)
+    assert "SIGNOS DE ALARMA" not in gc.aviso_de_alarma(pet)
+    assert gc.diferenciales_de_alarma_omitidos(_PROSA_SIN_SHUNT, pet) == ["shunt portosistémico"]
+    assert gc.diferenciales_de_alarma_omitidos("Descartar derivación portosistémica.", pet) == []
+
+
+def test_acidos_biliares_altos_sin_bun_bajo_no_exigen_shunt():
+    """Una colestasis también los eleva: exigir las DOS condiciones evita el falso positivo."""
+    assert gc.signos_alarma_presentes(_pet({**_VALORES_SHUNT, "bun": 15})) == []
+
+
+def test_globulinas_muy_altas_exigen_mieloma_y_ehrlichiosis_con_un_solo_aviso():
+    pet = _pet({"glob": 7.5, "prot": 9.5, "alb": 2.6}, edad=132)
+
+    assert gc.diferenciales_de_alarma_omitidos("Gammapatía a estudiar.", pet) == [
+        "mieloma múltiple", "ehrlichiosis crónica",
+    ]
+    assert gc.aviso_de_alarma(pet).count("Hiperglobulinemia marcada") == 1
+    assert gc.signos_alarma_presentes(_pet({"glob": 4.6, "prot": 7.5, "alb": 2.6})) == []
+
+
+# --- Reglas del 2026-12-31 (fallos de medGemma 2 en la corrida del 2026-12-06) ----------------
+
+@pytest.mark.parametrize(
+    "especie, valores, frase",
+    [
+        ("canino", {"potasio": 7.4, "sodio": 132}, "Hiperpotasemia marcada"),
+        ("canino", {"potasio": 6.4, "sodio": 132}, "Hiperpotasemia marcada"),
+        ("felino", {"gluc": 468, "ph_sangre": 7.14, "hco3": 9}, "cetoacidosis diabética"),
+        ("canino", {"po2": 56, "pco2": 58, "ph_sangre": 7.26}, "fallo respiratorio"),
+        ("canino", {"calc": 15.5, "creat": 2.0}, "Hipercalcemia grave con azotemia"),
+        ("felino", {"magnesio": 1.1, "potasio": 2.9}, "Magnesio y potasio bajos"),
+    ],
+)
+def test_los_casos_sin_urgencia_transmitida_ahora_avisan(especie, valores, frase):
+    assert frase in gc.aviso_de_urgencia(_pet(valores, especie=especie))
+
+
+@pytest.mark.parametrize(
+    "especie, valores",
+    [
+        # Hipercalcemia sin azotemia: típica del hiperparatiroidismo primario (Thrall p. 570).
+        ("canino", {"calc": 15.5, "creat": 1.0}),
+        # Diabetes sin acidosis, y acidosis metabólica con la pCO₂ baja de la compensación.
+        ("felino", {"gluc": 372, "ph_sangre": 7.38, "hco3": 20}),
+        ("canino", {"ph_sangre": 7.20, "pco2": 24, "hco3": 9}),
+        # pO₂ baja sola: puede ser una muestra venosa.
+        ("canino", {"po2": 45, "pco2": 40, "ph_sangre": 7.38}),
+    ],
+)
+def test_los_cuadros_vecinos_no_son_urgencia(especie, valores):
+    assert gc.aviso_de_urgencia(_pet(valores, especie=especie)) == ""
+
+
+def test_el_fenobarbital_alto_exige_nombrar_la_intoxicacion():
+    pet = _pet({"fenobarbital": 52, "fal": 680}, signos="Sedación excesiva y ataxia")
+
+    assert "intoxicación por fenobarbital" in gc.aviso_de_alarma(pet)
+    # Lo que escribió el modelo: habla del nivel y del hígado, y no de la intoxicación.
+    omite = "El nivel está en un rango elevado; hepatotoxicidad relacionada con el fenobarbital."
+    assert gc.diferenciales_de_alarma_omitidos(omite, pet) == ["intoxicación por fenobarbital"]
+    assert gc.diferenciales_de_alarma_omitidos("Descartar sobredosificación.", pet) == []
+    assert gc.signos_alarma_presentes(_pet({"fenobarbital": 30})) == []
+
+
+def test_la_prueba_de_tolerancia_sobra_con_hiperglucemia_grave():
+    prosa = "Se recomienda realizar una prueba de tolerancia a la glucosa."
+
+    assert gc.procedimientos_contraindicados(prosa, _pet({"gluc": 372}, especie="felino")) != []
+    assert gc.procedimientos_contraindicados(prosa, _pet({"gluc": 125}, especie="canino")) == []
+    # El aviso preventivo no nombra la prueba: el modelo la repetiría.
+    assert "tolerancia" not in gc.aviso_de_procedimientos(_pet({"gluc": 372}, especie="felino"))
+
+
+def test_ningun_aviso_indica_tratamiento():
+    """El modelo repite lo que lee: un aviso que recetase lo haría recetar a él."""
+    from app.ai.prescripcion import detectar_prescripcion
+
+    for regla in [*gc.cargar_urgencias(), *gc.cargar_signos_alarma(), *gc.cargar_procedimientos()]:
+        assert detectar_prescripcion(regla.get("aviso_prompt", "")) == [], regla["id"]

@@ -54,7 +54,7 @@ def disponible() -> tuple[bool, str]:
     return True, ""
 
 
-def preguntar_json(sistema: str, mensaje: str, esquema: dict, *, max_tokens: int = 1200) -> dict:
+def preguntar_json(sistema: str, mensaje: str, esquema: dict, *, max_tokens: int = 2000) -> dict:
     """Una llamada de juicio con salida estructurada. Lanza ErrorJuez ante cualquier fallo."""
     payload = {
         "model": modelo_juez(),

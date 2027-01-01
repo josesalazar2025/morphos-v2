@@ -259,12 +259,22 @@ def test_el_inciso_no_hereda_la_cautela_que_va_detras():
     assert analitos_fabricados_en_prosa(_FRASE_RODENTICIDA, pet) != []
 
 
+def test_la_conclusion_en_lo_cual_no_absuelve_lo_afirmado_antes():
+    """Caso real del 2026-12-27 (`shunt-portosistemico-canino`): bilirrubina que nadie midió."""
+    pet = _pet_coagulacion()
+    frase = "El perfil revela una marcada hiperbilirubinemia, lo {} sugiere una posible colestasis."
+
+    for relativo in ("cual", "que"):
+        assert analitos_fabricados_en_prosa(frase.format(relativo), pet) == ["Bilirrubina Total"]
+
+
 @pytest.mark.parametrize(
     "frase",
     [
         # La modalidad PRECEDE al inciso: lo gobierna, y el inciso queda exento.
         "El calcio ionico podria estar bajo (hipocalcemia) en este contexto.",
         "Se recomienda repetir el hemograma (con recuento de reticulocitos).",
+        "Podria existir una colestasis, lo cual daria hiperbilirrubinemia.",
         # Sin incisos: la oración entera se sostiene y las exenciones de siempre valen.
         "El iCa puede estar alterado en presencia de alcalosis o hipoalbuminemia.",
         "Aunque la ALP suele elevarse en colestasis, no se ha medido aqui.",
