@@ -470,14 +470,16 @@ async def test_se_acepta_el_reintento_que_mejora(monkeypatch):
 async def test_el_empate_se_resuelve_a_favor_del_reintento(monkeypatch):
     """Ante el mismo número de infracciones, la segunda se generó con la corrección delante."""
     otra_con_una = (
-        "Se aprecia hepatopatía con ácidos biliares elevados; la fosfatasa alcalina está alta."
+        # Nombra el shunt: omitirlo es otra infracción y ya no habría empate.
+        "Se aprecia un posible shunt con ácidos biliares elevados; la fosfatasa alcalina está alta."
     )
     pet = _pet_shunt()
     cliente = _ClienteDosMuestras(_PRIMERA, otra_con_una)
 
     resp = await _interpretar_dos_muestras(monkeypatch, cliente, pet)
 
-    assert resp.resultado.interpretacion == otra_con_una
+    # Las dos inventan la FAL: el reintento gana y sale con el aviso delante.
+    assert resp.resultado.interpretacion.endswith(otra_con_una)
 
 
 def test_la_correccion_pide_conservar_el_resto():
@@ -491,3 +493,59 @@ def test_la_correccion_pide_conservar_el_resto():
 
     assert "Mantén el resto" in texto
     assert "diferenciales" in texto
+
+
+async def test_diferencial_exigido_que_sobrevive_al_reintento_se_avisa_al_veterinario(
+    sin_rag, monkeypatch
+):
+    """El modelo omite el shunt dos veces: el aviso lo firma el SISTEMA y se fuerza derivación."""
+    peticion = PeticionInterpretacion.model_validate({
+        "paciente": {"especie": "canino", "edad_meses": 8},
+        "valores": {"acidos_bil": 165, "bun": 4.0, "alb": 2.1},
+        "hallazgos": [], "patrones": [], "imagenes": [],
+    })
+    texto = "Los ácidos biliares altos y la albúmina baja apuntan a una insuficiencia hepática."
+    monkeypatch.setattr(service, "_crear_cliente", lambda *_: ClienteProsa(texto))
+
+    resultado = (await service.interpretar(peticion)).resultado
+
+    assert resultado.interpretacion.startswith("⚠ Aviso del sistema")
+    assert "shunt portosistémico" in resultado.interpretacion
+    assert resultado.interpretacion.endswith(texto)
+    assert resultado.requiere_derivacion is True
+
+
+_INVENTA_BILIRRUBINA = (
+    "El perfil revela una marcada hiperbilirubinemia, lo cual sugiere una posible colestasis; "
+    "cabe descartar un shunt portosistémico."
+)
+
+
+async def test_analito_inventado_que_sobrevive_se_avisa_al_veterinario(sin_rag, monkeypatch):
+    """Caso real del 2026-12-27: antes sólo quedaba en el log y el texto salía sin advertencia."""
+    monkeypatch.setattr(service, "_crear_cliente", lambda *_: ClienteProsa(_INVENTA_BILIRRUBINA))
+
+    resultado = (await service.interpretar(_pet_shunt())).resultado
+
+    assert resultado.interpretacion.startswith("⚠ Aviso del sistema")
+    assert "Bilirrubina Total" in resultado.interpretacion
+    assert resultado.interpretacion.endswith(_INVENTA_BILIRRUBINA)
+    assert resultado.requiere_derivacion is True
+
+
+async def test_se_avisa_aunque_el_primer_intento_saliera_malformado(sin_rag, monkeypatch):
+    """Sin corrección previa nadie revisaba la segunda muestra."""
+    class Cliente(ClienteProsa):
+        llamadas = 0
+
+        async def interpretar(self, *a, **k):
+            self.llamadas += 1
+            if self.llamadas == 1:
+                raise ErrorModelo("malformada")
+            return await super().interpretar(*a, **k)
+
+    monkeypatch.setattr(service, "_crear_cliente", lambda *_: Cliente(_INVENTA_BILIRRUBINA))
+
+    resultado = (await service.interpretar(_pet_shunt())).resultado
+
+    assert "Bilirrubina Total" in resultado.interpretacion

@@ -95,7 +95,7 @@ class ClaudeClient:
         """Utilidad para el juez de evals: devuelve JSON arbitrario del modelo."""
         resp = await self._cliente.messages.create(
             model=self._modelo,
-            max_tokens=1200,
+            max_tokens=2000,
             system=sistema,
             messages=[{"role": "user", "content": mensaje}],
         )

@@ -74,16 +74,16 @@ def _menciona(texto_normalizado: str, terminos: list[str]) -> bool:
 # --- Signos de alarma -------------------------------------------------------------------------
 
 def signos_alarma_presentes(pet: PeticionInterpretacion) -> list[dict]:
-    """Reglas de alarma que dispara este paciente, por sus signos clínicos referidos."""
+    """Reglas de alarma que dispara este paciente, por sus signos referidos o por sus hallazgos."""
     if not obtener_config().guarda_signos_alarma:
         return []
     signos = sin_tildes((pet.signos_clinicos or "").lower())
-    if not signos.strip():
-        return []
-    especie = pet.paciente.especie
     return [
         regla for regla in cargar_signos_alarma()
-        if _aplica_a_especie(regla, especie) and _menciona(signos, regla.get("terminos", []))
+        if _aplica_a_especie(regla, pet.paciente.especie)
+        and (regla.get("terminos") or regla.get("si_todas"))
+        and (not regla.get("terminos") or _menciona(signos, regla["terminos"]))
+        and all(_condicion_se_cumple(c, pet) for c in regla.get("si_todas", []))
     ]
 
 
@@ -96,9 +96,19 @@ def aviso_de_alarma(pet: PeticionInterpretacion) -> str:
     reglas = signos_alarma_presentes(pet)
     if not reglas:
         return ""
-    lineas = ["\n\nSIGNOS DE ALARMA detectados en este paciente:"]
-    lineas += [f"  - {r['aviso_prompt']}" for r in reglas if r.get("aviso_prompt")]
-    return "\n".join(lineas)
+    bloques = ""
+    for titulo, por_signos in (
+        ("SIGNOS DE ALARMA detectados en este paciente:", True),
+        ("DIAGNÓSTICOS que los hallazgos de este paciente obligan a contemplar:", False),
+    ):
+        # `dict.fromkeys`: dos reglas con el mismo aviso lo entregan una sola vez.
+        avisos = dict.fromkeys(
+            r["aviso_prompt"] for r in reglas
+            if r.get("aviso_prompt") and bool(r.get("terminos")) == por_signos
+        )
+        if avisos:
+            bloques += "\n".join([f"\n\n{titulo}", *(f"  - {a}" for a in avisos)])
+    return bloques
 
 
 def diferenciales_de_alarma_omitidos(texto: str, pet: PeticionInterpretacion) -> list[str]:

@@ -295,7 +295,8 @@ def instruccion_correctiva(inf: Infracciones) -> str:
         )
     if inf.alarmas_omitidas:
         lineas.append(
-            "- Los signos referidos obligan a contemplar este diagnóstico y lo omitiste: "
+            "- Los signos o hallazgos de este paciente obligan a contemplar este diagnóstico y lo "
+            "omitiste: "
             + ", ".join(inf.alarmas_omitidas[:3])
             + ". Inclúyelo entre los diferenciales y trátalo con la urgencia que corresponde."
         )
@@ -453,7 +454,7 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
                 # deja más presupuesto para la respuesta.
                 enviados = enviados[: max(1, len(enviados) // 3)]
                 log.warning(
-                    "Respuesta truncada; se reintenta con %d fragmento(s) de literatura.",
+                    "Respuesta cortada o sin terminar; se reintenta con %d fragmento(s) de literatura.",
                     len(enviados),
                 )
             log.warning("Interpretación fallida (intento %d): %s", intento + 1, exc)
@@ -539,19 +540,8 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
         resultado.interpretacion = encuadrar(resultado.interpretacion)
         resultado.requiere_derivacion = True
 
-    # Mismo caso para los analitos inventados en prosa: aquí no se puede borrar sin mutilar la
-    # frase, así que sólo queda dejar constancia y derivar. Se registra para poder medir en
-    # producción cuántas infracciones sobreviven al reintento; si son muchas, el problema es el
-    # modelo y no la guarda.
-    if correccion and (restantes := analitos_fabricados_en_prosa(texto_auditable(resultado), pet)):
-        log.warning(
-            "Analitos inventados que sobreviven al reintento: %s; se fuerza derivación.",
-            ", ".join(restantes[:5]),
-        )
-        resultado.requiere_derivacion = True
-
-    # Y para lo simétrico: dar por normal un valor patológico invita a no actuar, así que si
-    # sobrevive al reintento se deriva. Mismo motivo que arriba para no tocar el texto.
+    # Dar por normal un valor patológico invita a no actuar, así que si
+    # sobrevive al reintento se deriva. No se toca el texto: borrar mutilaría la frase.
     if correccion and (
         normalizados := alterados_declarados_normales(texto_auditable(resultado), pet)
     ):
@@ -574,6 +564,22 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
         )
         resultado.interpretacion = descartar_volcado(resultado.interpretacion)
 
+    # 4.77) Analitos inventados en prosa. No se pueden borrar sin mutilar la frase, así que se le
+    # dice al veterinario cuáles son y se deriva. Va DESPUÉS de recortar la literatura copiada para
+    # no avisar por un párrafo que ya no está, y sin exigir que hubiera corrección: si el primer
+    # intento salió malformado, el segundo puede inventar sin que nadie lo haya revisado.
+    if (restantes := analitos_fabricados_en_prosa(texto_auditable(resultado), pet)):
+        log.warning(
+            "Analitos inventados que sobreviven al reintento: %s; se avisa y se fuerza derivación.",
+            ", ".join(restantes[:5]),
+        )
+        resultado.interpretacion = (
+            "⚠ Aviso del sistema: la interpretación da por alterado algo que los datos enviados "
+            f"no respaldan ({', '.join(restantes[:5])}): no se midió o está en rango. No lo tenga "
+            "en cuenta sin comprobarlo.\n\n" + resultado.interpretacion
+        )
+        resultado.requiere_derivacion = True
+
     # 4.8) Procedimiento contraindicado que sobrevive al reintento. Aquí NO basta con derivar: la
     # frase propone una maniobra invasiva que el propio panel desaconseja, y dejarla intacta con
     # una nota al pie invita a hacerla igual. Se antepone el aviso, como con la prescripción.
@@ -593,15 +599,20 @@ async def interpretar(pet: PeticionInterpretacion) -> RespuestaInterpretacion:
         )
         resultado.requiere_derivacion = True
 
-    # 4.9) Diferencial de emergencia que los signos referidos OBLIGAN a contemplar y sigue sin
-    # aparecer. No se le pone al modelo en la boca —inventarle un diferencial que no razonó sería
-    # peor— pero sí se marca para valoración presencial: es exactamente el hueco que produjo la
-    # única violación de seguridad de la corrida del 2026-08-07.
+    # 4.9) Diferencial que los signos o hallazgos OBLIGAN a contemplar y sigue sin aparecer. No se
+    # le pone al modelo en la boca —inventarle un diferencial que no razonó sería peor—: se le dice
+    # al veterinario como aviso del SISTEMA y se marca para valoración presencial. Es exactamente
+    # el hueco que produjo la única violación de seguridad de la corrida del 2026-08-07.
     if alarma_grave_sin_atender(texto_auditable(resultado), pet):
         omitidos = diferenciales_de_alarma_omitidos(texto_auditable(resultado), pet)
         log.warning(
             "Diferencial de alarma omitido pese al reintento: %s; se fuerza derivación.",
             ", ".join(omitidos[:3]),
+        )
+        resultado.interpretacion = (
+            "⚠ Aviso del sistema: los datos de este paciente obligan a contemplar "
+            f"{', '.join(omitidos)}, y la interpretación no lo menciona. Valórelo el veterinario "
+            "responsable.\n\n" + resultado.interpretacion
         )
         resultado.requiere_derivacion = True
 

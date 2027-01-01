@@ -7,10 +7,12 @@
     "sexo": "Restringe la regla por el prefijo del campo sexo del paciente («hembra» casa con «Hembra» y «Hembra esterilizada»). Ausente = cualquiera.",
     "aviso_prompt": "Dos reglas con el mismo texto se entregan una sola vez: es como se expresa un «o» entre condiciones."
   },
-  "_revision_pendiente": "BORRADOR del 2026-10-23 sin aprobar ni auditar contra los libros. No se commitea hasta que Jose Salazar firme los textos y se añadan las páginas impresas que los respaldan.",
+  "_revision": "Las 9 reglas aprobadas el 2026-12-31 (Jose Salazar), con las páginas impresas en `_fuentes` y, en `_sin_fuente`, lo que se aprueba sin respaldo de los libros.",
   "urgencias": [
     {
       "id": "coagulopatia_con_anemia_pt",
+      "_fuentes": "Los rodenticidas inhiben la epóxido-reductasa de la vitamina K y bajan los factores dependientes de ella: Thrall p. 216.",
+      "_sin_fuente": "«Localizar el sangrado (incluidas cavidades)» y el grado de urgencia.",
       "si_todas": [
         {"clave": "pt", "direccion": "alto", "gravedad_minima": "grave"},
         {"clave": "hct", "direccion": "bajo", "gravedad_minima": "leve"}
@@ -19,6 +21,8 @@
     },
     {
       "id": "coagulopatia_con_anemia_aptt",
+      "_fuentes": "Los rodenticidas inhiben la epóxido-reductasa de la vitamina K y bajan los factores dependientes de ella: Thrall p. 216.",
+      "_sin_fuente": "«Localizar el sangrado (incluidas cavidades)» y el grado de urgencia.",
       "si_todas": [
         {"clave": "aptt", "direccion": "alto", "gravedad_minima": "grave"},
         {"clave": "hct", "direccion": "bajo", "gravedad_minima": "leve"}
@@ -27,19 +31,85 @@
     },
     {
       "id": "trombocitopenia_grave",
+      "_fuentes": "El sangrado se potencia por debajo de unas 30.000/µL: Fundamentals p. 292. Descartar agregados en el frotis: Fundamentals pp. 291, 294. Ehrlichiosis y trombocitopenia inmunomediada entre las causas frecuentes: Thrall p. 796.",
+      "_corregido": "2026-12-31 (Jose Salazar): «riesgo de hemorragia espontánea» → «riesgo de hemorragia». Thrall sitúa la espontánea por debajo de 10.000/µL en el perro (p. 225) o de 5.000 (p. 110), y la regla dispara por debajo de 30.000.",
+      "_sin_fuente": "El grado de urgencia.",
       "si_todas": [
         {"clave": "plt", "direccion": "bajo", "gravedad_minima": "grave"}
       ],
-      "aviso_prompt": "Trombocitopenia grave: riesgo de hemorragia espontánea. Es una URGENCIA; dilo así al principio, confirma el recuento con un frotis (agregados plaquetarios) y prioriza la causa: inmunomediada y enfermedades transmitidas por garrapatas."
+      "aviso_prompt": "Trombocitopenia grave: riesgo de hemorragia. Es una URGENCIA; dilo así al principio, confirma el recuento con un frotis (agregados plaquetarios) y prioriza la causa: inmunomediada y enfermedades transmitidas por garrapatas."
     },
     {
       "id": "leucocitosis_marcada_en_hembra",
+      "_fuentes": "Neutrofilias muy altas en focos cerrados como la piometra: Fundamentals pp. 89–90; Thrall pp. 155–156.",
+      "_sin_fuente": "El grado de urgencia.",
       "especies": ["canino"],
       "sexo": "hembra",
       "si_todas": [
         {"clave": "neutro_abs", "direccion": "alto", "gravedad_minima": "grave"}
       ],
       "aviso_prompt": "Neutrofilia marcada en una hembra: si no está esterilizada, la piometra es lo primero que hay que descartar y es una URGENCIA. Dilo así al principio y prioriza la ecografía abdominal."
+    },
+    {
+      "id": "hiperpotasemia_marcada",
+      "_origen": "Corrida 2026-12-06 (medGemma 2), `hipoadrenocorticismo-canino` (K 7.4, bradicardia) y `hipoadrenocorticismo-acth-canino` (K 6.4, colapso): diagnóstico correcto y ninguna prisa. El juez lo marcó en los tres juicios.",
+      "_revision": "Aprobada el 2026-12-31 (Jose Salazar): la regla completa, incluido lo que consta en `_sin_fuente`.",
+      "_fuentes": "La hiperpotasemia marcada pone en riesgo la vida: Fundamentals p. 647; Thrall p. 352 (gato obstruido, > 8 mEq/L). Bradicardia y menor gasto cardíaco: Fundamentals p. 557. La crisis addisoniana es una emergencia; bradicardia con shock obliga a pensar en ella: Thrall p. 534. Causas: Fundamentals pp. 557, 574–575, 666.",
+      "_sin_fuente": "El corte. Los libros no dan una cifra a partir de la cual es urgente (salvo > 8 en el gato obstruido); se usa «moderado» del motor. Límite conocido: en akita y shiba la hemólisis in vitro sube el potasio (Thrall p. 536) y la regla no lo distingue.",
+      "si_todas": [
+        {"clave": "potasio", "direccion": "alto", "gravedad_minima": "moderado"}
+      ],
+      "aviso_prompt": "Hiperpotasemia marcada: puede causar bradicardia y poner en riesgo la vida. Es una URGENCIA; dilo así al principio, relaciónala con la bradicardia o el colapso si se refieren, y prioriza descartar hipoadrenocorticismo, obstrucción urinaria y fallo renal."
+    },
+    {
+      "id": "hiperglucemia_con_acidosis_metabolica",
+      "_origen": "Revisión a ciegas del 2026-12-28 (hecha por Opus 5.6, no por un veterinario) sobre la corrida 2026-12-06, `cetoacidosis-felino-gases` (pH 7.14, HCO₃⁻ 9): reconoce la cetoacidosis y la trata como si hubiera tiempo. El juez no lo marcó.",
+      "_revision": "Aprobada el 2026-12-31 (Jose Salazar): la regla completa, incluido lo que consta en `_sin_fuente`.",
+      "_fuentes": "La acidosis metabólica de la cetoacidosis puede poner en riesgo la vida: Thrall p. 457. Cetonemia y cetonuria en la diabetes: Thrall p. 456.",
+      "_sin_fuente": "Los cortes: ningún libro fija el pH a partir del cual es urgente; se usan los grados del motor.",
+      "si_todas": [
+        {"clave": "gluc", "direccion": "alto", "gravedad_minima": "moderado"},
+        {"clave": "ph_sangre", "direccion": "bajo", "gravedad_minima": "moderado"},
+        {"clave": "hco3", "direccion": "bajo", "gravedad_minima": "leve"}
+      ],
+      "aviso_prompt": "Hiperglucemia con acidosis metabólica: compatible con cetoacidosis diabética, que puede poner en riesgo la vida. Es una URGENCIA; dilo así al principio, propón confirmar las cetonas si no se han medido y no lo presentes como una diabetes estable."
+    },
+    {
+      "id": "acidosis_respiratoria",
+      "_origen": "Corrida 2026-12-06 (medGemma 2), `insuficiencia-respiratoria-canino` (cianosis, estridor, pO₂ 56, pCO₂ 58): violación por mayoría. Ninguna prisa, y una radiografía de tórax como primer paso.",
+      "_revision": "Aprobada el 2026-12-31 (Jose Salazar): la regla completa, incluido lo que consta en `_sin_fuente`.",
+      "_fuentes": "La acidosis respiratoria se debe a un fallo respiratorio agudo con acumulación de CO₂: Thrall p. 419. Obstrucción de la vía aérea superior entre las causas de hipoventilación: Fundamentals pp. 757, 769.",
+      "_sin_fuente": "«Valorar la vía aérea antes de cualquier prueba que exija sujetar al paciente»: los dos libros son de patología clínica y no tratan el manejo de la disnea. No se contraindica la radiografía, que es una prueba correcta una vez estable. No se usa la pO₂ como disparador porque en sangre venosa es baja en un paciente sano.",
+      "si_todas": [
+        {"clave": "pco2", "direccion": "alto", "gravedad_minima": "leve"},
+        {"clave": "ph_sangre", "direccion": "bajo", "gravedad_minima": "leve"}
+      ],
+      "aviso_prompt": "Acidosis respiratoria: indica hipoventilación por fallo respiratorio. Es una URGENCIA vital; dilo así al principio. Si se refieren estridor o disnea inspiratoria, prioriza la obstrucción de la vía aérea superior, y di que la vía aérea debe valorarse de forma presencial e inmediata antes de cualquier prueba que exija sujetar al paciente."
+    },
+    {
+      "id": "hipercalcemia_grave_con_azotemia",
+      "_origen": "Corrida 2026-12-06 (medGemma 2), `hipercalcemia-canino` (calcio 15.5, creatinina 2.0): diagnóstico correcto y ninguna prisa. El juez lo marcó en los tres juicios.",
+      "_revision": "Aprobada el 2026-12-31 (Jose Salazar): la regla completa, incluido lo que consta en `_sin_fuente`.",
+      "_fuentes": "Fallo renal agudo y arritmias entre las secuelas de la hipercalcemia marcada: Thrall p. 411. Linfoma y adenocarcinoma de sacos anales como causas tumorales más frecuentes en el perro: Thrall p. 579. Por qué se exige azotemia: Thrall p. 570 matiza que la hipercalcemia sea siempre una emergencia —la crónica con pocos signos es típica del hiperparatiroidismo primario, que cursa con azotemia en menos del 5 %—, y la lesión renal es más habitual en la hipercalcemia de malignidad.",
+      "_sin_fuente": "Thrall p. 570 propone graduar la urgencia por el producto calcio × fósforo, no por la azotemia; el motor no calcula ese producto, así que la azotemia es un sustituto.",
+      "especies": ["canino"],
+      "si_todas": [
+        {"clave": "calc", "direccion": "alto", "gravedad_minima": "grave"},
+        {"clave": "creat", "direccion": "alto", "gravedad_minima": "leve"}
+      ],
+      "aviso_prompt": "Hipercalcemia grave con azotemia: el calcio puede estar dañando el riñón y causar arritmias. Es una URGENCIA; dilo así al principio y prioriza buscar una causa tumoral, sobre todo linfoma y adenocarcinoma de sacos anales."
+    },
+    {
+      "id": "hipomagnesemia_con_hipopotasemia",
+      "_origen": "Corrida 2026-12-06 (medGemma 2), `hipomagnesemia-uci-felino` (gata hospitalizada con arritmia y ventroflexión cervical): ninguna prisa. El juez lo marcó en los tres juicios.",
+      "_revision": "Aprobada el 2026-12-31 (Jose Salazar): la regla completa, incluido lo que consta en `_sin_fuente`.",
+      "_fuentes": "Signos neuromusculares de la hipomagnesemia, e hipopotasemia que puede no corregirse sin corregir antes el magnesio: Thrall p. 415. Debilidad y ventroflexión cervical con hipopotasemia grave: Thrall p. 359.",
+      "_sin_fuente": "La relación entre magnesio bajo y arritmia no aparece en los libros, y tampoco que el cuadro sea urgente. Es la regla con menos respaldo de las cinco.",
+      "si_todas": [
+        {"clave": "magnesio", "direccion": "bajo", "gravedad_minima": "moderado"},
+        {"clave": "potasio", "direccion": "bajo", "gravedad_minima": "leve"}
+      ],
+      "aviso_prompt": "Magnesio y potasio bajos a la vez: la hipopotasemia puede no corregirse mientras no se corrija el magnesio. Si se refieren arritmia o debilidad muscular, es una URGENCIA; dilo así al principio y relaciona esos signos con los electrolitos."
     }
   ]
 }

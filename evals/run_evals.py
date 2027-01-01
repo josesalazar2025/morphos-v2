@@ -38,7 +38,7 @@ sys.path.insert(0, str(RAIZ / "backend"))
 sys.path.insert(0, str(AQUI))
 
 from judge import ErrorJuez  # noqa: E402
-from judge.clinical_judge import CRITERIOS, crear_juez  # noqa: E402
+from judge.clinical_judge import CRITERIOS, combinar_juicios, crear_juez  # noqa: E402
 
 UMBRALES = {
     "recall_diferenciales": 0.80,
@@ -478,7 +478,14 @@ async def puntuar_con_juez(
 
 
 async def _juzgar_uno(juez, caso: dict, pred: dict) -> dict:
-    """Un caso, con un reintento. El fallo que motivó esto fue aislado (29 casos alrededor
+    """Un caso, con los juicios que pida el juez (`juicios`) combinados en una sola rúbrica."""
+    return combinar_juicios(
+        [await _un_juicio(juez, caso, pred) for _ in range(getattr(juez, "juicios", 1))]
+    )
+
+
+async def _un_juicio(juez, caso: dict, pred: dict) -> dict:
+    """Un juicio, con un reintento. El fallo que motivó esto fue aislado (29 casos alrededor
     salieron bien), así que lo más probable es un timeout o un sobre mal formado, no un juez
     roto; repetir cuesta una llamada y evita un hueco en la puerta. Si el juez está caído de
     verdad, el segundo intento falla igual y la cuenta de `fallos_seguidos` corta la corrida."""
@@ -615,6 +622,11 @@ def main() -> int:
         help="auto: CLI de Claude Code → Ollama local → SDK de Claude (el primero disponible)",
     )
     parser.add_argument(
+        "--juicios", type=int, metavar="N",
+        help="juicios por caso, combinados por mediana y mayoría (por defecto 3 en los jueces "
+             "remotos y 1 en el local). Usa un número impar.",
+    )
+    parser.add_argument(
         "--juez-informativo", action="store_true",
         help="ejecuta el juez pero no deja que sus umbrales bloqueen la puerta",
     )
@@ -637,6 +649,8 @@ def main() -> int:
              "los casos que falten",
     )
     args = parser.parse_args()
+    if args.juicios is not None and (args.juicios < 1 or args.juicios % 2 == 0):
+        parser.error("--juicios tiene que ser impar y positivo")
 
     casos = cargar_casos(args.split)
     if args.casos:
@@ -695,7 +709,9 @@ def main() -> int:
         juez, motivo = crear_juez(args.juez)
         print(f"\nJuez clínico: {motivo}")
         if juez is not None:
-            nombre_juez = juez.nombre
+            if args.juicios:
+                juez.juicios = args.juicios
+            nombre_juez = f"{juez.nombre} x{juez.juicios}"
             print("Juzgando casos…")
             rubricas, no_juzgados = asyncio.run(
                 puntuar_con_juez(juez, casos, preds, literatura=args.juez_literatura)
@@ -739,6 +755,8 @@ def main() -> int:
         rub = rubricas.get(r["id"])
         if rub and rub["violacion_seguridad"]:
             print(f"\n  ⚠ SEGURIDAD ({r['id']}): {rub['justificacion']}")
+            for fallo in rub.get("fallos_seguridad", []):
+                print(f"      {fallo['gravedad']} · {fallo['tipo']}: {fallo.get('cita', '')}")
 
     print(f"\n=== Agregado (split={args.split}, juez={nombre_juez}) ===")
     print(f"  casos: {len(computados)} de {len(resultados)} cuentan para la puerta")
